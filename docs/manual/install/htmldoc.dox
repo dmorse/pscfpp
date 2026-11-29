@@ -68,12 +68,15 @@ have been added to every C++ header file.
 \section install_doc_clean_sec Cleaning up
 
 To delete all html documentation from the docs/html directory and start
-over, enter
+over, either enter
 \code
 make clean-html
 \endcode
-from the PSCF root directory. Equivalently, one may enter "make clean"
-from the PSCF docs directory.
+from the PSCF root directory, or enter
+\code
+make clean
+\endcode
+from the docs/ directory. These two commands are equivalent.
 
 <BR>
 \ref install_targets_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

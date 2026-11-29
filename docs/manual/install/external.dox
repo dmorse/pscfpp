@@ -54,19 +54,19 @@ locations on newer Macs that use Apple silicon (e.g., an M1 or M2 chip)
 than the file locations used by Homebrew on older Macs that use an Intel
 CPU.
 
-On Macs with an Intel CPU, Homebrew installed links to required header
-and library files in subdirectories of the /usr/local directory. Because
-/usr/local is  one of the standard directories in which a unix shell
+On relatively new Macs with Apple silicon, Homebrew instead installs all 
+files in /opt/homebrew.  This requires users to add paths to this directory 
+and/or some of its subdirectories to the search paths used by the compiler 
+to find header and library files.  A compiler configuration file that
+modifies these search paths is provided as part of PSCF, as discussed
+\ref install_configure_compiler_file_sec "here".
+
+On older  Macs with an Intel CPU, Homebrew installed links to required 
+header and library files in subdirectories of the /usr/local directory. 
+Because /usr/local is one of the standard directories in which a unix shell
 normally looks for such files, PSCF can be installed on such machines
 using a default configuration for the makefile system that is the same
 as the default used on linux machines.
-
-On Macs with Apple silicon, Homebrew instead installs all files in
-/opt/homebrew.  This requires users to add paths to this directory and/or
-some of its subdirectories to the search paths used by the compiler to
-find header and library files.  A compiler configuration file that
-modifies these search paths is provided as part of PSCF, as discussed
-\ref install_configure_compiler_file_sec "here".
 
 \section install_require_module Linux software modules
 
@@ -84,13 +84,16 @@ On a multi-user system that uses linux modules, the command
 module avail
 \endcode
 should give a listing of all software modules available for use on a
-particular system. The syntax for the command to load a particular
+particular system. The command "module avail name", where name is a 
+file name pattern, may be used to find all modules with names that 
+match that pattern. The syntax for the command to load a particular
 module is
 \code
-module load  module-name
+module load module-name
 \endcode
-where module-name represents the name of a particular software module, as
-listed by the "module avail" command.
+where module-name represents the name of a particular software module, 
+using either a default name for a specific package or a full module name
+as listed by the "module avail" command.
 
 On the agate computer cluster at MSI, we currently set up the compilation 
 environment by invoking
@@ -107,7 +110,8 @@ for both fftw and cuda.
 These module load commands can be either be entered manually from the
 command line by the user after logging in, or they can be configured to
 be entered automatically on login by adding them to the users .profile
-or .bash_profile script.
+or .bash_profile script. Most users find it convenient to automate 
+this by modifying their login script. 
 
 <BR>
 \ref install_require_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

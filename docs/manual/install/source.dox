@@ -4,8 +4,8 @@
 \ref install_overview_page (Next)
 <BR>
 
-The source code for the C++/CUDA version of PSCF is hosted in the github
-repository <a href=http://github.com>github.com</a>, as project dmorse/pscfpp.
+The source code for the C++/CUDA version of PSCF is hosted on the github
+server at <a href=http://github.com>github.com</a>, as project dmorse/pscfpp.
 The source code should be obtained by using a git version control manager to
 clone the public <a href=https://github.com/dmorse/pscfpp>git repository</a>.
 The following instructions assume that a "git" client has been installed on
@@ -20,9 +20,9 @@ and reference.
 
 \section source_getcode_sec Cloning the repository
 
-To obtain a working copy of the PSCF git repository, you should first
-change directory (cd) to the directory you would like to contain the
-newly created PSCF directory tree. From there, enter the command
+To obtain a working copy of the PSCF git repository, you should first change 
+directory (cd) to the directory you would like to contain the newly created 
+PSCF directory tree. From there, enter the command
 \code
 git clone --recursive https://github.com/dmorse/pscfpp.git
 \endcode
@@ -31,6 +31,10 @@ subdirectory named "pscfpp/" of the parent working directory from which
 you invoked this command. See \ref source_submodules_sec "below" for a
 discussion of why you need to use the "--recursive" option for this
 command.
+
+If you are familiar with git, and already have a github account, you
+may prefer to instead create a fork of pscfpp repository in your github 
+account and then clone your own copy of pscfpp, as discussed below.
 
 Hereafter, we refer to the root directory of the PSCF repository, which
 is named pscfpp by default, as simply the PSCF root directory. References
@@ -44,16 +48,17 @@ in detail \ref developer_directory_page "here".
 The above instructions for cloning PSCF are intended for users who simply
 want to get a copy of PSCF their own use, but who are not (or not yet)
 interested in contributing to project development.  Users who plan to
-modify the source code may want to contribute changes for incorporation
-into PSCF should go through an additional step of first creating a fork
-of PSCF on github, and then cloning their fork to a local computer,
-rather than directly cloning the main PSCF repository. This is necessary
-for developers because proposed contributions of code to PSCF must be
-made by submitting a pull request from a users fork of PSCF on github.
-Creation of a fork can also be useful to users who plan to modify PSCF
-for their own personal use because it can provide a backup of their
-modified code and provides a way to coordinate work done on multiple
-computers.
+modify the source code and may want to contribute their changes for 
+incorporation into PSCF should go through an additional step of first 
+creating a fork of PSCF on github, and then cloning their own fork of
+PSCF, rather than directly cloning the main PSCF repository. Creation
+of a fork is necessary for contributors because proposed contributions 
+of code to PSCF must be made by submitting a pull request from a users 
+fork of PSCF on github. See the CONTRIBUTING.md file in the PSCF root
+directory for further details. Creation of a fork can also be useful 
+to users who plan to modify PSCF for their own personal use because it 
+can provide a backup of their modified code and provides a way to 
+coordinate work done on multiple computers.
 
 Such user/developers should:
 <ul>
@@ -73,8 +78,7 @@ Such user/developers should:
   described above.
 </li>
 </ul>
-Changes that one
-The repository URL used in the command to clone user's github fork
+The repository URL used in the command to clone user's github fork 
 to a local computer may use a prefix that selects either the https
 (prefix https://github.com/) or ssh (prefix git@github.com: )
 communication protocol. Cloning with either of these protocols creates a
@@ -106,7 +110,7 @@ among other issues related to github user authentication.
 
 \section source_submodules_sec Use of git submodules
 
-Some subdirectories of the PSCF src/ directory are maintained in separate
+Two subdirectories of the PSCF src/ directory are maintained in separate
 github repositories and are imported into the PSCF repository as git
 "submodules". (See
 [chapter 7.11](https://git-scm.com/book/en/v2/Git-Tools-Submodules) of the

@@ -10,15 +10,16 @@ interfaces. PSCF can be used to perform both self-consistent field theory
 (SCFT) calculations and stochastic field-theoretic simulation (FTS) 
 calculations that rely on a partial-saddle-point approximation.
 
-The current version of PSCF is written in C++, supplemented by CUDA to
-enable the use of an NVIDIA graphics processing unit (GPU).  PSCF is 
-distributed only in source code form, and must be compiled by the user.
+The current version of PSCF is written in C++, supplemented by CUDA to 
+enable use of an NVIDIA graphics processing unit (GPU) if one is available.
+PSCF is distributed only in source code form, and must be compiled by the 
+user.
 
 ## Methods: SCFT and FTS
 
-PSCF was originally designed for SCFT calculations, and provides an
-extensive set of tools for this purpose. The acronym PSCF stands for
-Polymer Self-Consistent Field, reflecting this origin.
+PSCF was originally designed for SCFT calculations, and provides a rich 
+set of tools for this purpose. The acronym PSCF stands for Polymer 
+Self-Consistent Field, reflecting this origin.
 
 PSCF now also provides tools for stochastic field theoretic simulation
 (FTS). Specifically, PSCF can be used for partial saddle-point field 
@@ -26,15 +27,15 @@ theoretic simulation (PS-FTS), using ether Brownian dynamics (BD) or
 Monte-Carlo (MC) sampling methods.
 
 The partial saddle-point approximation used in PSCF is an approximation
-for stochastic FTS in which pressure-like field that imposes a constraint 
+for stochastic FTS in which a pressure-like field that imposes a constraint 
 on the total monomer concentration is approximated at a mean-field (or 
-saddle-point) level, while fields that couple to composition fluctuations 
-are allowed to fluctuate. This yields a theory that involves only 
-real-valued fields, and that requires many of the same computational 
-building blocks as SCFT.
+partial saddle-point) level, while fields that couple to composition 
+fluctuations are allowed to fluctuate. This yields a theory that involves 
+fluctuating real-valued fields, and that requires many of the same 
+computational building blocks as SCFT.
 
 The current version of PSCF cannot perform complex Langevin field 
-theoretic simulations (CL-FTS), which require sampling of fluctuating
+theoretic simulation (CL-FTS), which requires sampling of fluctuating
 complex-valued fields.
 
 ## History
@@ -47,9 +48,9 @@ molecule solvents in a domain with periodic boundary conditions.  The
 current C++/CUDA version of PSCF is intended to supersede the Fortran 
 version, which is no longer being developed or actively maintained. The 
 Fortran PSCF package is still available in a separate github.com 
-repository at https://github.com/dmorse/pscf. The newer C++/CUDA version 
-provides almost all of the capabilities of the Fortran PSCF program, and 
-several important new capabilities, as discussed below.
+repository at https://github.com/dmorse/pscf. The current C++/CUDA version 
+provides almost all of the capabilities of the legacy Fortran program, 
+and several important new capabilities, as discussed below.
 
 Functional differences between the current C++/CUDA version of PSCF and
 the legacy Fortran version include the following:
@@ -91,12 +92,12 @@ named pscf_rpg.
 
 ## Features
 
-Both of these programs are designed to treat an incompressible mixture
+Both pscf_1d and pscf_rp are designed to treat an incompressible mixture
 containing any number of block polymers, homopolymer and small molecule
 (point-like) solvent molecular species. Polymer species may be modelled
-using either the standard Gaussian model of polymer conformations as
-continuous random walks or (in pscf_rp) using a discrete bead-spring 
-model with harmonic springs.
+using either a model of polymer conformations as continuous Gaussian 
+random walks or (in pscf_rp) using a discrete bead-spring model with 
+harmonic springs.
 
 Features applicable to both SCFT and PS-FTS (all programs):
 
@@ -112,7 +113,7 @@ Features applicable to both SCFT and PS-FTS (all programs):
   - Python tools for data analysis and file preparation
 
   - An integrated web manual that contains both instructions for users
-    and developer API documentation.
+    and developer API documentation
 
   - Well documented, open source code written in object oriented C++
 
@@ -120,12 +121,12 @@ Features for SCFT (all programs):
 
   - Efficient Anderson-mixing SCFT iteration algorithms
 
-  - Parameter "sweeps", to solve a sequence of SCFT calculations 
-    with different parameters along a 1D path through parameter space
+  - Parameter "sweeps", to solve a sequence of SCFT calculations with 
+    different parameters along a 1D path through parameter space
 
 Features for both SCFT and PS-FTS for periodic systems (pscf_rp):
 
-  - Pseudo-spectral solution of the modified diffusion equation
+  - Accurate pseudo-spectral solution of the modified diffusion equation
 
   - Choice of a continuous random walk or a discrete bead-spring model
     for polymer conformations
@@ -140,10 +141,10 @@ Features for both SCFT and PS-FTS for periodic systems (pscf_rp):
 
 Features for SCFT on periodic systems (pscf_rp):
 
-  - Automatic optimization of unit cell parameters so as to minimize the
-    SCFT free energy density
+  - Optimization of unit cell parameters so as to minimize the SCFT 
+    free energy density
 
-  - Optional imposition of any user-selected space-group symmetry on
+  - Optional imposition of a user-selected space-group symmetry on
     SCFT solutions
 
   - Built-in database of symmetry operations for all 230 3D space groups
@@ -166,8 +167,9 @@ Features for PS-FTS (pscf_rp):
 
   - MC algorithms: real-space and "smart"/force-bias MC moves
 
-  - Efficient algorithms for adjusting the pressure field so as to
-    find partial saddle-point states (i.e., to impose incompressibility)
+  - Efficient linear-response Anderson mixing (LRAM) algorithm for 
+    adjusting the pressure field so as to find partial saddle-point states 
+    (i.e., to impose incompressibility)
 
   - Tools for calculation of free energy differences by thermodynamic
     integration (TI), including the Einstein-crystal TI method
@@ -175,12 +177,12 @@ Features for PS-FTS (pscf_rp):
   - Parameter "ramps" in which one or more parameters change continuously
     during a simulation
 
-  - "Analyzer" classes to compute and analyze quantities of physical
-    interest, including the structure factor, order parameters used to
-    identify phase transitions, and derivatives of the Hamiltonian
-    needed for thermodynamic integration calculations
+  - "Analyzer" classes to compute quantities of physical interest, 
+    including the structure factor, order parameters used to identify 
+    phase transitions, and derivatives of the Hamiltonian needed for 
+    TI calculations
 
-  - Tools for performing data analysis either during a simulation or
+  - Tools for performing data analysis either during a simulation or 
     by postprocessing field trajectory files that are created during
     a simulation
 
@@ -212,10 +214,10 @@ and associated documentation, including the two required git submodules.
 We do *not* recommend that users obtain the source code by simply
 downloading and unpackng a zip or tar file of a tagged release from the
 PSCF github repository. Doing so would create a repository directory that
-does not contain source code for two git repositories that are automatically
-installed as submodules by the above git command. It is possible to install
-these submodules after the fact, but simpler to follow the instructions
-given above.
+would not contain source code for the two git repositories that are 
+installed as submodules by the above git command. It is possible to 
+install these two submodules after the fact, but simpler to follow the 
+instructions given above.
 
 ## Documentation
 
@@ -229,13 +231,11 @@ All information given in this README file is also given in the web manual,
 in greater detail.
 
 The PSCF web manual was created using the 
-[doxygen](<https://www.doxygen.nl/index.html>) documentation generation 
-program, from files that are contained in the PSCF repository.  If desired,
-a user can use doxygen to create a local copy of the web manual as a set 
-of html files that reside on their computer.  To do this, the doxygen 
-application must be installed on your computer, and the directory 
-containing the doxygen executable must be in the unix command search path.
-To generate a local copy of the web manual:
+[doxygen](<https://www.doxygen.nl/index.html>) documentation utility, from 
+files that are contained in the PSCF repository.  Any user can also use 
+doxygen to create a local copy of the web manual, as a set of html files 
+that reside on their computer.  This requires doxygen to be installed on 
+the user's computer. To generate a local copy of the web manual:
 
    - Change directory (cd) to the pscfpp root directory
 
@@ -243,7 +243,7 @@ To generate a local copy of the web manual:
 
 This should create many html files in the pscfpp/docs/html directory. To
 begin reading, point a web browser at the file pscfpp/docs/html/index.html,
-which is the main page of the resulting manual.
+which is the main page of the manual.
 
 ## Dependencies
 
@@ -260,30 +260,28 @@ pscf_rpc) require the following external libraries:
 The pscf_1d one-dimensional program pscf_1d requires only GSL, while the
 pscf_rpc executable requires both GSL and FFTW.
 
-The GPU-accelerated of pscf_rp (executable pscf_rpg) requires a 
-computer with an appropriate NVIDIA GPU and a CUDA development kit.  
-All GPU-accelerated libraries used by this executable, including the 
-cuFFT fast Fourier transform library, are provided as part of the CUDA 
-development kit.  The GPU-enabled version cannot be run in Mac OS X on 
-any Apple computer.
+The GPU-accelerated of pscf_rp (executable pscf_rpg) requires a computer 
+with an appropriate NVIDIA GPU and a CUDA development kit.  All 
+GPU-accelerated libraries used by this executable, including the cuFFT 
+fast Fourier transform library, are provided with the CUDA development 
+kit.  This GPU-enabled version of pscf_rp cannot be run on any Apple 
+computer, and so is normally run on a linux machine.
 
 Procedures for installing the required dependencies are different for
 different operating system environments and for different package
-managers.  Instructions for some common environments are given in Sec.
-2.2 of the web manual. 
+managers.  Instructions for some common environments are given in 
+Sec. 2.2 of the web manual. 
 
 ## Compiling
 
 The PSCF source code is written using C++ as the primary language, 
-supplemented by CUDA C++ for the GPU-enabled version of pscf_rp. 
-PSCF is only provided in source code format, and must be compiled by 
-the user.
+supplemented by CUDA C++ for the GPU-enabled version of pscf_rp.  PSCF 
+is only provided in source code format, and must be compiled by the user.
 
 The system used to compile PSCF uses the unix "make" utility, which is 
 available in any unix-like command-line environment.  The PSCF build 
-system also uses several Python modules that are provided within the 
-package repository, and so also requires access to a Python 3 
-interpreter.
+system uses a few Python modules that are provided within the package 
+repository, and so also requires access to a Python 3 interpreter.
 
 To compile and run PSCF or other unix software on Mac OS X, the user
 must first install the Mac OS X unix command line tools, which creates
@@ -316,19 +314,18 @@ the pscfpp git repository and installing all of the required dependencies
      root directory immediately after running the configure script.
 
    - Further configuration is required to compile the GPU-enabled
-     pscf_rpg executable. Compilation of pscf_rpg is only possible on a
-     machine that has an appropriate NVIDA GPU and a CUDA development kit.
-     To enable compilation of CUDA code, first enter "./setopts -u1" from
-     the pscfpp directory.  Then use the -a option of the same setopts
-     script to set the correct GPU architecture for your system. For
-     example, to compile for a V100 GPU with CUDA compute capability 7.0,
-     one would enter "./setopts -a sm_70". Instructions for choosing the
-     correct string parameter for the -a option for a particular GPU can
-     be obtained by entering "./setopts -h", or by consulting the
+     pscf_rpg executable on an appropriately equipped computer. To enable 
+     compilation of CUDA code, first enter "./setopts -u1" from the pscfpp 
+     root directory.  Then use the -a option of the same setopts script to 
+     set the appropriate GPU architecture for your system. For example, to 
+     compile for a A100 GPU with CUDA compute capability 8.0, one would 
+     enter "./setopts -a sm_80". Instructions for choosing the correct 
+     string parameter for the -a option for a particular GPU can be 
+     obtained by entering "./setopts -h", or by consulting the
      installation section of the web manual.
 
-   - After taking these steps to enable CUDA compilation, re-enter
-     "make" from the root directory to re-compile.
+   - After enabling CUDA compilation, re-enter "make" from the root 
+     directory to re-compile.
 
 The procedure described above for building PSCF is somewhat similar to the
 standard "configure; make; make install" procedure used for GNU software.
@@ -339,8 +336,8 @@ above instructions assume that this is the intended final destination
 of the executable files, rather than a standard unix system directory 
 such as /user/local/bin.  Because this location is not standard, however, 
 these instruction require the user to modify their PATH environment 
-variable to allow the unix shell to find executable files placed in 
-this directory.
+variable to allow the unix shell to find these executable files when
+they are invoked by name from a command line.
 
 ## Command line usage
 
@@ -353,22 +350,22 @@ file that contains physical and algorithmic parameters required to
 describe the system of interest and initialize the program.  The command
 file, which is processed after the parameter file, is a script that
 contains a sequence of commands that are interpreted and executed in the 
-order that they appear. Names of a parameter file and a command file 
-must be given as arguments of commands that launch each PSCF program,
-as discussed below. Contents and syntax of PSCF parameter and command 
-files are discussed in Secs. 3-5 of the web manual.
+order given. Names of a parameter file and a command file must be given 
+as arguments of the commands that launch each PSCF program, as discussed 
+below. The contents and syntax of PSCF parameter and command files are 
+discussed in Secs. 3-5 of the web manual.
 
 A PSCF command file normally contains commands to read and write several
 field data files. The names of these field files are provided as arguments
 to these commands.  Specifically, a command file that is used to perform 
 either a SCFT or PS-FTS calculation normally contains a command to read 
 an input file that contains an initial set of monomer chemical potential 
-fields.  This initial state may be used in a SCFT calculation as an initial
-guess for an iterative SCFT solver, or in a PS-FTS calculation as the 
-initial state of a stochastic simulation. A command file for either an 
-SCFT calculation or PS-FTS simulation usually also contains a command 
-to run the desired calculation, and commands to output final chemical 
-potential and monomer concentration fields to one or more output files.
+fields.  This initial field configuration may be used in SCFT as an 
+initial guess for an iterative SCFT solver, or in PS-FTS as the initial 
+state of a stochastic simulation.  A command file for either an SCFT 
+or PS-FTS calculation usually also contains a command to run the desired 
+calculation, and commands to output final chemical potential and monomer 
+concentration fields to one or more output files.
 
 Command line usage for invoking different programs is summarized below, 
 starting with the simple case of the pscf_1d program for one-dimensional 
@@ -379,8 +376,8 @@ program is
 ```
 pscf_1d -p param -c command -e
 ```
-Here, the string "param" denotes the name of a parameter file, and
-"command" denotes the name of a command file. The -p and -c options
+Here, the string "param" denotes the name of the parameter file, and
+"command" denotes the name of the command file. The -p and -c options
 are required.
 
 The "-e" command line option in the above example is optional, but
@@ -392,8 +389,8 @@ the parameter file.
 **pscf_rp** : The command line interface for invoking the pscf_rpc or 
 pscf_rpg executable file take the same required and optional elements 
 as pscf_1d, and also requires a value for the dimension of space as an 
-additional parameter.  This is an integer parameter of the -d option that 
-must have a value 1, 2 or 3. This integer specifies the number of 
+additional parameter.  This is an integer parameter of the -d option 
+that must have a value 1, 2 or 3. This integer specifies the number of 
 coordinates along which the structure is periodic.  The usual syntax 
 for invoking pscf_rpc for an SCFT calculation of a three dimensionally 
 periodic structure (e.g., a 3D network structure or a 3D arrangement of 
@@ -412,9 +409,9 @@ as that shown above for the CPU version, except for the use of the
 executable file name pscf_rpg rather than pscf_rpc.
 
 The pscf_rp program can perform PS-FTS calculations, as well as SCFT.
-PS-FTS simulations normally allow field fluctuations to vary in all 
-three spatial dimensions. The pscf_rpc or pscf_rpg executable is thus 
-normally invoked using the option "-d 3" when it is used to run a 
+In PS-FTS calculation, one normally allows field fluctuations to vary in 
+all three spatial dimensions. The pscf_rpc or pscf_rpg executable is 
+thus normally invoked using the option "-d 3" when it is used to run a 
 PS-FTS calculation.
 
 **Output redirection** : Programs that are invoked as shown in the above
@@ -427,8 +424,8 @@ pscf_rpc -d 3 -p param -c command -e > log
 ```
 would redirect information that is written to standard output during
 execution to a file named "log" in the current working directory. Log
-output is usually redirected to a file for long calculations, and when 
-a program is run in a queue on a shared computing facility.
+output is usually redirected to a file for long calculations, and 
+whenever a program is run in a queue on a shared computing facility.
 
 ## Examples
 
@@ -499,8 +496,9 @@ the "./" prefix).
 
 ## Citation
 
-If you use PSCF in published work, please refer to the github URL, and
-please consider citing one or more more of the following journal articles:
+If you use PSCF in published work, please refer to the github repository, 
+and please consider citing one or more more of the following journal 
+articles:
 
   - A. Arora, J. Qin, D.C. Morse, K.T. Delaney, G.H. Fredrickson, F.S. Bates and K.D. Dorfman,
     <a target="_blank" href="https://doi.org/10.1021/acs.macromol.6b00107"> "Broadly accessible self consistent field theory for block polymer materials discovery" </a>,
@@ -521,9 +519,9 @@ by the pscf_rp program of the current version. The 2020
 <em>European Physics Journal</em> article was the first to announce the
 C++ version of PSCF, and documents the performance of GPU-accelerated SCFT
 calculations. The 2025 <em> Journal of Chemical Physics </em> article
-announces the implementation of PS-FTS in PSCF, and discusses algorithms
-used by PSCF to efficiently find partial saddle-point field configurations 
-in PS-FTS calculations.
+announces the implementation of PS-FTS in PSCF, and discusses the LRAM
+algorithm used by PSCF to efficiently find partial saddle-point field 
+configurations in PS-FTS calculations.
 
 ## Contributors
 

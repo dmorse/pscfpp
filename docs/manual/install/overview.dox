@@ -6,7 +6,7 @@
 
 Below is a brief overview of instructions for compiling all of the PSCF
 programs using default settings, with links to pages containing more
-detailed instrucctions. 
+detailed instructions. 
 
 Using git to clone the PSCF repository will create a directory named 
 pscfpp/. We hereafter refer to this as the PSCF root directory. In 
@@ -14,7 +14,7 @@ what follows, we also often use PSCF as an adjective when specifying a
 directory name to indicate a directory within the PSCF directory tree
 that is specified by a path relative to the PSCF root directory. For
 example, the "PSCF src directory" thus refers to the src subdirectory
-of the PSCF root directory.
+of the PSCF root directory, which is named pscfpp/src/ by default.
 
 The following steps must be taken to compile any part of the PSCF 
 package. The first few steps have been described in previous pages:
@@ -53,16 +53,29 @@ package. The first few steps have been described in previous pages:
      from within that directory. The purpose and use of the configure 
      script is discussed in detail \ref install_configure_page "here".
 
-   - **Compile:** To compile the programs in PSCF that use standard CPU
-     hardware, simple enter 
+   - **Set compile-time options:** Users may invoke the "setopts" script 
+     from the PSCF root directory to enable or disable conditional 
+     compilation of some features before compiling any code. Specifically, 
+     the "setopts" script may  be used to enable compilation of CUDA code 
+     and construction of the pscf_rpg executable (which are disabled by 
+     default), or to enable additional run-time checks to facilitate 
+     debugging.  Compile-time options and the setopts script are 
+     discussed in more detail \ref install_compile_page "here" and 
+     \ref install_setopts_page "here". The CPU executables pscf_1d
+     and pscf_rpc may be compiled using default settings, without 
+     needing to invoke the setopts script. 
+
+   - **Compile:** To compile the pscf_1d and pscf_rpc CPU executables,
+     simply enter
      \code
      make all
      \endcode
-     from the PSCF root directory.  Further information about 
-     compilation, including instructions for compiling GPU-enabled 
-     programs, is given \ref install_compile_page "here".
+     from the PSCF root directory.  Further information about compilation, 
+     including instructions for enabling CUDA compilation, is given
+     \ref install_compile_page "here".
 
-Follow the links given above for more details about each step.
+Follow the links given above for more details about each step, and/or
+read the remaining pages of this manual chapter.
 
 <BR>
 \ref install_source_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

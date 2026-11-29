@@ -208,8 +208,8 @@ configuration process so as to instead use a different C++ compiler, as
 discussed \ref install_configure_page "here".  Even when a different
 compiler command is used to compile source code, however, the PSCF build
 system will still invoke the "g++" command with appropriate options to
-analyse dependencies among source files. The PSCF makefile system thus
-always requires that the "g++" command be available.
+analyse dependencies among source files. The PSCF build system thus
+always requires that a C++ compiler command named "g++" be available.
 
 One can check if the "g++" command exists by entering "command -v g++",
 as described above.
@@ -224,7 +224,7 @@ is described in more detail \ref install_configure_page "here".
 
 To compile the GPU-accelerated pscf_rpg program, the system must have
 an appropriate NVIDIA GPU and a CUDA development toolkit installed. The
-NVIDIA nvcc C++/CUDA compiler is designed to integrate with the GNU g++
+NVIDIA nvcc CUDA C++ compiler is designed to integrate with the GNU g++
 compiler, so we recommend using the GNU compiler to compile C++ source
 files if you are planning to compile CUDA code for use on the same
 machine.

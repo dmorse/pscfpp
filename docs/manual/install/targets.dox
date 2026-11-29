@@ -110,16 +110,6 @@ build system to:
     extension *.cu) and install an executable named pscf_rpg in the 
     PSCF bin/ directory.
 
-\section install_targets_docs_sec Documentation
-
-To create a local copy of the html files for this web manual, enter
-\code
-make html
-\endcode
-from either the PSCF root directory or docs subdirectory. This
-procedure requires that doxygen be installed, as discussed in greater
-detail on the \ref install_doc_page "following page".
-
 \section install_targets_clean_sec Clean-up
 
 The following makefile targets remove files in order to clean up after
@@ -185,60 +175,70 @@ user may have created in the make/compiler directory. After invoking
 with the name of a user-generated compiler configuration file as an 
 argument in order to recreate a previous initial configuration.
 
-\section install_targets_makeall_sec Invoking make from within src
+\section install_targets_makeall_sec Invoking make from subdirectories of src
 
 When compiling in-source, developers may also invoke "make all" from 
-almost any subdirectory of the src/ directory.  Invoking
+almost any subdirectory of the src/ directory. Invoking
 \code
 make all
 \endcode
-from almost any subdirectory of the src/ directory tree  will compile
+from most subdirectories of the src/ directory tree  will compile
 all C++ files in the tree rooted at that subdirectory (i.e., in that
 directory and any of its subdirectories), without compiling any code
-outside of that subdirectory tree.
+outside of that subdirectory tree. The most important exception to
+this is the src/test directory, which contains only header files.
 
-Invoking "make all" from a subdirectory of a namespace level directory
+Invoking "make all" from a subdirectory of a namespace-level directory
 (i.e., a subdirectory of the src/util/, src/pscf/, src/r1/, or src/rp/
-directory) generally causes compilation of all required \*.cpp and
-\*.cu source files in that directory and any nested subdirectories.
+directory) generally triggers compilation of all required \*.cpp and
+\*.cu source files in that directory and in any nested subdirectories.
 
 Invoking "make all" from any namespace-level subdirectory of src/ 
 (i.e., from src/util, src/pscf, src/r1 or src/rp) will compile all 
-required \*.cpp and/or \*.cu source files in that directory tree, 
-and also create a static library file containing all of the
-resulting object code.
+required \*.cpp and/or \*.cu source files in the directory tree rooted
+at that directory, and also create a static library file containing 
+all of the resulting object code.
 
-In addition, invoking "make all" from the r1/ or rp/ "program-level"
-subdirectories of src/ will also compile, link and install any executable 
-programs that are built from the source code is located in that directory. 
-For example, entering "make all" from src/r1/ directory will create the
-pscf_1d in the bin/ directory.
+Invoking "make all" from the r1/ or rp/ "program-level" subdirectories
+of src/ will, in addition, create any executable that are built from 
+the source code files located in that directory.  For example, entering 
+"make all" from src/r1/ directory will create the pscf_1d executable 
+file and place it in the bin/ directory.
 
-<em> Rationale </em>: The ability to invoke "make all" from a
-subdirectory of the src/ directory allows developers who use an 
-editor that is invoked from the command line to easily recompile a 
-few recently modified files from the command line without leaving the
-directory in which they are working. Typically, when a developer is
-adding a new feature or fixing a bug, they will be usually be actively
-editing only a few files within a single subdirectory of the src/
-directory.  The system for tracking dependencies used by the PSCF build 
-system is designed to assure that invoking "make all" from a directory
-containing the files of immediate interest will only cause recompilation
-of source files that are out-of-date because they have been modified 
-since they were last compiled, or that include header files that have 
-been modified. 
+<em> Rationale </em>: The ability to invoke "make all" from a subdirectory 
+of the src/ directory allows a developer who uses an editor that is 
+invoked from the command line to easily recompile a few recently modified 
+files from the command line without leaving the directory in which they 
+are working. Typically, when a developer is adding a new feature or fixing 
+bug, they will be usually be actively editing only a few files within a 
+single subdirectory of the src/ directory.  The system for tracking 
+dependencies used by the PSCF build system is designed to assure that 
+invoking "make all" from a directory containing the files of immediate 
+interest will only cause recompilation of source files that are 
+out-of-date because they have been recently modified or because they 
+include header files that have been recently modified. 
 
-<em> Comment </em>: Invoking make with the name of a single \*.o object
-file as a target generally does *not* work as intended, unless one uses 
-the full absolute path to the object file.  This is a result of the fact 
-that the pattern rules and dependency files used by the PSCF makefile 
-system use absolute paths for all file names. The make utility is not
-sophisticated enough to recognize that a relative path to an object file 
-is equivalent to the corresponding absolute path that is used as the 
-name of the corresponding target in the PSCF makefile system.  
-Consistent use of "make all" from within a subdirectory of src/ for 
-in-source compilation avoids this problem, and only re-compiles files 
-that are out-of-date.
+<em> Comment </em>: Invoking the make command with the name of a single 
+\*.o object file as an argument generally does *not* work as intended, 
+unless one uses the full absolute path to the desired object file.  This 
+is a result of the fact that the PSCF makefile system internally uses 
+absolute paths for all files names that appear as targets or dependencies 
+of makefile rules.  The make program is not sophisticated enough to 
+recognize that a relative path to an object file given as an argument 
+of the make command is actually equivalent to a corresponding absolute 
+path that is used by the build system as the name of the desired target.  
+Consistent use of "make all" from within subdirectories of src/ avoids 
+this problem, and only re-compiles files that are actually out-of-date.
+
+\section install_targets_docs_sec Documentation
+
+To create a local copy of the html files for this web manual, enter
+\code
+make html
+\endcode
+from either the PSCF root directory or the docs subdirectory. This
+procedure requires that doxygen be installed, as discussed in greater
+detail on the \ref install_doc_page "following page".
 
 <BR>
 \ref install_setopts_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

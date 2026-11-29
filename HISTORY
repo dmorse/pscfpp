@@ -22,7 +22,7 @@ User visible changes
 * Modified options of the setopts scripts:
   - Conditional compilation of the pscf_rpc C++ executable is now
     controlled by the -c option (which previously controlled pscf_rpg)
-  - Conditional compilation of the pscf_rpg CUDA C++ executable is now
+  - Conditional compilation of the pscf_rpg CUDA executable is now
     controlled by a new -u option
 * Name of the 1D SCFT program was changed back to pscf_1d
 
@@ -44,8 +44,8 @@ Changes to source code organization:
   pscf_rpg) has been consolidated into a single namespace, Pscf::Rp, and
   a single directory, src/rp. Template specializations that are used by
   pscf_rpc and pscf_rpg are now defined in the same namespace, and are
-  distinguished only by the use of a different backend identifer class
-  as a template argument.
+  distinguished only by the use of different backend identifer classes
+  as template arguments.
 * Namespaces Pscf::Rpc, Pscf::Rpg and Pscf::Prdc and corresponding
   directories src/rpc, src/rpg and src/prdc have all been removed.
 * Namespace Pscf::R1d and corresponding directory src/r1d have been
@@ -53,7 +53,7 @@ Changes to source code organization:
 
 Documentation
 -------------
-* A new manual section explains the system now used to suport multiple 
+* A new manual section explains the system used to suport multiple 
   backends.
 
 Bug-fixes
@@ -152,7 +152,7 @@ Documentation
 Version 1.3.0 (8/15/2025)
 =========================================
 
-Added option of using discrete chain model .
+Added the option of using a discrete bead-spring chain model .
 
 [Labels rpc and prg indicate changes relevant to pscf_rpc
 (periodic, CPU) and pscf_rpg (periodic, GPU) programs.]
@@ -203,7 +203,7 @@ User-visible features
 
 * Commands to manipulate field files by replicating the unit cell,
   increasing the number of spatial dimensions (e.g., create a 1D lamellar
-  of 2D hexagonal phase in 3D), or scaling fields by a constant (pc, pg).
+  or 2D hexagonal phase in 3D), and scaling fields by a constant (pc, pg).
 
 User-visible changes
 --------------------
