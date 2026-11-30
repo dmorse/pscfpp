@@ -71,8 +71,14 @@ namespace Rp {
       * "stress" used to optimize the parameter must contain an additional 
       * contribution arising from the mask. This method evaluates this
       * contribution and returns its value. 
+      *
+      * The derivation of the extra stress arising from a mask assumed
+      * canonical ensemble, and is only valid in this case.
+      *
+      * \throws Exception if !system().mixture().isCanonical()
       * 
       * \param paramId  index of the lattice parameter being varied
+      * \return additional stress contribution
       */
       double stress(int paramId) const;
 
@@ -88,9 +94,15 @@ namespace Rp {
       * within this object. This method performs this modification. The
       * stress will not be modified for lattice parameters that are 
       * parallel to the film.
+      *
+      * The derivation of the extra stress arising from a mask assumed
+      * canonical ensemble, and is only valid in this case.
+      *
+      * \throws Exception if !system().mixture().isCanonical()
       * 
       * \param paramId  index of the lattice parameter with this stress
       * \param stress  stress value calculated by Mixture object
+      * \return modified total stress value
       */
       double modifyStress(int paramId, double stress) const;
 

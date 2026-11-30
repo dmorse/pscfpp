@@ -58,12 +58,15 @@ namespace Rp {
    {}
 
    /*
-   * Get contribution to the stress from this mask
+   * Compute contribution to the stress from this mask
    */
    template <int D>
    double FilmFieldGenMask<D,CPT>::stress(int paramId) const
    {
+      // Preconditions
       UTIL_CHECK(sysPtr_);
+      UTIL_CHECK(system().mixture().isCanonical());
+
       Rp::Domain<D,CPT> const & domain = system().domain();
       Mesh<D> const & mesh = domain.mesh();
 
@@ -177,12 +180,14 @@ namespace Rp {
    }
 
    template <int D>
-   double 
-   FilmFieldGenMask<D,CPT>::modifyStress(
-        int paramId, 
-        double stress) const
+   double FilmFieldGenMask<D,CPT>::modifyStress(
+           int paramId, 
+           double stress) const
    {
+      // Preconditions
       UTIL_CHECK(sysPtr_);
+      UTIL_CHECK(system().mixture().isCanonical());
+
       int nvParamId = convertFullParamIdToReduced<D>(normalVecId(),
                                              system().domain().lattice());
       if (nvParamId == paramId) {

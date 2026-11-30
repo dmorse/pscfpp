@@ -178,6 +178,10 @@ namespace Rp {
    template <int D>
    double FilmFieldGenMask<D,CUT>::stress(int paramId) const
    {
+      // Preconditions
+      UTIL_CHECK(sysPtr_);
+      UTIL_CHECK(system().mixture().isCanonical());
+
       // If paramId is not normalVecId, there is no stress contribution
       UTIL_CHECK(normalVecId() >= 0);
       int normalVecParamId 
@@ -247,6 +251,10 @@ namespace Rp {
          int paramId, 
          double stress) const
    {
+      // Preconditions
+      UTIL_CHECK(sysPtr_);
+      UTIL_CHECK(system().mixture().isCanonical());
+
       int nvParamId = convertFullParamIdToReduced<D>(normalVecId(),
                                              system().domain().lattice());
 

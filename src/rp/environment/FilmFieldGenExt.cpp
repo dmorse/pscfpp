@@ -53,11 +53,15 @@ namespace Rp {
    {}
 
    /*
-   * Get contribution to the stress from these external fields
+   * Get contribution to the stress from these external fields.
    */
    template <int D>
    double FilmFieldGenExt<D,CPT>::stress(int paramId) const
    {
+      // Precondition
+      UTIL_CHECK(sysPtr_);
+      UTIL_CHECK(system().mixture().isCanonical());
+
       // If walls are athermal then there is no external field, so no
       // contribution to the stress.
       if (isAthermal()) return 0.0;
