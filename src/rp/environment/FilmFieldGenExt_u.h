@@ -77,6 +77,11 @@ namespace Rp {
       * contain an additional term arising from the external fields. This 
       * method evaluates this term and returns its value. 
       * 
+      * The derivation of the extra stress arising from external fields
+      * assumed canonical ensemble, and is only valid in this case.
+      *
+      * \throws Exception if !system().mixture().isCanonical()
+      * 
       * \param paramId  index of the lattice parameter being varied
       */
       double stress(int paramId) const;
