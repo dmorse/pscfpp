@@ -21,34 +21,41 @@ namespace Pscf {
    template <typename WT>
    Species<WT>::Species()
     : phiMu_(0.0),
-      ensemble_(Ensemble::Closed)
+      ensemble_(Ensemble::Unknown)
    { 
       assign(phi_, 0.0); 
       assign(mu_, 0.0); 
-      assign(q_, 0.0); 
+      assign(q_, 1.0); 
       setClassName("Species"); 
    }
 
    /*
-   * Read phi or mu (but not both) and set ensemble.
+   * Read phi or mu (but not both) and set the ensemble accordingly
    */
    template <typename WT>
    void Species<WT>::readParameters(std::istream& in)
    {
+      // Precondition
+      UTIL_CHECK(ensemble_ == Ensemble::Unknown);
+
       // Read phi or mu (but not both)
       bool hasPhi = readOptional(in, "phi", phiMu_).isActive();
       if (hasPhi) {
-         ensemble_ = Ensemble::Closed;
-         assign(phi_, phiMu_);
          if (!(std::real(phiMu_) >= 0.0 && std::real(phiMu_) <= 1.0)) {
             Log::file() << "phi = " << phiMu_ << "\n";
             UTIL_THROW("Volume fraction phi must lie in [0, 1]");
          }
+         ensemble_ = Ensemble::Closed;
+         assign(phi_, phiMu_);
       } else {
+         read(in, "mu", phiMu_);    
+         // Note: This throws an Exception if phi and mu are both absent
          ensemble_ = Ensemble::Open;
-         read(in, "mu", phiMu_);
          assign(mu_, phiMu_);
       }
+
+      // Postcondition
+      UTIL_CHECK(ensemble_ != Ensemble::Unknown);
    }
 
    /*
@@ -62,6 +69,10 @@ namespace Pscf {
       UTIL_CHECK(phi <= 1.0);  
       assign(phiMu_, phi);
       assign(phi_, phi);
+
+      // Note: phiMu_ stores the most recently read or set value of 
+      // phi or mu (depending on the ensemble), which is the value written
+      // by ParamComposite::writeParameters.
    }
 
    /*
@@ -73,6 +84,10 @@ namespace Pscf {
       UTIL_CHECK(ensemble() == Ensemble::Open);
       assign(phiMu_, mu);
       assign(mu_, mu);
+
+      // Note: phiMu_ stores the most recently read or set value of 
+      // phi or mu (depending on the ensemble), which is the value written
+      // by ParamComposite::writeParameters.
    }
 
    /*
@@ -86,13 +101,13 @@ namespace Pscf {
          WT ratio;
          div(ratio, phi_, q_);
          assignLog(mu_, ratio);
-         //mu_ = std::log(phi_/q_);
+         // Equivalent to mu_ = std::log(phi_/q_);
       } else
       if (ensemble() == Ensemble::Open) {
          WT lambda;
          assignExp(lambda, mu_);
          mul(phi_, lambda, q_);
-         //phi_ = std::exp(mu_)*q_;
+         //Equivalent to phi_ = std::exp(mu_)*q_;
       }
    }
 

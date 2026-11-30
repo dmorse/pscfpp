@@ -1,0 +1,58 @@
+/*! \page developer_backend_fft_page FFT class template
+
+\ref developer_backend_math_page (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_comm_page    (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+<BR>
+
+Multidimensional fast Fourier transform (FFT) operations on fields
+are performed by specializations of the class template FFT. This is
+declared as
+\code
+namespace {
+   template <int D, class T> class FFT;
+}
+\endcode
+Explicit partial specializations of the template FFT \<D,T\> with 
+arguments T=Pscf::CPT and T=Pscf::CUT are wrappers around different 
+external FFT libraries.  
+
+An instance of Pscf::FFT \<D, Pscf::CPT\> with D=1,2, or 3 is a wrapper 
+for the open-source FFTW library, which uses standard CPU hardware. This 
+partial specialization is defined in the file pscf/field/cpp/FFT.h .
+
+An instance of Pscf::FFT \<D, Psf::CUT\> with D=1, 2, or 3 is 
+instead a wrapper around the NVIDIA cufft library, which performs FFT 
+operations on a GPU. This partial specialization is defined in the file
+pscf/field/cuda/FFT.h.
+
+Specializations of the FFT template that use different backends provide 
+analogous interfaces for forward and inverse D-dimensional transforms, in 
+which specializations of the field class templates are used as function 
+parameter types. For either allowed value of T, the partial specialization 
+FFT \<D, T\> defines member functions that perform forward real-to-complex 
+transform and inverse complex-to-real transforms with signatures of the 
+form
+\code
+   void forwardTransform(RField<D,T> const & in, RFieldDft<D,T> & out) const;
+   void inverseTransform(RFieldDft<D,T> const & in, RField<D,T> & out) const;
+\endcode
+Each partial specialization of the FFT template also defines a pair of
+functions for forward and inverse transformations on complex-valued fields,
+with signatures of the form
+\code
+   void forwardTransform(CField<D,T> const & in, CField<D,T> & out) const;
+   void inverseTransform(CField<D,T> const & in, CField<D,T> & out) const;
+\endcode
+For each of these pairs of functions, "round-trip" application of the
+forwardTransform and inverseTransform functions returns the original field.
+The use of analogous function interfaces by specializations of the FFT 
+template that use different backends allow these specializations to be 
+used interchangeably within function templates that take a backend
+identifier class as a template parameter. 
+
+<BR>
+\ref developer_backend_math_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page       (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_comm_page  (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+
+*/

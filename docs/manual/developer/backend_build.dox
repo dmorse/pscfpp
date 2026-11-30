@@ -1,6 +1,6 @@
 /*! \page developer_backend_build_page Explicit Template Instantiation
 
-\ref developer_backend_comm_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_own_page  (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
 \ref developer_test_page         (Next) &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
@@ -230,8 +230,8 @@ explicitly in each such file, as shown in the excerpts from the
 System.cpp and System.cu files that are displayed above.
 
 <BR>
-\ref developer_backend_comm_page (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_page      (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_test_page         (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_own_page (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page     (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_test_page        (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
 
 */

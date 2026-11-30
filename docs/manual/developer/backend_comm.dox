@@ -1,7 +1,7 @@
 /*! \page developer_backend_comm_page Device - Host Communication
 
-\ref developer_backend_math_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_build_page (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_fft_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_own_page (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
 In code that uses both a GPU and CPU, some operations require arrays
@@ -228,8 +228,8 @@ assignment operator, and deallocated by the destructor, but is not
 de-allocated by the dissociate member function.
 
 <BR>
-\ref developer_backend_math_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_page       (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_build_page (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_fft_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page      (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_own_page  (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
 
 */

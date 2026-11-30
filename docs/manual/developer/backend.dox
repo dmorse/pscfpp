@@ -33,12 +33,13 @@ subpages linked below describe this system.
 
 <ol>
  <li> \subpage developer_backend_id_page </li>
- <li> \subpage developer_backend_own_page </li>
- <li> \subpage developer_backend_device_page </li>
+ <li> \subpage developer_backend_array_page </li>
  <li> \subpage developer_backend_complex_page </li>
  <li> \subpage developer_backend_field_page </li>
  <li> \subpage developer_backend_math_page </li>
+ <li> \subpage developer_backend_fft_page </li>
  <li> \subpage developer_backend_comm_page </li>
+ <li> \subpage developer_backend_own_page </li>
  <li> \subpage developer_backend_build_page </li>
 </ol>
 

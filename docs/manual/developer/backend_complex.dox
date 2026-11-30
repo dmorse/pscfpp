@@ -1,6 +1,6 @@
 /*! \page developer_backend_complex_page Complex Numbers
 
-\ref developer_backend_device_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_array_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
 \ref developer_backend_field_page  (Next) &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
@@ -112,7 +112,7 @@ of real and complex numbers for use within the scope of a single class
 template.
 
 <BR>
-\ref developer_backend_device_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_array_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
 \ref developer_backend_page        (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
 \ref developer_backend_field_page  (Next) &nbsp; &nbsp; &nbsp; &nbsp;
 

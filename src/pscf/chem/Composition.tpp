@@ -22,7 +22,9 @@ namespace Pscf
       nPolymer_(0),
       nSolvent_(0),
       nBlock_(0),
-      vMonomer_(1.0)
+      vMonomer_(1.0),
+      isCanonical_(false),
+      hasIsCanonical_(false)
    {}
 
    /*
@@ -37,26 +39,37 @@ namespace Pscf
 
    /*
    * Is the ensemble closed for all species?
+   *
+   * The return value is computed only once, the first time this function
+   * is called.
    */
    template <typename WT>
    bool Composition<WT>::isCanonical() const
    {
-      // Check ensemble of all polymer species
-      for (int i = 0; i < nPolymer(); ++i) {
-         if (polymerSpecies(i).ensemble() == Ensemble::Open) {
-            return false;
+      // Compute isCanonical_ , if not computed previously.
+      if (!hasIsCanonical_) {
+         isCanonical_ = true;
+
+         // Check ensemble of all polymer species
+         for (int i = 0; i < nPolymer(); ++i) {
+            UTIL_CHECK(polymerSpecies(i).ensemble() != Ensemble::Unknown);
+            if (polymerSpecies(i).ensemble() == Ensemble::Open) {
+               isCanonical_ = false;
+            }
          }
+   
+         // Check ensemble of all solvent species
+         for (int i = 0; i < nSolvent(); ++i) {
+            UTIL_CHECK(polymerSpecies(i).ensemble() != Ensemble::Unknown);
+            if (solventSpecies(i).ensemble() == Ensemble::Open) {
+               isCanonical_ = false;
+            }
+         }
+
+         hasIsCanonical_ = true;
       }
 
-      // Check ensemble of all solvent species
-      for (int i = 0; i < nSolvent(); ++i) {
-         if (solventSpecies(i).ensemble() == Ensemble::Open) {
-            return false;
-         }
-      }
-
-      // Returns true if false was not returned earlier
-      return true;
+      return isCanonical_;
    }
 
 }

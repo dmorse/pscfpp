@@ -1,0 +1,80 @@
+/*! \page developer_backend_array_page Backend Arrays
+
+\ref developer_backend_id_page      (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_complex_page  (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+<BR>
+
+In class template specialization that uses a CUDA backend, most large
+arrays are allocated in the global memory of the GPU device.  This 
+policy allows manipulations of those arrays to be performed by GPU 
+kernels without requiring any expensive copying of data between CPU and 
+GPU memory. In corresponding template specializations that use a C++ 
+backend and CPU hardware, the analogous arrays are instead allocated 
+in CPU heap memory.
+
+Throughout the PSCF code for periodic systems, arrays that should be 
+allocated in GPU memory when using a CUDA backend are declared as 
+specializations of a class template named Pscf::BackendArray.  This 
+template takes two template parameters, and is declared as
+\code
+namespace Pscf {
+
+   template <typename Data, class T> class BackendArray;
+
+}
+\endcode
+where Data is the type of each element in the array, and T is a 
+backend identifer class. 
+
+The use of a backend identifier class as a template parameter allows 
+the BackendArray template to be used within definitions of other class 
+templates that also take T as a template parameter. In such a template, 
+an instance of Pscf::BackendArray<Data,T> represents an array that is 
+allocated in GPU memory when it appears within a template specialization 
+in which T=Pscf::CUT but that is allocated in CPU heap memory in 
+specializations in which T=Pscf::CPT.
+
+Explicit partial specializations of BackendArray are defined for
+different choices of backend identifier classes, as discussed below.
+
+<b> CUDA backend (T=Pscf::CUT) </b>:
+
+An explicit partial specialization of BackendArray<Data,T> with 
+T=Pscf::CUT is defined in the file src/pscf/backend/cuda/BackendArray.h,
+which defines wrapper for an underlying array that is allocated in global 
+GPU device memory, For example, the specialization 
+Pscf::BackendArray<double,Pscf::CUT> is thus an array of double precision 
+numbers that is allocated in GPU memory.  
+
+Specializations of BackendArray<Data,T> with T=Pscf::CUT do not define
+a subscript operator (operator []) to access individual elements of the 
+array from the CPU. Mathematical operations on such arrays can only be
+performed on the GPU, by functions that launch CUDA kernels.
+
+<b> C++ backend (T=Pscf::CPT) </b>:
+
+An explicit partial specialization of BackendArray with T=Pscf::CPT is 
+defined in the file src/pscf/backend/cpp/BackendArray.h, which defines
+a wrapper for a underlying array that is allocated in CPU host memory.
+For example, an instance of class BackendArray<double,Pscf::CPT> is thus 
+an array of double precision numbers that is allocated in CPU memory. 
+Such an array is similar in most respects to an instance of DArray<Data>.  
+One feature of the BackendArray<Data,Pscf::CPT> template that distinguishes 
+it from DArray<Data>, is that a BackendArray<Data,Pscf::CPT> allocates 
+memory using an allocation function provided by the FFTW fast Fourier 
+transform library, which aligns memory in a manner that optimizes the 
+performance of that library, while the DArray template uses the standard
+C++ new [] operator.
+
+Each specialization of BackendArray<Data,T> with T=CPT is derived from
+a corresponding specialization of the template Util::Array<Data>. The 
+Util::Array template defines a subscript operator that provides access 
+to individual array elements of the array in C++ code that runs on the
+CPU.
+
+<BR>
+\ref developer_backend_id_page     (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page         (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_complex_page (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+
+*/

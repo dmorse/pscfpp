@@ -20,9 +20,9 @@ namespace Pscf {
    *
    * Species is a base class for both polymeric and solvent species 
    * descriptors and solvers.  Each Species has values of phi, mu and q, 
-   * and an ensemble enumeration value.  The value of either phi or mu 
-   * must be provided as a parameter in the parameter file, thereby also
-   * determining the choice of ensemble.  A subclass of Species that 
+   * and an ensemble enumeration value.  An initial value of either phi or 
+   * mu must be provided as a parameter in the parameter file, and thereby 
+   * also determines the choice of ensemble.  A subclass of Species that 
    * actually solves the single single-molecule statistical mechanics 
    * problem must use the protected function setQ(WT) to set the value 
    * of the molecular partition function q and to compute a new value 
@@ -37,6 +37,8 @@ namespace Pscf {
 
       /**
       * Constructor.
+      *
+      * The ensemble is initialized to Ensemble::Unknown. 
       */
       Species();
 
@@ -49,13 +51,47 @@ namespace Pscf {
       * Read phi or mu (but not both) and set ensemble accordingly.
       * 
       * This function either reads a value for either phi (species volume 
-      * fraction) and sets the ensemble to Closed or reads mu (species 
-      * chemical potential) and sets the ensemble to Open. An Exception is
-      * thrown if neither a phi or mu parameter appears in the input stream.
+      * fraction) and sets the ensemble to Closed or reads a value for mu 
+      * (species chemical potential) and sets the ensemble to Open. This 
+      * function may only be called once, and sets a value for the ensemble 
+      * that cannot be changed thereafter.
+      *
+      * \throw An Exception if the ensemble is already known on entry
+      * \throw An Exception if neither phi nor mu is present 
       * 
       * \param in  input stream (parameter file)
       */
       virtual void readParameters(std::istream& in);
+
+      /**
+      * Set value of phi (volume fraction), if ensemble is closed.
+      *
+      * An initial value for phi or mu must be read from a parameter file.
+      * This function is provided for use by a sweep or ramp that modifies
+      * phi for a species with a closed enesmble after initialization.
+      * It is an error to call setPhi for a polymer species with an open 
+      * or unknown ensemble.
+      *
+      * \throw Exception if the ensemble is open or unknown
+      *
+      * \param phi  new volume fraction value for this species
+      */
+      void setPhi(double phi);
+
+      /**
+      * Set value of mu (chemical potential), if ensemble is closed.
+      *
+      * An initial value for phi or mu must be read from a parameter file. 
+      * This function is provided for use by a sweep or ramp that modifies
+      * mu for a species with an open enesmble after initialization.
+      * It is an error to call setMu for a polymer species with a closed 
+      * or unknown ensemble.
+      *
+      * \throw Exception if the ensemble is closed or unknown
+      *
+      * \param mu  new chemical potential value for this species
+      */
+      void setMu(double mu);
 
       /**
       * Get the overall volume fraction for this species.
@@ -73,37 +109,9 @@ namespace Pscf {
       WT q() const;
 
       /**
-      * Get the statistical ensemble for this species (open or closed).
+      * Get the statistical ensemble for this species.
       */
       Ensemble ensemble() const;
-
-      /**
-      * Set value of phi (volume fraction), if ensemble is closed.
-      *
-      * An initial value for phi or mu is normally read from a parameter
-      * file. This function is provided for use by a sweep or other
-      * procedure in which phi for a species with a closed enesmble is
-      * modified after initialization. It is an error to call setPhi for
-      * a polymer species with an open ensemble.
-      *
-      * \throw Exception if ensemble is open
-      * \param phi  new volume fraction value for this species
-      */
-      void setPhi(double phi);
-
-      /**
-      * Set value of mu (chemical potential), if ensemble is closed.
-      *
-      * An initial value for phi or mu is normally read from a parameter
-      * file. This function is provided for use in a sweep or other
-      * procedure in which mu for a species with an open enesmble is
-      * modified after initialization. It is an error to call setMu for
-      * a polymer species with a closed ensemble.
-      *
-      * \throw Exception if ensemble is closed
-      * \param mu  new chemical potential value for this species
-      */
-      void setMu(double mu);
 
    protected:
 
@@ -153,31 +161,31 @@ namespace Pscf {
    };
 
    /*
-   * Get species volume fraction.
+   * Get the species volume fraction.
    */
-   template <typename WT>
-   inline WT Species<WT>::phi() const
+   template <typename WT> inline 
+   WT Species<WT>::phi() const
    {  return phi_; }
 
    /*
-   * Get species chemical potential.
+   * Get the species chemical potential.
    */
-   template <typename WT>
-   inline WT Species<WT>::mu() const
+   template <typename WT> inline 
+   WT Species<WT>::mu() const
    {  return mu_; }
 
    /*
-   * Get species partition function q.
+   * Get the species partition function q.
    */
-   template <typename WT>
-   inline WT Species<WT>::q() const
+   template <typename WT> inline 
+   WT Species<WT>::q() const
    {  return q_; }
 
    /*
    * Get statistical ensemble for this species (open or closed).
    */
-   template <typename WT>
-   inline Ensemble Species<WT>::ensemble() const
+   template <typename WT> inline 
+   Ensemble Species<WT>::ensemble() const
    {  return ensemble_; }
 
    // Explicit instantiation declaration

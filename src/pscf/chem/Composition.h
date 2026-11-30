@@ -115,11 +115,20 @@ namespace Pscf
       double vMonomer() const;
 
       /**
-      * Is this mixture being treated in canonical ensemble?
+      * Is this mixture being treated in a canonical (closed) ensemble?
       *
-      * Returns true iff a closed ensemble is used for every polymer
-      * and solve species, by specifying a volume fraction phi rather
-      * than a chemical potential mu for every species in the mixture.
+      * Returns true if and only if every polymer and solvent species has a 
+      * closed ensemble (Ensemble::Closed), or false if any species has an
+      * open ensemble (Ensemble::Open).
+      *
+      * This function computes and stores a value the first time it is called 
+      * and returns the stored value on all subsequent calls. It may only be 
+      * called after known ensemble values have been set for all species. The 
+      * correctness of this behavior relies on the fact that the ensemble of
+      * a Species is initialized to Species::Unknown, and may only be set to
+      * open or closed once, by invoking Species::readParameters.
+      *
+      * \throws Exception on first call if any species ensemble is unknown
       */
       bool isCanonical() const;
 
@@ -199,6 +208,22 @@ namespace Pscf
       * Monomer reference volume (set to 1.0 by default).
       */
       double vMonomer_;
+
+   private:
+
+      /**
+      * Is the ensemble canonical / closed ?
+      *
+      * This should be set true if and only if every species has a closed
+      * ensemble. The value is computed the first time isCanonical() is
+      * called.
+      */
+      mutable bool isCanonical_;
+
+      /**
+      * Has the value of isCanonical_ been previously computed?
+      */
+      mutable bool hasIsCanonical_;
 
    };
 

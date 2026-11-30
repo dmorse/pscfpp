@@ -1,4 +1,4 @@
-/*! \page developer_backend_field_page Field and FFT Classes
+/*! \page developer_backend_field_page Field Class Template
 
 \ref developer_backend_complex_page (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
 \ref developer_backend_math_page    (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
@@ -9,14 +9,13 @@ periodic systems are arrays that store values of periodic fields
 (i.e., functions of position) on the nodes of a regular periodic 
 mesh.  PSCF defines a set of class templates in namespace Pscf that 
 represent such periodic fields and Fourier transforms of such 
-fields. This namespace also contains a definition of a template for 
-a class named Pscf::FFT that provides member functions that perform 
-forward and inverse fast Fourier transform on such fields.  
+fields. 
 
-The field and FFT class templates each take the dimension of space, denoted
-by D, and a backend identifier class, denoted by T, as template parameters.
-For example, the class template RField represents a real-valued field 
-defined on the nodes of periodic mesh, and is declared as a template
+The field and FFT class templates each take the dimension of space, 
+denoted by D, and a backend identifier class, denoted by T, as template 
+parameters.  For example, the class template RField represents a 
+real-valued field defined on the nodes of periodic mesh, and is declared 
+as a template
 \code
 namespace Pscf {
    template <int D, class T> class RField;
@@ -28,11 +27,11 @@ underlying array is allocated in GPU memory.  A specialization
 Pscf::RField \<2, CPT\> instead a container for a 2D real field that 
 allocates an array in CPU heap memory.
 
-Four class templates named RField, RFieldDft, CField, and FFT are
-used to store and manipulate periodic fields. All of these class
-templates are defined in namespaces Pscf, and so the Pscf:: 
-qualifier is often omitted in what follows.  For each choice of 
-values for the integer D and backend identifier class T:
+Three class templates named RField, RFieldDft, CField, are used to 
+store and manipulate periodic fields. All of these class templates 
+are defined in namespaces Pscf, and so the Pscf:: qualifier is often 
+omitted in what follows.  For each choice of values for the integer 
+D and backend identifier class T:
 
    - A instance of RField \<D, T\> object contains values of a 
      real-valued periodic field on the nodes of a regular periodic 
@@ -46,17 +45,8 @@ values for the integer D and backend identifier class T:
      values of a complex-valued field on the nodes of a D-dimensional 
      periodic mesh, or the complex-valued DFT of such a field. 
 
-   - An instance of FFT \<D,T\> provide an interface for D-dimensional
-     fast Fourier transform operations. 
-
-An instance of FFT \<D, T\> can transform a RField \<D,T\> to or 
-from an RFieldDft \<D,T\>, or can apply a forward or inverse 
-complex-to-complex Fourier transform to a CField \<D, T\>.
-
-\section developer_backend_field_field_sec Field Class Templates
-
-Specializations of the three field class templates RField, RFieldDft, and 
-CField are all derived from corresponding specializations of the class 
+Specializations of each field class templates RField, RFieldDft, or
+CField are derived from corresponding specializations of the class 
 template BackendArray \< Data, T \> with the same argument for parameter T 
 and an appropriate type for the elment type parameter Data. Specializations
 of RField \<D, T\> with D=1, 2, or 3 are derived from specializations of 
@@ -68,27 +58,6 @@ BackendArray \< Data, T \> in which Data is the corresponding complex
 type, which is Data=fftw_complex for T=Pscf::CPT or Data=cudaComplex 
 for T=Pscf::CUT. 
 
-The main difference between the field and BackendArray class templates 
-is that each field class templat stores information about the dimensions 
-of the mesh on which the field is is defined, in addition to the actual
-field data and the total number of elements. The vector of mesh dimensions 
-is stored in each field class template (i.e., in RField, RFieldDft and 
-CField) as a member variable named meshDimensions_ that is an instance 
-of Pscf:: IntVec \<D\>, and that is returned by a public member function 
-naned "meshDimensions".
-
-A specialized class template named RFieldDft is used to hold the DFT of 
-a real field because the number of complex values needed to represent 
-the DFT of a real field is approximately half the number of nodes in 
-the real-space mesh on which the original field was defined. 
-The number of elements array used by RFieldDft to store values of the 
-DFT is thus different from the number elements in the corresponding 
-real-space mesh, and is not simply equal to the produce of the mesh
-dimensions. Instances of CField \<D, T\> with the same mesh dimensions 
-can, however, be used to store either a complex field or its DFT, 
-because the DFT of a complex-valued field is stored on a Fourier-space 
-mesh with the same dimensions as the corresponding real-space mesh.
-
 For each field class templates, explicit partial specializations are
 defined for each allowed value of the backend identifier class parameter
 T.  The directory src/pscf/field/cuda contains a set of partial 
@@ -97,6 +66,16 @@ which are written in CUDA C++ and enable use of a GPU.  The directory
 src/pscf/field/cpu contains an analogous set of partial specializations 
 for a template argument T=Pscf::CPT, which are written in standard C++ 
 and use standard CPU hardware.  
+
+The main difference between each field class template specilization and 
+the specialization of BackendArray from which each is derived is that 
+each field class templat stores information about the dimensions of the 
+mesh on which the field is is defined, in addition to the field data and 
+the total number of elements. The vector of mesh dimensions is stored in 
+each field class template (i.e., in RField, RFieldDft and CField) as 
+a member variable that is an instance of Pscf:: IntVec \<D\>, and that 
+is returned by reference by a public member function naned 
+"meshDimensions".
 
 For example, the partial specialization of RField \<D,T\> for T=Pscf::CPT 
 is defined in the file pscf/field/cpu/RField.h as a template
@@ -145,56 +124,28 @@ as an argument and allocates an array in which the number of elements
 is equal to the product of the D elements of this vector, corresponding
 to the number of nodes in the resulting mesh.
 
-Specializations of the field class templates with T=Pscf::CPT are 
-indirectly derived from the Util::Array class template, because the
-partial specialization BackendArray \<Data, Pscf::CPT \> is derived 
-from Util::Array \< Data \>. Specializations that use C++ hardware
-thus inherit the overloaded subscript (square bracket) operator that 
-is defined by the Util::Array template, which provides access to 
-individual array elements from within code that runs on the CPU. 
-Specializations of the field classes with T=Pscf::CUT instead allow 
-access to individual elements within CUDA kernels that can access 
-GPU global memory.
+A special class template named RFieldDft is used to hold the DFT of 
+an RField because the number of complex values needed to represent 
+the DFT of a real field is approximately half the number of nodes 
+in the real-space mesh on which the original field was defined. 
+The number of elements array used by RFieldDft to store values of the 
+DFT is thus different from the number elements in the corresponding 
+real-space mesh, and is not simply equal to the produce of the mesh
+dimensions. Instances of CField \<D, T\> with the same mesh dimensions 
+can, however, be used to store either a complex field or its DFT, 
+because the DFT of a complex-valued field is stored on a Fourier-space 
+mesh with the same dimensions as the corresponding real-space mesh.
 
-\section developer_backend_field_fft_sec FFT Class Templates
-
-Partial specializations of the template FFT \<D,T\> with arguments
-T=Pscf::CPT and T=Pscf::CUT are wrappers around different external
-FFT libraries.  
-
-An instance of FFT \<D, CPT\> with D=1,2, or 3 is a wrapper for the 
-open-source FFTW library, which uses standard CPU hardware. This 
-partial specialization is defined in the file pscf/field/cpp/FFT.h .
-
-An instance of Pscf::Cuda::FFT \<D, CUT\> with D=1, 2, or 3 is instead 
-a wrapper around the NVIDIA cufft library, which performs FFT operations 
-on a GPU. This partial specialization is defined in the file
-pscf/field/cuda/FFT.h.
-
-Specializations of the FFT template that use different backends provide 
-analogous interfaces for forward and inverse D-dimensional transforms, in 
-which specializations of the field class templates are used as function 
-parameter types. For either allowed value of T, the partial specialization 
-FFT \<D, T\> defines member functions that perform forward real-to-complex 
-transform and inverse complex-to-real transforms with signatures of the 
-form
-\code
-   void forwardTransform(RField<D,T> const & in, RFieldDft<D,T> & out) const;
-   void inverseTransform(RFieldDft<D,T> const & in, RField<D,T> & out) const;
-\endcode
-Each partial specialization of the FFT template also defines a pair of
-functions for forward and inverse transformations on complex-valued fields,
-with signatures of the form
-\code
-   void forwardTransform(CField<D,T> const & in, CField<D,T> & out) const;
-   void inverseTransform(CField<D,T> const & in, CField<D,T> & out) const;
-\endcode
-For each of these pairs of functions, "round-trip" application of the
-forwardTransform and inverseTransform functions returns the original field.
-The use of analogous function interfaces by specializations of the FFT 
-template that use different backends allow these specializations to be 
-used interchangeably within function templates that take a backend
-identifier class as a template parameter. 
+Specializations of field class templates with T=Pscf::CPT are all
+indirectly derived from corresponding specializations of the 
+Util::Array class template. This is so because each Field class
+specialization is derived from a specialization of BackendArray,
+and each specialization of BackendArray \<Data, T \> with T=Pscf::CPT 
+is derived from Util::Array \< Data \>.  Field class specializations
+that use a C++ backend thus inherit the overloaded subscript operator
+(operator []) that is defined by the Util::Array template, which 
+provides access to individual array elements in C++ code that runs 
+on the CPU. 
 
 <BR>
 \ref developer_backend_complex_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
