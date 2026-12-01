@@ -984,10 +984,13 @@ namespace Rp {
       hostField = in;
 
       // Check symmetry of k-grid data on host, return result
-      return Pscf::hasSymmetry(hostField, basis(), in.dftDimensions(),
-                               epsilon, verbose);
-
+      bool result;
+      result = Pscf::hasSymmetry(hostField, 
+                                 basis(), in.dftDimensions(),
+                                 epsilon, verbose);
       hostField.dissociate();
+
+      return result;
    }
 
    /*

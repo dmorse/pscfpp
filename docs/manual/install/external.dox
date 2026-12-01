@@ -98,14 +98,15 @@ as listed by the "module avail" command.
 On the agate computer cluster at MSI, we currently set up the compilation 
 environment by invoking
 \code
+module load gsl
 module load fftw
 module load cuda
 \endcode
-before compiling PSCF. These commands load the default versions of
-the fftw and cuda modules, which currently (Nov. 2026) work together
-without problems. One can see, by entering "module avail fftw" and
-"module avail cuda", that there actually multiple modules available
-for both fftw and cuda.
+before compiling PSCF. These commands load the default versions of the 
+gsl, fftw and cuda modules. Currently (as of Nov. 2026), these work 
+together without problems. One can see, by entering "module avail fftw" 
+and "module avail cuda", that there actually multiple versions of each
+of these modules available.
 
 These module load commands can be either be entered manually from the
 command line by the user after logging in, or they can be configured to
