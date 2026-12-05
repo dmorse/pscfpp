@@ -9,7 +9,9 @@
 */
 
 #include "FFTBatched.h"
+#include <pscf/backend/cuda/BackendArray.h>
 #include <pscf/backend/cuda/VecOp.h>
+#include <util/global.h>
 
 /*
 * A note about const_casts:
@@ -61,7 +63,7 @@ namespace Pscf {
    * Constructor.
    */
    template <int D>
-   FFTBatched<D>::FFTBatched()
+   FFTBatched<D,CUT>::FFTBatched()
     : meshDimensions_(0),
       kMeshDimensions_(0),
       rSize_(0),
@@ -75,14 +77,15 @@ namespace Pscf {
    * Destructor.
    */
    template <int D>
-   FFTBatched<D>::~FFTBatched()
+   FFTBatched<D,CUT>::~FFTBatched()
    {  destroyPlans(); }
 
    /*
    * Set up FFT calculation (store grid dimensions and make FFT plan)
    */
    template <int D>
-   void FFTBatched<D>::setup(const IntVec<D>& meshDimensions, int batchSize)
+   void FFTBatched<D,CUT>::setup(IntVec<D> const & meshDimensions, 
+                                 int batchSize)
    {
       // Preconditions
       UTIL_CHECK(!isSetup_);
@@ -112,7 +115,7 @@ namespace Pscf {
    * Set the batch size to a new value. isSetup() must already be true.
    */
    template <int D>
-   void FFTBatched<D>::resetBatchSize(int batchSize)
+   void FFTBatched<D,CUT>::resetBatchSize(int batchSize)
    {
       UTIL_CHECK(isSetup_);
       if (batchSize != batchSize_) {
@@ -125,9 +128,9 @@ namespace Pscf {
    * Execute forward transform.
    */
    template <int D>
-   void FFTBatched<D>::forwardTransform(
-                          BackendArray<cudaReal,CUT> const & rFields,
-                          BackendArray<cudaComplex,CUT>& kFields) const
+   void FFTBatched<D,CUT>::forwardTransform(
+                        BackendArray<cudaReal,CUT> const & rFields,
+                        BackendArray<cudaComplex,CUT>& kFields) const
    {
       // Preconditions
       UTIL_CHECK(isSetup_);
@@ -160,7 +163,7 @@ namespace Pscf {
    * Execute inverse (complex-to-real) transform.
    */
    template <int D>
-   void FFTBatched<D>::inverseTransformUnsafe(
+   void FFTBatched<D,CUT>::inverseTransformUnsafe(
                            BackendArray<cudaComplex,CUT>& kFields,
                            BackendArray<cudaReal,CUT>& rFields) const
    {
@@ -188,7 +191,7 @@ namespace Pscf {
    * Make plans for specified batch size
    */
    template <int D>
-   void FFTBatched<D>::makePlans(int batchSize)
+   void FFTBatched<D,CUT>::makePlans(int batchSize)
    {
       // Preconditions
       UTIL_CHECK(kSize_ > 0);
@@ -239,13 +242,13 @@ namespace Pscf {
    * Destroy plans.
    */
    template <int D>
-   void FFTBatched<D>::destroyPlans()
+   void FFTBatched<D,CUT>::destroyPlans()
    {
-      if (fPlan_) {
-         cufftDestroy(fPlan_);
-      }
-      if (iPlan_) {
-         cufftDestroy(iPlan_);
+      if (isSetup_) {
+         cufftResult fResult = cufftDestroy(fPlan_);
+         UTIL_CHECK(fResult == CUFFT_SUCCESS);
+         cufftResult iResult = cufftDestroy(iPlan_);
+         UTIL_CHECK(iResult == CUFFT_SUCCESS);
       }
    }
 

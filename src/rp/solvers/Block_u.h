@@ -330,10 +330,10 @@ namespace Rp {
    private:
 
       /// Object to perform batched FFTs on the entire propagator at once
-      FFTBatched<D> fftBatchedAll_;
+      FFTBatched<D,CUT> fftBatchedAll_;
 
       /// Object to perform batched FFTs on two fields at once
-      FFTBatched<D> fftBatchedPair_;
+      FFTBatched<D,CUT> fftBatchedPair_;
 
       /// Stress contribution from this block
       FSArray<double, 6> stress_;

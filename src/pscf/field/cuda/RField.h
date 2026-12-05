@@ -9,7 +9,7 @@
 */
 
 #include <pscf/backend/cuda/CUT.h>            // template argument
-#include <pscf/backend/cuda/BackendArray.h>    // base class template
+#include <pscf/backend/cuda/BackendArray.h>   // base class template
 #include <pscf/backend/cuda/cudaTypes.h>      // base class argument
 #include <pscf/math/IntVec.h>                 // member
 

@@ -60,8 +60,8 @@ void CudaFftTest::testConstructor()
 {
    printMethod(TEST_FUNC);
    Pscf::FFT<3,CUT> v1;
-   Pscf::FFTBatched<3> v2;
-} 
+   Pscf::FFTBatched<3,CUT> v2;
+}
 
 void CudaFftTest::testTransformReal1D() 
 {
@@ -526,7 +526,7 @@ void CudaFftTest::testBatchedTransformReal1D()
                         rField3_h(rField.capacity());
    HostSendArray<cudaComplex,CUT> kField_h(kField.capacity());
 
-   Pscf::FFTBatched<1> v;
+   Pscf::FFTBatched<1,CUT> v;
    v.setup(d, batchSize);
 
    // Initialize input data in host memory 
@@ -611,7 +611,7 @@ void CudaFftTest::testBatchedTransformReal2D()
                         rField3_h(rField.capacity());
    HostSendArray<cudaComplex,CUT> kField_h(kField.capacity());
 
-   Pscf::FFTBatched<2> v;
+   Pscf::FFTBatched<2,CUT> v;
    v.setup(d, batchSize);
 
    // Initialize input data in host memory 
@@ -707,7 +707,7 @@ void CudaFftTest::testBatchedTransformReal3D()
 	                        rField3_h(rField.capacity());
    HostRecvArray<cudaComplex,CUT> kField_h(kField.capacity());
 
-   Pscf::FFTBatched<3> v;
+   Pscf::FFTBatched<3,CUT> v;
    v.setup(d, batchSize);
 
    // Initialize input data in host memory 
@@ -766,7 +766,9 @@ void CudaFftTest::testBatchedTransformReal3D()
       for (int i = 0; i < kSize; i++) {
          int k = batchInd + i;
          if (fabs(kField_h[k].x - kFieldAlt_h[i].x) > tolerance_) {
-            Log::file() << std::endl << kField_h[k].x << " " << kFieldAlt_h[i].x << " " << k << std::endl;
+            Log::file() << std::endl 
+		        << kField_h[k].x << " " << kFieldAlt_h[i].x << " " 
+			<< k << std::endl;
          }
          TEST_ASSERT(fabs(kField_h[k].x - kFieldAlt_h[i].x) < tolerance_);
          TEST_ASSERT(fabs(kField_h[k].y - kFieldAlt_h[i].y) < tolerance_);

@@ -8,16 +8,19 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <pscf/backend/cuda/cudaTypes.h>
-#include <pscf/backend/cuda/BackendArray.h>
-#include <pscf/math/IntVec.h>
-#include <util/global.h>
+#include <pscf/backend/cuda/CUT.h>           // class template argument
+#include <pscf/backend/cuda/BackendArray.h>  // function parameter 
+#include <pscf/backend/cuda/cudaTypes.h>     // function parameter argument
+#include <pscf/math/IntVec.h>                // member
 
-#include <cufft.h>
+#include <cufft.h>                           // member (cufftHandle)
 
 namespace Pscf {
 
    using namespace Util;
+
+   // Primary template declaration
+   template <int D, class T> class FFTBatched;
 
    /**
    * Batched Fourier transform wrapper for real data.
@@ -25,7 +28,7 @@ namespace Pscf {
    * \ingroup Pscf_Field_Cuda_Module
    */
    template <int D>
-   class FFTBatched
+   class FFTBatched<D, CUT>
    {
 
    public:
@@ -161,18 +164,18 @@ namespace Pscf {
 
    // Return the dimensions of the grid for which this was allocated.
    template <int D> inline
-   const IntVec<D>& FFTBatched<D>::meshDimensions() const
+   const IntVec<D>& FFTBatched<D,CUT>::meshDimensions() const
    {  return meshDimensions_; }
 
    // Has the setup method been called?
    template <int D> inline
-   bool FFTBatched<D>::isSetup() const
+   bool FFTBatched<D,CUT>::isSetup() const
    { return isSetup_; }
 
    // Explicit instantiation declarations
-   extern template class FFTBatched<1>;
-   extern template class FFTBatched<2>;
-   extern template class FFTBatched<3>;
+   extern template class FFTBatched<1, CUT>;
+   extern template class FFTBatched<2, CUT>;
+   extern template class FFTBatched<3, CUT>;
 
 }
 #endif

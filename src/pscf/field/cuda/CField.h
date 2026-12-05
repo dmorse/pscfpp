@@ -2,19 +2,19 @@
 #define PSCF_C_FIELD_CU_H
 
 /*
-* PSCF - Polymer Self-Consistent Field 
+* PSCF - Polymer Self-Consistent Field
 *
 * Copyright 2015 - 2026, David Morse (morse012@um.edu) and co-authors
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <pscf/backend/cuda/CUT.h>        // class template argument
+#include <pscf/backend/cuda/CUT.h>            // class template argument
 #include <pscf/backend/cuda/BackendArray.h>   // base class template
-#include <pscf/backend/cuda/cudaTypes.h>     // base class argument
+#include <pscf/backend/cuda/cudaTypes.h>      // base class argument
+#include <pscf/math/IntVec.h>                 // member variable
 
-#include <pscf/backend/cuda/HostSendArray.h>
-#include <pscf/math/IntVec.h>
-#include <util/global.h>
+#include <pscf/backend/cuda/HostSendArray.h>  // function template
+#include <util/global.h>                      // function template
 
 namespace Pscf {
 
@@ -24,15 +24,15 @@ namespace Pscf {
    template <int D, class T> class CField;
 
    /**
-   * Field of complex values on a regular mesh, allocated on a GPU device.
+   * Field of complex values on a regular mesh, allocated on the GPU.
    *
-   * \ingroup Pscf_Field_Cuda_Module 
+   * \ingroup Pscf_Field_Cuda_Module
    */
    template <int D>
    class CField<D,CUT>
     : public BackendArray<cudaComplex,CUT>
    {
-   
+
    public:
 
       /**
@@ -43,7 +43,7 @@ namespace Pscf {
       /**
       * Allocating constructor.
       *
-      * Calls allocate(meshDimension) internally. 
+      * Calls allocate(meshDimension) internally.
       *
       * \param meshDimensions  numbers of grid points in each dimension
       */
@@ -88,36 +88,38 @@ namespace Pscf {
       * \param beginId  index in the parent array at which this array starts
       * \param meshDimensions  number of grid points in each dimension
       */
-      void associate(BackendArray<cudaComplex,CUT>& arr, int beginId, 
+      void associate(BackendArray<cudaComplex,CUT>& arr, 
+                     int beginId,
                      IntVec<D> const & meshDimensions);
 
       /**
       * Assignment operator, assignment from another CField<D,CUT>.
       *
-      * Performs a deep copy, by copying all elements of the RHS 
+      * Performs a deep copy, by copying all elements of the RHS
       * CField<D,CUT> from device memory to device memory.
       *
-      * The RHS CField must be allocated. If this LHS CField is not 
-      * allocated on entry, allocate it before copying elements. If 
-      * both LHS and RHS objects are allocated on entry, the 
-      * capacities must be equal. 
-      * 
+      * The RHS CField must be allocated. If this LHS CField is not
+      * allocated on entry, allocate it before copying elements. If both
+      * LHS and RHS objects are allocated on entry, the capacities must
+      * be equal.
+      *
       * \param other  the RHS CField<D,CUT>
       */
       CField<D,CUT>& operator = (CField<D,CUT> const & other);
 
       /**
-      * Assignment operator, assignment from a HostSendArray<cudaComplex,CUT>.
+      * Assignment operator, from a HostSendArray<cudaComplex,CUT>.
       *
-      * Performs a deep copy, by copying all elements of the RHS 
-      * CField<D,CUT> from host memory to device memory.
+      * Performs a deep copy, by copying all elements of the RHS
+      * HostSendArray<cudaComplex,CUT> from host memory to device memory.
       *
-      * The RHS HostSendArray<cudaComplex,CUT> and LHS CField<D,CUT> must both be 
-      * allocated with equal capacity values on entry. 
-      * 
+      * The RHS HostSendArray<cudaComplex,CUT> and LHS CField<D,CUT> must
+      * both be allocated with equal capacity values on entry.
+      *
       * \param other  the RHS HostSendArray<cudaComplex,CUT>
       */
-      CField<D,CUT>& operator = (HostSendArray<cudaComplex,CUT> const & other);
+      CField<D,CUT>&
+      operator = (HostSendArray<cudaComplex,CUT> const & other);
 
       /**
       * Return mesh dimensions by constant reference.
@@ -152,8 +154,8 @@ namespace Pscf {
    /*
    * Return mesh dimensions by constant reference.
    */
-   template <int D>
-   inline const IntVec<D>& CField<D,CUT>::meshDimensions() const
+   template <int D> inline
+   IntVec<D> const & CField<D,CUT>::meshDimensions() const
    {  return meshDimensions_; }
 
    /*
@@ -191,6 +193,7 @@ namespace Pscf {
       ar & meshDimensions_;
    }
 
+   // Explicit instantiation declarations
    extern template class CField<1,CUT>;
    extern template class CField<2,CUT>;
    extern template class CField<3,CUT>;
