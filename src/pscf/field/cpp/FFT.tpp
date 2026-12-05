@@ -200,6 +200,7 @@ namespace Pscf {
                               RFieldDft<D,CPT> const & kField,
                               RField<D,CPT>& rField) const
    {
+      UTIL_CHECK(isSetup_)
       UTIL_CHECK(kFieldCopy_.capacity() == kField.capacity());
 
       kFieldCopy_ = kField;
