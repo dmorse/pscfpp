@@ -1991,7 +1991,8 @@ namespace Pscf {
       */
       void absV(BackendArray<cudaReal,CUT>& a,
                 BackendArray<cudaReal,CUT> const & b,
-                const int beginIdA, const int beginIdB,
+                const int beginIdA, 
+		const int beginIdB,
                 const int n);
 
       /**

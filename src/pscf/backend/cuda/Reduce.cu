@@ -74,6 +74,8 @@ namespace Reduce {
 
       /*
       * Compute sum of real array elements.
+      *
+      * Implementation uses Nvidia CUB Library functions.
       */
       cudaReal sum(cudaReal* inPtr, const int n)
       {
@@ -140,6 +142,8 @@ namespace Reduce {
 
       /*
       * Compute max of real array elements.
+      *
+      * Implementation uses Nvidia CUB Library functions.
       */
       cudaReal max(cudaReal* inPtr, const int n)
       {
@@ -170,6 +174,8 @@ namespace Reduce {
 
       /*
       * Compute min of real array elements.
+      *
+      * Implementation uses Nvidia CUB Library functions.
       */
       cudaReal min(cudaReal* inPtr, const int n)
       {
@@ -200,7 +206,7 @@ namespace Reduce {
 
    } // anonmyous namespace Pscf::Reduce::(unnamed)
 
-   // Memory management
+   // Memory management (public)
 
    void freeWorkSpace()
    {
@@ -208,20 +214,20 @@ namespace Reduce {
       transformSpace_.deallocate();
    }
 
-   // Reduction function definitions
+   // Reduction function definitions (public)
 
    /*
    * Compute sum of elements of a real array.
    *
    * This implementation uses Nvidia CUB Library functions.
    */
-   cudaReal sum(BackendArray<cudaReal,CUT> const & a)
+   cudaReal sum(BackendArray<cudaReal,CUT> const & in)
    {
-      UTIL_CHECK(a.isAllocated());
-      const int n = a.capacity();
+      UTIL_CHECK(in.isAllocated());
+      const int n = in.capacity();
       UTIL_CHECK(n > 0);
 
-      cudaReal* inPtr = const_cast<cudaReal*>( a.cArray() );
+      cudaReal* inPtr = const_cast<cudaReal*>( in.cArray() );
       return sum(inPtr, n);
    }
 
@@ -230,15 +236,15 @@ namespace Reduce {
    *
    * This implementation uses Nvidia CUB Library functions.
    */
-   cudaReal sum(BackendArray<cudaReal,CUT> const & a, int begin, int end)
+   cudaReal sum(BackendArray<cudaReal,CUT> const & in, int begin, int end)
    {
-      UTIL_CHECK(a.isAllocated());
+      UTIL_CHECK(in.isAllocated());
       UTIL_CHECK(begin >= 0);
-      UTIL_CHECK(end <= a.capacity());
+      UTIL_CHECK(end <= in.capacity());
       const int n = end - begin;
       UTIL_CHECK(n > 0);
 
-      cudaReal* inPtr = const_cast<cudaReal*>( a.cArray() );
+      cudaReal* inPtr = const_cast<cudaReal*>( in.cArray() );
       inPtr += begin;
       return sum(inPtr, n);
    }
@@ -248,13 +254,13 @@ namespace Reduce {
    *
    * Implementation uses Nvidia CUB Library functions.
    */
-   std::complex<cudaReal> sum(BackendArray<cudaComplex,CUT> const & a)
+   std::complex<cudaReal> sum(BackendArray<cudaComplex,CUT> const & in)
    {
-      UTIL_CHECK(a.isAllocated());
-      const int n = a.capacity();
+      UTIL_CHECK(in.isAllocated());
+      const int n = in.capacity();
       UTIL_CHECK(n > 0);
 
-      cudaComplex* inPtr = const_cast<cudaComplex*>( a.cArray() );
+      cudaComplex* inPtr = const_cast<cudaComplex*>( in.cArray() );
       return sum(inPtr, n);
    }
 
@@ -263,22 +269,22 @@ namespace Reduce {
    *
    * This implementation uses Nvidia CUB Library functions.
    */
-   std::complex<cudaReal> sum(BackendArray<cudaComplex,CUT> const & a,
+   std::complex<cudaReal> sum(BackendArray<cudaComplex,CUT> const & in,
                               int begin, int end)
    {
-      UTIL_CHECK(a.isAllocated());
+      UTIL_CHECK(in.isAllocated());
       UTIL_CHECK(begin >= 0);
-      UTIL_CHECK(end <= a.capacity());
+      UTIL_CHECK(end <= in.capacity());
       const int n = end - begin;
       UTIL_CHECK(n > 0);
 
-      cudaComplex* inPtr = const_cast<cudaComplex*>( a.cArray() );
+      cudaComplex* inPtr = const_cast<cudaComplex*>( in.cArray() );
       inPtr += begin;
       return sum(inPtr, n);
    }
 
    /*
-   * Return the sum of squares of elements of a real array.
+   * Compute the sum of squares of elements of a real array.
    */
    cudaReal sumSq(BackendArray<cudaReal,CUT> const & in)
    {
@@ -302,7 +308,7 @@ namespace Reduce {
    }
 
    /*
-   * Return the sum of squares of elements of a complex array.
+   * Compute the sum of squares of elements of a complex array.
    */
    std::complex<cudaReal> sumSq(BackendArray<cudaComplex,CUT> const & in)
    {
@@ -326,7 +332,7 @@ namespace Reduce {
    }
 
    /*
-   * Return the sum of square absolute magnitudes for a complex array.
+   * Compute the sum of square absolute magnitudes for a complex array.
    */
    cudaReal sumSqAbs(BackendArray<cudaComplex,CUT> const & in)
    {
@@ -408,7 +414,7 @@ namespace Reduce {
    }
 
    /*
-   * Return maximum absolute magnitude of real array elements.
+   * Compute maximum absolute magnitude of real array elements.
    */
    cudaReal maxAbs(BackendArray<cudaReal,CUT> const & in)
    {
@@ -426,8 +432,6 @@ namespace Reduce {
 
       // Compute maximum of array temp of absolute magnitudes
       cudaReal result = Reduce::max(temp);
-      //cudaReal* tempPtr = const_cast<cudaReal*>( temp.cArray() );
-      //cudaReal result = max(tempPtr, n);
       temp.dissociate();
 
       return result;
@@ -452,11 +456,10 @@ namespace Reduce {
       temp.associate(transformSpace_, n);
 
       // Compute an array of absolute magnitudes
-      VecOp::absV(temp, in);
+      VecOp::absV(temp, in, 0, begin, n);
 
-      cudaReal* tempPtr = const_cast<cudaReal*>( temp.cArray() );
-      tempPtr += begin;
-      cudaReal result = max(tempPtr, n);
+      // Compute maximum of array temp of absolute magnitudes
+      cudaReal result = Reduce::max(temp);
       temp.dissociate();
 
       return result;
@@ -467,34 +470,35 @@ namespace Reduce {
    /*
    * Compute minimum of all elements of a real array.
    */
-   cudaReal min(BackendArray<cudaReal,CUT> const & a)
+   cudaReal min(BackendArray<cudaReal,CUT> const & in)
    {
-      UTIL_CHECK(a.isAllocated());
-      const int n = a.capacity();
+      UTIL_CHECK(in.isAllocated());
+      const int n = in.capacity();
       UTIL_CHECK(n > 0);
 
-      cudaReal* inPtr = const_cast<cudaReal*>( a.cArray() );
+      cudaReal* inPtr = const_cast<cudaReal*>( in.cArray() );
       return min(inPtr, n);
    }
 
    /*
    * Compute minimum of elements of a real array slice.
    */
-   cudaReal min(BackendArray<cudaReal,CUT> const & a, int begin, int end)
+   cudaReal min(BackendArray<cudaReal,CUT> const & in, 
+                int begin, int end)
    {
-      UTIL_CHECK(a.isAllocated());
+      UTIL_CHECK(in.isAllocated());
       UTIL_CHECK(begin >= 0);
-      UTIL_CHECK(end <= a.capacity());
+      UTIL_CHECK(end <= in.capacity());
       const int n = end - begin;
       UTIL_CHECK(n > 0);
 
-      cudaReal* inPtr = const_cast<cudaReal*>( a.cArray() );
+      cudaReal* inPtr = const_cast<cudaReal*>( in.cArray() );
       inPtr += begin;
       return min(inPtr, n);
    }
 
    /*
-   * Return the minimum absolute magnitude of array elements.
+   * Compute the minimum absolute magnitude of array elements.
    */
    cudaReal minAbs(BackendArray<cudaReal,CUT> const & in)
    {
@@ -509,6 +513,34 @@ namespace Reduce {
 
       // Compute an array of absolute magnitudes
       VecOp::absV(temp, in);
+
+      // Compute minimum of array temp of absolute magnitudes
+      cudaReal result = Reduce::min(temp);
+      temp.dissociate();
+
+      return result;
+   }
+
+   /*
+   * Compute minimum absolute magnitude of real array slice elements.
+   */
+   cudaReal minAbs(BackendArray<cudaReal,CUT> const & in, 
+                   int begin, int end)
+   {
+      UTIL_CHECK(in.isAllocated());
+      UTIL_CHECK(begin >= 0);
+      UTIL_CHECK(end <= in.capacity());
+      const int n = end - begin;
+      UTIL_CHECK(n > 0);
+
+      // Set up temporary array for result of absV vector operation
+      BackendArray<cudaReal,CUT> temp;
+      int workSize = n * sizeof(cudaReal);
+      transformSpace_.resize(workSize);
+      temp.associate(transformSpace_, n);
+
+      // Compute an array of absolute magnitudes
+      VecOp::absV(temp, in, 0, begin, end);
 
       // Compute minimum of array temp of absolute magnitudes
       cudaReal result = Reduce::min(temp);

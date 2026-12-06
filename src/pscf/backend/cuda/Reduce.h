@@ -99,7 +99,7 @@ namespace Pscf {
       std::complex<cudaReal> sum(BackendArray<cudaComplex,CUT> const & in,
                                  int begin, int end);
 
-      // Sum of squares and array products
+      // Sums of squares
 
       /**
       * Compute sum of squares of real array elements.
