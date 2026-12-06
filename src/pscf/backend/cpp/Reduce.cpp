@@ -33,7 +33,7 @@ namespace Reduce {
       }
 
       #if 0
-      // Simple summation
+     // Simple summation
       double sum = 0.0;
       for (int i = 0; i < n; i++) {
          sum += in[i];
@@ -113,7 +113,7 @@ namespace Reduce {
       return std::complex<double>(sum[0], sum[1]);
    }
 
-   // Sum of Squares
+   // Sums of squares
 
    /*
    * Compute the sum of squares of all array elements (real).
@@ -149,14 +149,16 @@ namespace Reduce {
    }
 
    /*
-   * Compute sum of square of elements (complex).
+   * Compute sum of squares of complex array elements.
    */
    std::complex<double> sumSq(Array<fftw_complex> const & a)
    {
       int n = a.capacity();
       UTIL_CHECK(n > 0);
-      fftw_complex sum;
       double ar, ai;
+
+      // Simple summation
+      fftw_complex sum;
       sum[0] = 0.0;
       sum[1] = 0.0;
       for (int i = 0; i < n; i++) {
@@ -165,10 +167,47 @@ namespace Reduce {
          sum[0] += ar*ar - ai*ai;
          sum[1] += 2.0 * ar * ai;
       }
+
       return std::complex<double>(sum[0], sum[1]);
    }
 
-   // Inner product
+   /*
+   * Compute sum of squared abs. magnitude of complex array elements.
+   */
+   double sumSqAbs(Array<fftw_complex> const & a)
+   {
+      int n = a.capacity();
+      UTIL_CHECK(n > 0);
+      double ar, ai;
+      double sum = 0.0;
+
+      #if 0
+      // Kahan summation
+      double err = 0.0;
+      double tempVal, tempSum;
+      for (int i = 0; i < n; ++i) {
+         ar = a[i][0];
+         ai = a[i][1];
+         tempVal = ar*ar + ai*ai - err;
+         tempSum = sum + tempVal;
+         err = tempSum - sum - tempVal;
+         sum = tempSum;
+      }
+      #endif
+
+      #if 1
+      // Simple summation
+      for (int i = 0; i < n; i++) {
+         ar = a[i][0];
+         ai = a[i][1];
+         sum += ar*ar + ai*ai;
+      }
+      #endif
+
+      return sum;
+   }
+
+   // Sums of products of array elements
 
    /*
    * Compute Euclidean inner product of two arrays (real).
@@ -211,20 +250,25 @@ namespace Reduce {
       int n = a.capacity();
       UTIL_CHECK(n > 0);
       UTIL_CHECK(b.capacity() == n);
+
+      // Initialize sum to zero
       fftw_complex sum;
       sum[0] = 0.0;
       sum[1] = 0.0;
+
+      // Simple summation
       for (int i = 0; i < n; i++) {
          sum[0] += a[i][0] * b[i][0] - a[i][1] * b[i][1];
          sum[1] += a[i][0] * b[i][1] + a[i][1] * b[i][0];
       }
+
       return std::complex<double>(sum[0], sum[1]);
    }
 
-   // Maxima and minima
+   // Maxima
 
    /*
-   * Get maximum of array elements.
+   * Compute maximum of real array elements.
    */
    double max(Array<double> const & in)
    {
@@ -238,7 +282,7 @@ namespace Reduce {
    }
 
    /*
-   * Get maximum element of array slice.
+   * Compute maximum of real array slice elements.
    */
    double max(Array<double> const & in, int begin, int end)
    {
@@ -255,7 +299,7 @@ namespace Reduce {
    }
 
    /*
-   * Get maximum absolute magnitude of array elements.
+   * Compute maximum absolute magnitude of real array elements.
    */
    double maxAbs(Array<double> const & in)
    {
@@ -271,7 +315,28 @@ namespace Reduce {
    }
 
    /*
-   * Get minimum of array elements.
+   * Compute maximum absolute magnitude of real array slice elements.
+   */
+   double maxAbs(Array<double> const & in, int begin, int end)
+   {
+      int n = in.capacity();
+      UTIL_CHECK(n > 0);
+      UTIL_CHECK(begin >= 0);
+      UTIL_CHECK(end <= n);
+      UTIL_CHECK(end > begin);
+      double val;
+      double max = std::abs(in[begin]);
+      for (int i = begin + 1; i < end; i++) {
+         val = std::abs(in[i]);
+         if (val > max) max = val;
+      }
+      return max;
+   }
+
+   // Minima
+
+   /*
+   * Compute minimum of real array elements.
    */
    double min(Array<double> const & in)
    {
@@ -285,7 +350,7 @@ namespace Reduce {
    }
 
    /*
-   * Get value of minimum element in an array slice.
+   * Compute minimum of real array slice elements.
    */
    double min(Array<double> const & in, int begin, int end)
    {
@@ -302,7 +367,7 @@ namespace Reduce {
    }
 
    /*
-   * Get minimum absolute magnitude of array elements.
+   * Compute minimum absolute magnitude of real array elements.
    */
    double minAbs(Array<double> const & in)
    {
@@ -311,6 +376,25 @@ namespace Reduce {
       double val;
       double min = std::abs(in[0]);
       for (int i = 1; i < n; i++) {
+         val = std::abs(in[i]);
+         if (val < min) min = val;
+      }
+      return min;
+   }
+
+   /*
+   * Compute minimum absolute magnitude of real array slice elements.
+   */
+   double minAbs(Array<double> const & in, int begin, int end)
+   {
+      int n = in.capacity();
+      UTIL_CHECK(n > 0);
+      UTIL_CHECK(begin >= 0);
+      UTIL_CHECK(end <= n);
+      UTIL_CHECK(end > begin);
+      double val;
+      double min = std::abs(in[begin]);
+      for (int i = begin + 1; i < end; i++) {
          val = std::abs(in[i]);
          if (val < min) min = val;
       }

@@ -55,7 +55,9 @@ namespace Reduce {
    // Anonymous namespace, for entities that are only used in this file
    namespace {
 
-      // Complex addition functor.
+      /*
+      * Functor for adding two cudaComplex values.
+      */
       struct addComplexFunctor {
 
          __host__ __device__ inline
@@ -71,7 +73,7 @@ namespace Reduce {
       };
 
       /*
-      * Compute sum of elements of a real array.
+      * Compute sum of real array elements.
       */
       cudaReal sum(cudaReal* inPtr, const int n)
       {
@@ -103,7 +105,7 @@ namespace Reduce {
       }
 
       /*
-      * Compute sum of elements of a complex array.
+      * Compute sum of complex array elements.
       *
       * Implementation uses Nvidia CUB Library functions.
       */
@@ -137,7 +139,7 @@ namespace Reduce {
       }
 
       /*
-      * Compute max of elements of a real array.
+      * Compute max of real array elements.
       */
       cudaReal max(cudaReal* inPtr, const int n)
       {
@@ -167,7 +169,7 @@ namespace Reduce {
       }
 
       /*
-      * Compute min of elements of a real array.
+      * Compute min of real array elements.
       */
       cudaReal min(cudaReal* inPtr, const int n)
       {
@@ -292,6 +294,7 @@ namespace Reduce {
       // Compute an array of element-wise squares
       VecOp::sqV(temp, in);
 
+      // Compute sum of array temp of element-wise squares
       cudaReal result = Reduce::sum(temp);
       temp.dissociate();
 
@@ -376,36 +379,36 @@ namespace Reduce {
    // Maxima
 
    /*
-   * Compute max of elements of a real array.
+   * Compute the maximum of real array elements.
    */
-   cudaReal max(BackendArray<cudaReal,CUT> const & a)
+   cudaReal max(BackendArray<cudaReal,CUT> const & in)
    {
-      UTIL_CHECK(a.isAllocated());
-      const int n = a.capacity();
+      UTIL_CHECK(in.isAllocated());
+      const int n = in.capacity();
       UTIL_CHECK(n > 0);
 
-      cudaReal* inPtr = const_cast<cudaReal*>( a.cArray() );
+      cudaReal* inPtr = const_cast<cudaReal*>( in.cArray() );
       return max(inPtr, n);
    }
 
    /*
-   * Compute max of elements of a real array slice.
+   * Compute the maximum of real array slice elements.
    */
-   cudaReal max(BackendArray<cudaReal,CUT> const & a, int begin, int end)
+   cudaReal max(BackendArray<cudaReal,CUT> const & in, int begin, int end)
    {
-      UTIL_CHECK(a.isAllocated());
+      UTIL_CHECK(in.isAllocated());
       UTIL_CHECK(begin >= 0);
-      UTIL_CHECK(end <= a.capacity());
+      UTIL_CHECK(end <= in.capacity());
       const int n = end - begin;
       UTIL_CHECK(n > 0);
 
-      cudaReal* inPtr = const_cast<cudaReal*>( a.cArray() );
+      cudaReal* inPtr = const_cast<cudaReal*>( in.cArray() );
       inPtr += begin;
       return max(inPtr, n);
    }
 
    /*
-   * Return the maximum absolute magnitude of array elements.
+   * Return maximum absolute magnitude of real array elements.
    */
    cudaReal maxAbs(BackendArray<cudaReal,CUT> const & in)
    {
@@ -423,6 +426,37 @@ namespace Reduce {
 
       // Compute maximum of array temp of absolute magnitudes
       cudaReal result = Reduce::max(temp);
+      //cudaReal* tempPtr = const_cast<cudaReal*>( temp.cArray() );
+      //cudaReal result = max(tempPtr, n);
+      temp.dissociate();
+
+      return result;
+   }
+
+   /*
+   * Compute maximum absolute magnitude of real array slice elements.
+   */
+   cudaReal maxAbs(BackendArray<cudaReal,CUT> const & in, 
+                   int begin, int end)
+   {
+      UTIL_CHECK(in.isAllocated());
+      UTIL_CHECK(begin >= 0);
+      UTIL_CHECK(end <= in.capacity());
+      const int n = end - begin;
+      UTIL_CHECK(n > 0);
+
+      // Set up temporary array for result of vector operation
+      int workSize = n * sizeof(cudaReal);
+      transformSpace_.resize(workSize);
+      BackendArray<cudaReal,CUT> temp;
+      temp.associate(transformSpace_, n);
+
+      // Compute an array of absolute magnitudes
+      VecOp::absV(temp, in);
+
+      cudaReal* tempPtr = const_cast<cudaReal*>( temp.cArray() );
+      tempPtr += begin;
+      cudaReal result = max(tempPtr, n);
       temp.dissociate();
 
       return result;

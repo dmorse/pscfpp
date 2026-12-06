@@ -54,7 +54,7 @@ namespace Pscf {
       // Summation
 
       /**
-      * Return sum of elements of a real array.
+      * Compute sum of real array elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -64,7 +64,7 @@ namespace Pscf {
       cudaReal sum(BackendArray<cudaReal,CUT> const & in);
 
       /**
-      * Return sum of elements of a real array slice.
+      * Compute sum of real array slice elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -73,10 +73,11 @@ namespace Pscf {
       * \param end  index one past last element
       * \return  sum of elements
       */
-      cudaReal sum(BackendArray<cudaReal,CUT> const & in, int begin, int end);
+      cudaReal sum(BackendArray<cudaReal,CUT> const & in, 
+                   int begin, int end);
 
       /**
-      * Return sum of all elements of a complex array.
+      * Compute sum of complex array elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -86,7 +87,7 @@ namespace Pscf {
       std::complex<cudaReal> sum(BackendArray<cudaComplex,CUT> const & in);
 
       /**
-      * Return sum of elements of a complex array slice.
+      * Compute sum of complex array slice elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -101,7 +102,7 @@ namespace Pscf {
       // Sum of squares and array products
 
       /**
-      * Return sum of squares of elements of a real array.
+      * Compute sum of squares of real array elements.
       *
       * This function returns the square of the Euclidean norm for a
       * real array.
@@ -114,7 +115,7 @@ namespace Pscf {
       cudaReal sumSq(BackendArray<cudaReal,CUT> const & in);
 
       /**
-      * Return sum of squares of elements of a complex array.
+      * Compute sum of squares of complex array elements.
       *
       * This function returns the complex sum of complex squares of
       * elements. This is not the square of the Hilbert space norm.
@@ -124,10 +125,10 @@ namespace Pscf {
       * \param in  real input array
       * \return  sum of complex squares of elements
       */
-      std::complex<cudaReal> sumSq(BackendArray<cudaComplex,CUT> const & in);
+      std::complex<cudaReal> sumSq(BackendArray<cudaComplex,CUT> const& in);
 
       /**
-      * Return sum of squared magnitudes of elements of a complex array.
+      * Compute sum of squared magnitudes of complex array elements.
       *
       * This function returns the real sum of the squared absolute
       * magnitude of all elements of a complex array. This is the square
@@ -140,8 +141,10 @@ namespace Pscf {
       */
       cudaReal sumSqAbs(BackendArray<cudaComplex,CUT> const & in);
 
+      // Sums of elementwise products
+
       /**
-      * Return the inner product of two real arrays.
+      * Compute the inner product of two real arrays.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -155,7 +158,7 @@ namespace Pscf {
       // Maxima - real array inputs
 
       /**
-      * Return maximum of all real array elements.
+      * Compute maximum of all real array elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -165,7 +168,7 @@ namespace Pscf {
       cudaReal max(BackendArray<cudaReal,CUT> const & in);
 
       /**
-      * Return maximum of elements of a real array slice.
+      * Compute maximum of elements of a real array slice.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -174,22 +177,36 @@ namespace Pscf {
       * \param end  index one past last element
       * \return  value of maximum element
       */
-      cudaReal max(BackendArray<cudaReal,CUT> const & in, int begin, int end);
+      cudaReal max(BackendArray<cudaReal,CUT> const & in, 
+                   int begin, int end);
 
       /**
-      * Get maximum absolute magnitude of real array elements.
+      * Get maximum absolute magnitude of all real array elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
       * \param in  real input array
-      * \return  magnitude of element of maximum magnitude
+      * \return  magnitude of the element of maximum magnitude
       */
       cudaReal maxAbs(BackendArray<cudaReal,CUT> const & in);
+
+      /**
+      * Get maximum absolute magnitude of elements of a real array slice.
+      *
+      * \ingroup Pscf_Reduce_Cuda_Module
+      *
+      * \param in  real input array
+      * \param begin  index of first element of the slice
+      * \param end  index one past last element of the slice
+      * \return  magnitude of the element of maximum magnitude
+      */
+      cudaReal maxAbs(BackendArray<cudaReal,CUT> const & in, 
+                      int begin, int end);
 
       // Minima - real array inputs
 
       /**
-      * Return minimum of all real array elements.
+      * Compute minimum of all real array elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -199,7 +216,7 @@ namespace Pscf {
       cudaReal min(BackendArray<cudaReal,CUT> const & in);
 
       /**
-      * Return minimum of elements of a real array slice.
+      * Compute minimum of elements of a real array slice.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
@@ -208,10 +225,11 @@ namespace Pscf {
       * \param end  index one past last element
       * \return  value of minimum element
       */
-      cudaReal min(BackendArray<cudaReal,CUT> const & in, int begin, int end);
+      cudaReal min(BackendArray<cudaReal,CUT> const & in, 
+                   int begin, int end);
 
       /**
-      * Return minimum absolute magnitude of real array elements.
+      * Compute minimum absolute magnitude of real array elements.
       *
       * \ingroup Pscf_Reduce_Cuda_Module
       *
