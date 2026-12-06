@@ -27,8 +27,9 @@ namespace Pscf {
    * Comparator for individual fields.
    */
    template <int D>
-   double RFieldDftComparison<D,CUT>::compare(RFieldDft<D,CUT> const& a, 
-                                          RFieldDft<D,CUT> const& b)
+   double RFieldDftComparison<D,CUT>::compare(
+                        RFieldDft<D,CUT> const& a, 
+                        RFieldDft<D,CUT> const& b)
    {
       UTIL_CHECK(a.capacity() > 0);
       UTIL_CHECK(a.capacity() == b.capacity());
@@ -63,8 +64,9 @@ namespace Pscf {
    * Comparator for arrays of fields.
    */
    template <int D>
-   double RFieldDftComparison<D,CUT>::compare(DArray< RFieldDft<D,CUT> > const & a,
-                                          DArray< RFieldDft<D,CUT> > const & b)
+   double RFieldDftComparison<D,CUT>::compare(
+                        DArray< RFieldDft<D,CUT> > const & a,
+                        DArray< RFieldDft<D,CUT> > const & b)
    {
       UTIL_CHECK(a.capacity() > 0);
       UTIL_CHECK(a.capacity() == b.capacity());

@@ -9,6 +9,7 @@
 #include <pscf/field/cuda/RField.h>
 #include <pscf/field/cuda/RFieldDft.h>
 #include <pscf/field/cuda/CField.h>
+#include <pscf/field/cuda/RFieldDftComparison.h>
 
 #include <pscf/backend/cuda/HostRecvArray.h>
 #include <pscf/backend/cuda/HostSendArray.h>
@@ -55,6 +56,12 @@ public:
    void testBatchedTransformReal1D();
    void testBatchedTransformReal2D();
    void testBatchedTransformReal3D();
+
+   template <int D>
+   void testBatchedTransformReal(
+               IntVec<D> const & d, 
+               int rSize, int kSize, int batchSize,
+               BackendArray<cudaReal, CUT>& rField);
 
 };
 
@@ -522,14 +529,8 @@ void CudaFftTest::testBatchedTransformReal1D()
 
    // Instantiate and allocate objects
    BackendArray<cudaReal,CUT> rField(batchSize * rSize);
-   BackendArray<cudaComplex,CUT> kField(batchSize * kSize);
-   HostSendArray<cudaReal,CUT> rField1_h(rField.capacity()), 
-                        rField2_h(rField.capacity()), 
-                        rField3_h(rField.capacity());
-   HostSendArray<cudaComplex,CUT> kField_h(kField.capacity());
-
-   FFTBatched<1,CUT> v;
-   v.setup(d, batchSize);
+   HostSendArray<cudaReal,CUT> rField1_h;
+   rField1_h.associate(rField);
 
    // Initialize input data in host memory 
    double x;
@@ -541,52 +542,10 @@ void CudaFftTest::testBatchedTransformReal1D()
          rField1_h[i + offset] = cos(x);
       }
    }
-
-   // Copy data to device
    rField = rField1_h;
+   rField1_h.dissociate();
 
-   // First, calculate FFT using FFT<1> object
-   FFT<1,CUT> altFFT;
-   altFFT.setup(d);
-   RField<1,CUT> rFieldAlt;
-   rFieldAlt.associate(rField, 0, d);
-   RFieldDft<1,CUT> kFieldAlt(d);
-   altFFT.forwardTransform(rFieldAlt, kFieldAlt);
-   HostSendArray<cudaComplex,CUT> kFieldAlt_h(kFieldAlt.capacity());
-   kFieldAlt_h = kFieldAlt; 
-
-   // Transform forward, r to k
-   v.forwardTransform(rField, kField);
-
-   // Save a copy of rField on host
-   // (to ensure input to forwardTransform was preserved)
-   rField2_h = rField;
-
-   // Save a copy of kField on host before it is destroyed
-   kField_h = kField;
-
-   // Inverse transform, k to r
-   v.inverseTransformUnsafe(kField, rField);
-
-   // Copy rField to host memory
-   rField3_h = rField;
-
-   // Elementwise compare rField arrays for equality
-   for (int i = 0; i < rField.capacity(); i++) {
-      TEST_ASSERT(fabs(rField1_h[i] - rField2_h[i]) < tolerance_);
-      TEST_ASSERT(fabs(rField1_h[i] - rField3_h[i]) < tolerance_);
-   }
-
-   // Elementwise compare kField arrays for equality
-   for (int batch = 0; batch < batchSize; batch++) {
-      int offset = batch * kSize;
-      for (int i = 0; i < kSize; i++) {
-         int k = offset + i;
-         TEST_ASSERT(fabs(kField_h[k].x - kFieldAlt_h[i].x) < tolerance_);
-         TEST_ASSERT(fabs(kField_h[k].y - kFieldAlt_h[i].y) < tolerance_);
-      }
-   }
-
+   testBatchedTransformReal(d, rSize, kSize, batchSize, rField);
 }
 
 void CudaFftTest::testBatchedTransformReal2D() 
@@ -606,17 +565,15 @@ void CudaFftTest::testBatchedTransformReal2D()
    int batchSize = 3;
 
    // Instantiate and allocate objects
-   BackendArray<cudaReal,CUT> rField(batchSize * rSize);
    BackendArray<cudaComplex,CUT> kField(batchSize * kSize);
-   HostSendArray<cudaReal,CUT> rField1_h(rField.capacity()), 
-                        rField2_h(rField.capacity()), 
-                        rField3_h(rField.capacity());
-   HostSendArray<cudaComplex,CUT> kField_h(kField.capacity());
 
    FFTBatched<2,CUT> v;
    v.setup(d, batchSize);
 
    // Initialize input data in host memory 
+   BackendArray<cudaReal,CUT>  rField(batchSize * rSize);
+   HostSendArray<cudaReal,CUT> rField_h;
+   rField_h.associate(rField);
    int rank = 0;
    double x, y, cx, sy;
    double twoPi = 2.0*Constants::Pi;
@@ -629,56 +586,15 @@ void CudaFftTest::testBatchedTransformReal2D()
             y = twoPi*float(j)/float(n2); 
             sy = sin(y);
             rank = j + (i * n2) + offset;
-            rField1_h[rank] = 0.5 + 0.2*cx + 0.6*cx*cx - 0.1*sy + 0.3*cx*sy;
+            rField_h[rank] = 0.5 + 0.2*cx 
+		            + 0.6*cx*cx - 0.1*sy + 0.3*cx*sy;
          }
       }
    }
+   rField = rField_h;
+   rField_h.dissociate();
 
-   // Copy data to device
-   rField = rField1_h;
-
-   // First, calculate FFT using FFT<2> object
-   FFT<2,CUT> altFFT;
-   altFFT.setup(d);
-   RField<2,CUT> rFieldAlt;
-   rFieldAlt.associate(rField, 0, d);
-   RFieldDft<2,CUT> kFieldAlt(d);
-   altFFT.forwardTransform(rFieldAlt, kFieldAlt);
-   HostSendArray<cudaComplex,CUT> kFieldAlt_h(kFieldAlt.capacity());
-   kFieldAlt_h = kFieldAlt; 
-
-   // Transform forward, r to k
-   v.forwardTransform(rField, kField);
-
-   // Save a copy of rField on host
-   // (to ensure input to forwardTransform was preserved)
-   rField2_h = rField;
-
-   // Save a copy of kField on host before it is destroyed
-   kField_h = kField;
-
-   // Inverse transform, k to r
-   v.inverseTransformUnsafe(kField, rField);
-
-   // Copy rField to host memory
-   rField3_h = rField;
-
-   // Elementwise compare rField arrays for equality
-   for (int i = 0; i < rField.capacity(); i++) {
-      TEST_ASSERT(fabs(rField1_h[i] - rField2_h[i]) < tolerance_);
-      TEST_ASSERT(fabs(rField1_h[i] - rField3_h[i]) < tolerance_);
-   }
-
-   // Elementwise compare kField arrays for equality
-   for (int batch = 0; batch < batchSize; batch++) {
-      int offset = batch * kSize;
-      for (int i = 0; i < kSize; i++) {
-         int k = offset + i;
-         TEST_ASSERT(fabs(kField_h[k].x - kFieldAlt_h[i].x) < tolerance_);
-         TEST_ASSERT(fabs(kField_h[k].y - kFieldAlt_h[i].y) < tolerance_);
-      }
-   }
-
+   testBatchedTransformReal(d, rSize, kSize, batchSize, rField);
 }
 
 void CudaFftTest::testBatchedTransformReal3D() 
@@ -699,11 +615,8 @@ void CudaFftTest::testBatchedTransformReal3D()
    // Number of FFTs in batch
    int batchSize = 3;
 
-   // Allocate device arrrays
-   BackendArray<cudaReal,CUT> rField(batchSize * rSize);
-   BackendArray<cudaComplex,CUT> kField(batchSize * kSize);
-
    // Initialize input data in host memory 
+   BackendArray<cudaReal,CUT> rField(batchSize * rSize);
    HostSendArray<cudaReal,CUT> rField_h;
    rField_h.associate(rField);
    int offset, rank;
@@ -713,7 +626,8 @@ void CudaFftTest::testBatchedTransformReal3D()
          for (int j = 0; j < n2; j++) {
             for (int k = 0; k < n3; k++){
                rank = k + ((j + (i * n2)) * n3);
-               rField_h[rank+offset] = 1.0 + double(rank+batch)/double(n1*n2*n3);
+               rField_h[rank+offset] 
+                     = 1.0 + double(rank+batch)/double(n1*n2*n3);
             }
          }
       }
@@ -721,11 +635,23 @@ void CudaFftTest::testBatchedTransformReal3D()
    rField = rField_h;
    rField_h.dissociate();
 
+   testBatchedTransformReal(d, rSize, kSize, batchSize, rField);
+}
+
+template <int D>
+void CudaFftTest::testBatchedTransformReal(
+                       IntVec<D> const & d, 
+                       int rSize, int kSize, int batchSize,
+                       BackendArray<cudaReal, CUT>& rField)
+{
    // Save a copy of the the original rField
    BackendArray<cudaReal,CUT> rField0(rField);
 
-   // Batched forward transform, rField to kField
-   FFTBatched<3,CUT> v;
+   // Allocate an array for the transformed fields
+   BackendArray<cudaComplex,CUT> kField(batchSize * kSize);
+
+   // Apply batched forward transform, rField to kField
+   FFTBatched<D,CUT> v;
    v.setup(d, batchSize);
    v.forwardTransform(rField, kField);
 
@@ -734,40 +660,53 @@ void CudaFftTest::testBatchedTransformReal3D()
    VecOp::subVV(rDiff, rField, rField0);
    TEST_ASSERT(Reduce::maxAbs(rDiff) < tolerance_);
 
-   #if 0
    // Compare individual and batched FFTs
-   RField<3,CUT> rFieldSlice;
-   RFieldDft<3,CUT> kFieldSlice;
-   RFieldDft<3,CUT> kFieldAlt(d);
-   BackendArray<cudaComplex,CUT> kDiff(kField.capacity());
-   FFT<3,CUT> altFFT;
+   RField<D,CUT> rFieldSlice;
+   RFieldDft<D,CUT> kFieldSlice;
+   RFieldDft<D,CUT> kFieldAlt(d);
+   RFieldDftComparison<D,CUT> compareDft;
+   FFT<D,CUT> altFFT;
    altFFT.setup(d);
+   double error;
+   double errorMax = -1.0;
    for (int ib = 0; ib < batchSize; ++ib) {
+
       rFieldSlice.associate(rField, ib * rSize, d);
-      kFieldSlice.associate(kField, ib * kSize, d);
+      TEST_ASSERT(rFieldSlice.capacity() == rSize);
       altFFT.forwardTransform(rFieldSlice, kFieldAlt);
       rFieldSlice.dissociate();
-      VecOp::subVV(kDiff, kFieldSlice, kFieldAlt);
-      TEST_ASSERT(Reduce::maxSqAbs(kDiff) < tolerance_);
+
+      kFieldSlice.associate(kField, ib * kSize, d);
+      TEST_ASSERT(kFieldSlice.capacity() == kSize);
+      TEST_ASSERT(kFieldAlt.capacity() == kSize);
+
+      compareDft.compare(kFieldSlice, kFieldAlt);
+      error = compareDft.maxDiff();
+      if (error > errorMax) errorMax = error;
+      TEST_ASSERT(error < tolerance_);
+
       kFieldSlice.dissociate();
    }
-   #endif
+   //setVerbose(1);
+   if (verbose() > 0) {
+      Log::file() << std::endl 
+	          << "Error (kFields) = " << Dbl(error);
+   }
 
    // Inverse transform, k to r
    v.inverseTransformUnsafe(kField, rField);
 
    // Check recovery after a round trip
    VecOp::subVV(rDiff, rField, rField0);
-   double error = Reduce::maxAbs(rDiff);
+   error = Reduce::maxAbs(rDiff);
    //setVerbose(1);
    if (verbose() > 0) {
-      Log::file() << "Error = " << Dbl(error) << std::endl;
+      Log::file() << std::endl 
+	          << "Error (rFields) = " << Dbl(error);
    }
    TEST_ASSERT(error < tolerance_);
 
 }
-
-
 
 TEST_BEGIN(CudaFftTest)
 TEST_ADD(CudaFftTest, testConstructor)
