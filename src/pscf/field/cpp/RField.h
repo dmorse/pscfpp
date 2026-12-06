@@ -47,6 +47,13 @@ namespace Pscf {
       RField();
 
       /**
+      * Allocating constructor.
+      *
+      * \param meshDimensions vector of numbers of grid points per direction
+      */
+      RField(IntVec<D> const & meshDimensions);
+
+      /**
       * Copy constructor.
       *
       * Allocates new memory and copies all elements by value.
@@ -110,7 +117,8 @@ namespace Pscf {
       * \param beginId index in the parent array at which this array starts
       * \param meshDimensions number of grid points in each dimension
       */
-      void associate(BackendArray<double,CPT>& arr, int beginId,
+      void associate(BackendArray<double,CPT>& arr, 
+		     int beginId,
                      IntVec<D> const & meshDimensions);
 
       /**

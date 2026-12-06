@@ -25,6 +25,15 @@ namespace Pscf {
       meshDimensions_(0)
    {}
 
+   /**
+   * Allocating constructor.
+   */
+   template <int D>
+   RField<D,CPT>::RField(IntVec<D> const & meshDimensions)
+    : BackendArray<double,CPT>(),
+      meshDimensions_(0)
+   {  allocate(meshDimensions); }
+
    /*
    * Copy constructor.
    *

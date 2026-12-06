@@ -90,7 +90,8 @@ namespace Pscf {
       * \param beginId index in the parent array at which this array starts
       * \param meshDimensions number of grid points in each dimension
       */
-      void associate(BackendArray<cudaReal,CUT>& arr, int beginId,
+      void associate(BackendArray<cudaReal,CUT>& arr, 
+                     int beginId,
                      IntVec<D> const & meshDimensions);
 
       /**

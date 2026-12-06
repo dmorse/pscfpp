@@ -15,7 +15,7 @@ namespace Pscf {
 
    using namespace Util;
 
-   /**
+   /*
    * Default constructor.
    */
    template <int D>
@@ -25,11 +25,13 @@ namespace Pscf {
    {}
 
    /*
-   * Destructor.
+   * Allocating constructor.
    */
    template <int D>
-   CField<D,CPT>::~CField()
-   {}
+   CField<D,CPT>::CField(IntVec<D> const & meshDimensions)
+    : BackendArray<fftw_complex,CPT>(),
+      meshDimensions_(0)
+   {  allocate(meshDimensions); }
 
    /*
    * Copy constructor.
@@ -50,6 +52,13 @@ namespace Pscf {
          }
       }
    }
+
+   /*
+   * Destructor.
+   */
+   template <int D>
+   CField<D,CPT>::~CField()
+   {}
 
    /*
    * Assignment, element-by-element.
@@ -107,6 +116,24 @@ namespace Pscf {
       for (int i = 0; i < D; ++i) {
          meshDimensions_[i] = 0;
       }
+   }
+
+   /*
+   * Associate this object with a slice of another BackendArray.
+   */
+   template <int D>
+   void CField<D,CPT>::associate(
+                          BackendArray<fftw_complex,CPT>& arr, 
+                          int beginId, 
+                          IntVec<D> const & meshDimensions)
+   {
+      int size = 1;
+      for (int i = 0; i < D; ++i) {
+         UTIL_CHECK(meshDimensions[i] > 0);
+         meshDimensions_[i] = meshDimensions[i];
+         size *= meshDimensions[i];
+      }
+      BackendArray<fftw_complex,CPT>::associate(arr, beginId, size);
    }
 
 }

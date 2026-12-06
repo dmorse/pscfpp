@@ -25,6 +25,16 @@ namespace Pscf {
       dftDimensions_(0)
    {}
 
+   /**
+   * Allocating constructor.
+   */
+   template <int D>
+   RFieldDft<D,CPT>::RFieldDft(IntVec<D> const & meshDimensions)
+    : BackendArray<fftw_complex,CPT>(),
+      meshDimensions_(0),
+      dftDimensions_(0)
+   {  allocate(meshDimensions); }
+
    /*
    * Copy constructor.
    *
@@ -116,11 +126,11 @@ namespace Pscf {
       }
 
       // Compute dimensions and size for k-space grid
-      int size; 
-      FFT<D,CPT>::computeKMesh(meshDimensions, dftDimensions_, size);
+      int kSize; 
+      FFT<D,CPT>::computeKMesh(meshDimensions, dftDimensions_, kSize);
 
       // Allocate memory
-      FftwDRArray<fftw_complex>::allocate(size);
+      FftwDRArray<fftw_complex>::allocate(kSize);
    }
 
    /*
@@ -134,6 +144,28 @@ namespace Pscf {
          meshDimensions_[i] = 0;
          dftDimensions_[i] = 0;
       }
+   }
+
+   /*
+   * Associate this object with a slice of another BackendArray.
+   */
+   template <int D>
+   void RFieldDft<D,CPT>::associate(
+                             BackendArray<fftw_complex,CPT>& arr, 
+                             int beginId, 
+                             IntVec<D> const & meshDimensions)
+   {
+      // Set r-grid dimensions
+      for (int i = 0; i < D; ++i) {
+         UTIL_CHECK(meshDimensions[i] > 0);
+         meshDimensions_[i] = meshDimensions[i];
+      }
+
+      // Compute dimensions and size for k-space grid
+      int kSize; 
+      FFT<D,CPT>::computeKMesh(meshDimensions, dftDimensions_, kSize);
+
+      BackendArray<fftw_complex,CPT>::associate(arr, beginId, kSize);
    }
 
 }
