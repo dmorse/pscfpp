@@ -111,8 +111,8 @@ public:
       }
 
       // Output host arrays
-      HostSendArray<double,CUT> host1(nx);
-      HostSendArray<double,CUT> host2(nx);
+      HostRecvArray<double,CUT> host1(nx);
+      HostRecvArray<double,CUT> host2(nx);
 
       // Copy to device, then copy back to host
       d1 = in;
@@ -130,7 +130,7 @@ public:
       }
 
       // Copy a slice of d1, check that it is correct
-      HostSendArray<double,CUT> host4(nx/2);
+      HostRecvArray<double,CUT> host4(nx/2);
       host4.copySlice(d1, 3);
       for (int i = 0; i < nx/2; ++i ) {
          TEST_ASSERT(eq(in[i+3], host4[i]));
