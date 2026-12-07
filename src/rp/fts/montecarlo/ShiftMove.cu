@@ -55,8 +55,8 @@ namespace Rp {
          wNew_.associate(ShiftMoveBaseT::w_[j]);
 	 ShiftMoveBaseT::shiftField(wNew_, wOld_, shift, dimensions);
 	 wOld_.dissociate();
+         ShiftMoveBaseT::w_[j] = wNew_;
 	 wNew_.dissociate();
-         //ShiftMoveBaseT::w_[j] = wNew_;
       }
    }
 
