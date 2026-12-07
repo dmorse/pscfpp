@@ -8,10 +8,10 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <pscf/backend/cuda/CUT.h>
-#include <pscf/backend/cuda/BackendArray.h>
-#include <pscf/backend/cuda/cudaTypes.h>
-#include <pscf/math/IntVec.h>
+#include <pscf/backend/cuda/CUT.h>            // class template argument
+#include <pscf/backend/cuda/BackendArray.h>   // base class template
+#include <pscf/backend/cuda/cudaTypes.h>      // base class argument
+#include <pscf/math/IntVec.h>                 // member
 
 // Forward declarations
 namespace Pscf {

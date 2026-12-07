@@ -9,6 +9,7 @@
 #include <pscf/backend/cuda/Reduce.h>
 #include <pscf/backend/cuda/VecRandom.h>
 #include <pscf/backend/cuda/BackendArray.h>
+#include <pscf/backend/cuda/HostRecvArray.h>
 #include <pscf/backend/cuda/HostSendArray.h>
 #include <pscf/math/IntVec.h>
 
@@ -75,10 +76,8 @@ public:
          // normally distributed about 0.5 with stdev = 2
          BackendArray<cudaReal,CUT> num(n);
          rand_.normal(num, (cudaReal)2.0, (cudaReal)0.5);
-
-         // Copy test data to host
-         HostSendArray<cudaReal,CUT> num_h(n);
-         num_h = num;
+         HostRecvArray<cudaReal,CUT> num_r(num);
+	 DArray<cudaReal> num_h(num_r);
 
          // Determine highest power of 2 less than n
          int nReduced = (int)(pow(2.0,floor(log2(n))) + 0.5);
@@ -156,10 +155,7 @@ public:
          // normally distributed about 0.5 with stdev = 2
          BackendArray<cudaReal,CUT> num(n);
          rand_.normal(num, (cudaReal)2.0, (cudaReal)0.5);
-
-         // Copy test data to host
-         HostSendArray<cudaReal,CUT> num_h(n);
-         num_h = num;
+         HostRecvArray<cudaReal,CUT> num_h(num);
 
          // Determine highest power of 2 less than n
          int nReduced = (int)(pow(2.0,floor(log2(n))) + 0.5);
@@ -229,19 +225,16 @@ public:
          // Generate random test data,
          // normally distributed about 0.5 with stdev = 2
          BackendArray<cudaReal,CUT> num_dr(2*n);
-         HostSendArray<cudaReal,CUT>  num_hr(2*n);
          rand_.normal(num_dr, (cudaReal)2.0, (cudaReal)0.5);
-         num_hr = num_dr;
+         HostRecvArray<cudaReal,CUT>  num_hr(num_dr);
 
           // Copy data to cudaComplex arrays
-         HostSendArray<cudaComplex,CUT>  num_h(n);
          BackendArray<cudaComplex,CUT> num_d(n);
-         //cudaComplex sum0 = makeComplex(0.0, 0.0);
+         HostSendArray<cudaComplex,CUT>  num_h;
+	 num_h.associate(num_d);
          for (int i = 0; i < n; ++i) {
             num_h[i].x = num_hr[2*i];
             num_h[i].y = num_hr[2*i + 1];
-            //sum0.x += num_h[i].x;
-            //sum0.y += num_h[i].y;
          }
          num_d = num_h;
 
@@ -333,14 +326,13 @@ public:
          // Generate random test data,
          // normally distributed about 0.5 with stdev = 2
          BackendArray<cudaReal,CUT> num_dr(2*n);
-         HostSendArray<cudaReal,CUT>  num_hr(2*n);
          rand_.normal(num_dr, (cudaReal)2.0, (cudaReal)0.5);
-         num_hr = num_dr;
+         HostRecvArray<cudaReal,CUT> num_hr(num_dr);
 
           // Copy data to cudaComplex arrays
-         HostSendArray<cudaComplex,CUT>  num_h(n);
          BackendArray<cudaComplex,CUT> num_d(n);
-         //cudaComplex sum0 = makeComplex(0.0, 0.0);
+         HostSendArray<cudaComplex,CUT>  num_h;
+	 num_h.associate(num_d);
          for (int i = 0; i < n; ++i) {
             num_h[i].x = num_hr[2*i];
             num_h[i].y = num_hr[2*i + 1];
@@ -416,10 +408,12 @@ public:
 
          // Generate random test data on host and device,
          // normally distributed about 0.001 with stdev = 1.0
-         HostSendArray<cudaReal,CUT> num_h(n);
          BackendArray<cudaReal,CUT> num_d(n);
          rand_.normal(num_d, (cudaReal)1.0, (cudaReal)0.01);
-         num_h = num_d;
+
+	 // Copy to mutable host array num_h
+         HostRecvArray<cudaReal,CUT> num_r(num_d);
+	 DArray<cudaReal> num_h(num_r);
 
          // Convert host array num_h to array of squared values
 	 cudaReal val, valSq, sum0;
@@ -444,6 +438,7 @@ public:
             timerCPU.start();
          }
 
+	 // Summation
          for (int i = 0; i < nReduced; i++) {
             if (i + nReduced < n) {
                addEq(num_h[i], num_h[nReduced+i]);
@@ -512,16 +507,13 @@ public:
          // Generate random test data,
          // normally distributed about 0.001 with stdev = 1.0
          BackendArray<cudaReal,CUT> num_dr(2*n);
-         HostSendArray<cudaReal,CUT>  num_hr(2*n);
          rand_.normal(num_dr, (cudaReal)1.0, (cudaReal)0.001);
-         num_hr = num_dr;
+         HostRecvArray<cudaReal,CUT>  num_hr(num_dr);
 
           // Copy data to cudaComplex arrays num_h and num_d
-         HostSendArray<cudaComplex,CUT>  num_h(n);
          BackendArray<cudaComplex,CUT> num_d(n);
-	 cudaReal valx, valy;
-	 cudaComplex valSq;
-         cudaComplex sum0 = makeComplex(0.0, 0.0);
+         HostSendArray<cudaComplex,CUT>  num_h;
+	 num_h.associate(num_d);
          for (int i = 0; i < n; ++i) {
             num_h[i].x = num_hr[2*i];
             num_h[i].y = num_hr[2*i + 1];
@@ -529,6 +521,9 @@ public:
          num_d = num_h;
 
          // Convert num_h to array of complex square values
+	 cudaReal valx, valy;
+	 cudaComplex valSq;
+         cudaComplex sum0 = makeComplex(0.0, 0.0);
          for (int i = 0; i < n; ++i) {
 	    valx = num_h[i].x;
 	    valy = num_h[i].y;
@@ -624,15 +619,18 @@ public:
             Log::file() << std::endl << "n = " << n << std::endl;
          }
 
-         // Generate random test data, normally distributed
+         // Generate random backend arrays a and b, normally distributed
          BackendArray<cudaReal,CUT> a(n), b(n);
          rand_.normal(a, (cudaReal)2.0, (cudaReal)0.5);
          rand_.normal(b, (cudaReal)1.0, (cudaReal)2.0);
 
-         // Copy test data to host
-         HostSendArray<cudaReal,CUT> a_h(n), b_h(n);
-         a_h = a;
-         b_h = b;
+         // Copy test data to immutable host arrays a_r and b_r
+         HostRecvArray<cudaReal,CUT> a_r(a);
+         HostRecvArray<cudaReal,CUT> b_r(b);
+
+	 // Copy to mutable host arrays a_h and b_h
+	 DArray<cudaReal> a_h(a_r);
+	 DArray<cudaReal> b_h(b_r);
 
          // Determine highest power of 2 less than n
          int nReduced = (int)(pow(2.0,floor(log2(n))) + 0.5);
@@ -645,6 +643,7 @@ public:
             timerCPU.start();
          }
 
+	 // Summation on Host
          for (int i = 0; i < nReduced; i++) {
             a_h[i] *= b_h[i];
             if (i + nReduced < n) {
@@ -660,11 +659,9 @@ public:
          cudaReal ipCPU = a_h[0];
          if (verbose() > 0) {
             timerCPU.stop();
-            Log::file() << "CPU wall time:     " << Dbl(timerCPU.time())
-                        << std::endl;
          }
 
-         // Call kernel wrapper to calculate inner product on GPU
+         // Call Reduce::innerProduct
          Timer timerGPU;
          if (verbose() > 0) {
             timerGPU.start();
@@ -675,16 +672,18 @@ public:
          if (verbose() > 0) {
             timerGPU.stop();
             Log::file()
+                 << "CPU wall time:     " << Dbl(timerCPU.time()) << "\n"
                  << "GPU wall time:     " << Dbl(timerGPU.time()) << "\n"
                  << "Inner prod on CPU: " << Dbl(ipCPU) << "\n"
                  << "Inner prod on GPU: " << Dbl(ipGPU) << "\n"
-                 << "Difference:        " << fabs(ipCPU - ipGPU) << "\n"
+                 << "Difference:        " << std::abs(ipCPU - ipGPU) 
+		 << "\n"
                  << std::endl;
          }
 
          // Check that error is at least 5 (10) orders of magnitude smaller
          // than the value for single (double) precision data
-         TEST_ASSERT((fabs(ipCPU - ipGPU) / ipCPU) < tolerance_);
+         TEST_ASSERT((std::abs(ipCPU - ipGPU) / ipCPU) < tolerance_);
       }
    }
 
@@ -710,10 +709,7 @@ public:
          // normally distributed about 7.0 with stdev = 3
          BackendArray<cudaReal,CUT> num(n);
          rand_.normal(num, (cudaReal)3.0, (cudaReal)7.0);
-
-         // Copy test data to host
-         HostSendArray<cudaReal,CUT> num_h(n);
-         num_h = num;
+         HostRecvArray<cudaReal,CUT> num_h(num);
 
          // Find max on host
          Timer timerCPU;
@@ -776,8 +772,8 @@ public:
          rand_.normal(num, (cudaReal)3.0, (cudaReal)7.0);
 
          // Copy test data to host
-         HostSendArray<cudaReal,CUT> num_h(n);
-         num_h = num;
+         HostRecvArray<cudaReal,CUT> num_r(num);
+	 DArray<cudaReal> num_h(num_r);
 
          // Find max on host
          Timer timerCPU;
@@ -842,18 +838,17 @@ public:
          rand_.normal(num, (cudaReal)3.0, (cudaReal)-1.0);
 
          // Copy test data to host
-         HostSendArray<cudaReal,CUT> num_h(n);
-         num_h = num;
+         HostRecvArray<cudaReal,CUT> num_h(num);
 
          // Find max on host
          Timer timerCPU;
          if (verbose() > 0) {
             timerCPU.start();
          }
-         cudaReal maxCPU = fabs(num_h[0]);
          cudaReal val;
+         cudaReal maxCPU = std::abs(num_h[0]);
          for (int i = 1; i < n; i++) {
-            val = fabs(num_h[i]);
+            val = std::abs(num_h[i]);
             if (val > maxCPU) maxCPU = val;
          }
          if (verbose() > 0) {
@@ -906,8 +901,7 @@ public:
          rand_.normal(num, (cudaReal)3.0, (cudaReal)7.0);
 
          // Copy test data to host
-         HostSendArray<cudaReal,CUT> num_h(n);
-         num_h = num;
+         HostRecvArray<cudaReal,CUT> num_h(num);
 
          // Find min on host
          Timer timerCPU;
@@ -969,18 +963,17 @@ public:
          rand_.normal(num, (cudaReal)3.0, (cudaReal)-1.0);
 
          // Copy test data to host
-         HostSendArray<cudaReal,CUT> num_h(n);
-         num_h = num;
+         HostRecvArray<cudaReal,CUT> num_h(num);
 
          // Find min on host
          Timer timerCPU;
          if (verbose() > 0) {
             timerCPU.start();
          }
-         cudaReal minCPU = fabs(num_h[0]);
+         cudaReal minCPU = std::abs(num_h[0]);
          cudaReal val;
          for (int i = 1; i < n; i++) {
-            val = fabs(num_h[i]);
+            val = std::abs(num_h[i]);
             if (val < minCPU) minCPU = val;
          }
          if (verbose() > 0) {

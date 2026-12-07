@@ -9,7 +9,7 @@
 */
 
 #include <pscf/backend/cuda/CUT.h>            // template argument
-#include <pscf/backend/cuda/BackendArray.h>    // base class template
+#include <pscf/backend/cuda/BackendArray.h>   // base class template
 #include <pscf/backend/cuda/cudaTypes.h>      // base class argument
 #include <pscf/math/IntVec.h>                 // member
 
@@ -90,7 +90,8 @@ namespace Pscf {
       * \param beginId index in the parent array at which this array starts
       * \param meshDimensions number of grid points in each dimension
       */
-      void associate(BackendArray<cudaReal,CUT>& arr, int beginId,
+      void associate(BackendArray<cudaReal,CUT>& arr, 
+                     int beginId,
                      IntVec<D> const & meshDimensions);
 
       /**

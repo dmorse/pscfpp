@@ -3,6 +3,7 @@ pscf_field_cpp_CPP= \
   pscf/field/cpp/RFieldDft.cpp \
   pscf/field/cpp/CField.cpp \
   pscf/field/cpp/FFT.cpp \
+  pscf/field/cpp/FFTBatched.cpp \
   pscf/field/cpp/RFieldComparison.cpp \
   pscf/field/cpp/RFieldDftComparison.cpp \
   pscf/field/cpp/CFieldComparison.cpp \

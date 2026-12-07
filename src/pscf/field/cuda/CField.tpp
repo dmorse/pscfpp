@@ -14,7 +14,7 @@ namespace Pscf {
 
    using namespace Util;
 
-   /**
+   /*
    * Default constructor.
    */
    template <int D>
@@ -22,7 +22,7 @@ namespace Pscf {
     : BackendArray<cudaComplex,CUT>()
    {}
 
-   /**
+   /*
    * Allocating constructor.
    */
    template <int D>
@@ -107,17 +107,18 @@ namespace Pscf {
    * Assignment from RHS HostSendArray<Data> host array.
    */
    template <int D>
-   CField<D,CUT>& CField<D,CUT>::operator = (HostSendArray<cudaComplex,CUT> const & other)
+   CField<D,CUT>& 
+   CField<D,CUT>::operator = (HostSendArray<cudaComplex,CUT> const & other)
    {
       // Preconditions: both arrays must be allocated with equal capacities
       if (!other.isAllocated()) {
-         UTIL_THROW("Error: RHS HostSendArray<cudaComplex,CUT> is not allocated.");
+         UTIL_THROW("RHS HostSendArray<cudaComplex,CUT> is not allocated.");
       }
       if (!isAllocated()) {
-         UTIL_THROW("Error: LHS CField<D,CUT> is not allocated.");
+         UTIL_THROW("LHS CField<D,CUT> is not allocated.");
       }
       if (capacity_ != other.capacity()) {
-         UTIL_THROW("Cannot assign Fields of unequal capacity");
+         UTIL_THROW("Cannot assign arrays of unequal capacity");
       }
 
       // Use base class assignment operator to copy elements

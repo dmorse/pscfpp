@@ -390,7 +390,7 @@ public:
 
       // compute dKSq on device, transfer to host
       wavelist.computedKSq();
-      DArray< HostSendArray<cudaReal,CUT> > dksq_h;
+      DArray< HostRecvArray<cudaReal,CUT> > dksq_h;
       dksq_h.allocate(cell2.nParameter());
       for (int n = 0; n < cell2.nParameter() ; ++n) {
         dksq_h[n] = wavelist.dKSq(n);
@@ -426,7 +426,7 @@ public:
 
       // compute dKSq on device, transfer to host
       wavelist.computedKSq();
-      DArray< HostSendArray<cudaReal,CUT> > dksq_h;
+      DArray< HostRecvArray<cudaReal,CUT> > dksq_h;
       dksq_h.allocate(cell3.nParameter());
       for (int n = 0; n < cell3.nParameter() ; ++n) {
         dksq_h[n] = wavelist.dKSq(n);

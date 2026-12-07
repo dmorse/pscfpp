@@ -133,10 +133,24 @@ namespace Pscf {
       * GPU specialization allocates host array with same dimensions as
       * the backend array, unless this is already the case.
       *
-      * \param deviceArray  backend array (must be allocated on entry)
+      * \throw Exception if backendArray is not allocated on entry
+      * \throw Exception if arrays are allocated with mismatched capacities
+      *
+      * \param backendArray  backend array (must be allocated on entry)
       */
-      void associate(BackendArray<Data,CUT>& deviceArray);
+      void associate(BackendArray<Data,CUT>& backendArray);
 
+      /**
+      * Release host array for re-use.
+      *
+      * CUDA specialization (T=CUT) does nothing. The CPU specialization
+      * (T=CPT) deletes an association between the host array and a
+      * backend array. 
+      */
+      void dissociate()
+      {}
+
+      #if 1
       /**
       * Assignment operator, assign from a BackendArray<Data,CUT>.
       *
@@ -155,10 +169,12 @@ namespace Pscf {
       *
       * \param other  BackendArray<Data,CUT> on RHS of assignment (input)
       */
-      HostSendArray<Data,CUT>& operator = (BackendArray<Data,CUT> const & other);
+      HostSendArray<Data,CUT>& 
+      operator = (BackendArray<Data,CUT> const & other);
 
       /**
-      * Copy a slice of the data from a larger BackendArray into this array.
+      * Copy a slice of the data from a larger BackendArray into this 
+      * array.
       * 
       * This method will populate this HostSendArray with data from a slice
       * of a BackendArray. The size of the slice is the capacity of this
@@ -169,20 +185,11 @@ namespace Pscf {
       * The capacity of the RHS BackendArray must thus be greater than or
       * equal to the sum of beginId and the capacity of this HostSendArray.
       * 
-      * \param other BackendArray<Data,CUT>  object from which to copy slice
+      * \param other BackendArray<Data,CUT> object from which to copy slice
       * \param beginId  index of other array at which slice begins
       */
       void copySlice(BackendArray<Data,CUT> const & other, int beginId);
-
-      /**
-      * Release host array.
-      *
-      * GPU specialization (T=CUT) does nothing. The CPU specialization
-      * (T=CPT) removes an association between the host array and some
-      * other array. 
-      */
-      void dissociate()
-      {}
+      #endif
 
       // Inherited public member functions (selected)
       using Array<Data>::operator [];
@@ -216,11 +223,32 @@ namespace Pscf {
    {}
 
    /*
+   * Allocate with capacity of BackendArray, if not already allocated.
+   */
+   template <typename Data>
+   void HostSendArray<Data,CUT>::associate(
+                                 BackendArray<Data,CUT>& backendArray)
+   {
+      UTIL_CHECK(backendArray.isAllocated());
+      const int n = backendArray.capacity();
+      if (!isAllocated()) {
+         allocate(backendArray.capacity());
+      }
+      UTIL_CHECK(isAllocated());
+      UTIL_CHECK(capacity() == n);
+      // If backendArray is not allocated, throw Exception.
+      // If this was allocated with capacity() != n, throw Exception.
+      // If this was allocated with capacity() == n, do nothing.
+   }
+
+   #if 1
+   /*
    * Assignment from a BackendArray<Data,CUT> RHS backend array.
    */
    template <typename Data>
    HostSendArray<Data,CUT>& 
-   HostSendArray<Data,CUT>::operator = (BackendArray<Data,CUT> const & other)
+   HostSendArray<Data,CUT>::operator = (
+		          BackendArray<Data,CUT> const & other)
    {
       // Precondition - RHS array must be allocated
       UTIL_CHECK(other.isAllocated());
@@ -249,8 +277,9 @@ namespace Pscf {
    * Copy a slice of the data from a larger BackendArray into this array.
    */
    template <typename Data>
-   void HostSendArray<Data,CUT>::copySlice(BackendArray<Data,CUT> const & other,
-                                       int beginId)
+   void HostSendArray<Data,CUT>::copySlice(
+		               BackendArray<Data,CUT> const & other,
+                               int beginId)
    {
       // Preconditions 
       UTIL_CHECK(other.isAllocated());
@@ -266,24 +295,7 @@ namespace Pscf {
                     cudaMemcpyDeviceToHost) 
       );
    }
-
-   /*
-   * Allocate if not done previously. 
-   */
-   template <typename Data>
-   void HostSendArray<Data,CUT>::associate(
-                                 BackendArray<Data,CUT>& deviceArray)
-   {
-      UTIL_CHECK(deviceArray.isAllocated());
-      const int n = deviceArray.capacity();
-      if (!isAllocated()) {
-         allocate(deviceArray.capacity());
-      }
-      UTIL_CHECK(isAllocated());
-      UTIL_CHECK(capacity() == n);
-      // If this was allocated with capacity() == n, do nothing.
-      // If this was allocated with capacity() != n, throw Exception.
-   }
+   #endif
 
 }
 #endif

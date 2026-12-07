@@ -58,6 +58,13 @@ namespace Pscf {
       RFieldDft();
 
       /**
+      * Allocating constructor.
+      *
+      * \param meshDimensions vector of numbers of grid points per direction
+      */
+      RFieldDft(IntVec<D> const & meshDimensions);
+
+      /**
       * Copy constructor.
       *
       * Allocates new memory and copies all elements by value.
@@ -117,6 +124,19 @@ namespace Pscf {
       * Deallocate underlying C array and clear mesh dimensions.
       */
       virtual void deallocate();
+
+      /**
+      * Associate this object with a slice of another BackendArray.
+      *
+      * \throw Exception if the array is already allocated.
+      *
+      * \param arr parent array that owns the data
+      * \param beginId index in the parent array at which this array starts
+      * \param meshDimensions number of grid points in each dimension
+      */
+      void associate(BackendArray<fftw_complex,CPT>& arr, 
+		     int beginId,
+                     IntVec<D> const & meshDimensions);
 
       /**
       * Return vector of spatial mesh dimensions by const reference.

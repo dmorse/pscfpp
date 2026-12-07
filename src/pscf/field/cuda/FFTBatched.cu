@@ -9,7 +9,7 @@
 
 // Explicit instantiation definitions
 namespace Pscf {
-   template class FFTBatched<1>;
-   template class FFTBatched<2>;
-   template class FFTBatched<3>;
+   template class FFTBatched<1,CUT>;
+   template class FFTBatched<2,CUT>;
+   template class FFTBatched<3,CUT>;
 } 

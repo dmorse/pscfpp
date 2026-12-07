@@ -92,7 +92,7 @@ namespace Pscf {
    }
 
    /*
-   * Setup grid dimensions, plans and work space.
+   * Set up grid dimensions, plans and work space.
    */
    template <int D>
    void FFT<D,CUT>::setup(IntVec<D> const & meshDimensions)
@@ -133,7 +133,7 @@ namespace Pscf {
    */
    template <int D>
    void FFT<D,CUT>::forwardTransform(RField<D,CUT> const & rField, 
-                                 RFieldDft<D,CUT>& kField) const
+                                     RFieldDft<D,CUT>& kField) const
    {
       // Preconditions
       UTIL_CHECK(isSetup_);
@@ -144,14 +144,16 @@ namespace Pscf {
       // (See note at top of file explaining this use of const_cast)
       cufftResult result;
       #ifdef SINGLE_PRECISION
-      result = cufftExecR2C(rcfPlan_, const_cast<cudaReal*>(rField.cArray()), 
+      result = cufftExecR2C(rcfPlan_, 
+                            const_cast<cudaReal*>(rField.cArray()), 
                             kField.cArray());
       #else
-      result = cufftExecD2Z(rcfPlan_, const_cast<cudaReal*>(rField.cArray()), 
+      result = cufftExecD2Z(rcfPlan_, 
+                            const_cast<cudaReal*>(rField.cArray()), 
                             kField.cArray());
       #endif
       if (result != CUFFT_SUCCESS) {
-         UTIL_THROW("Failure in cufft real-to-complex forward transform");
+         UTIL_THROW("Failure in real-to-complex forward transform");
       }
 
       // Rescale output data in-place
@@ -164,7 +166,7 @@ namespace Pscf {
    */
    template <int D>
    void FFT<D,CUT>::inverseTransformUnsafe(RFieldDft<D,CUT>& kField, 
-                                       RField<D,CUT>& rField) const
+                                           RField<D,CUT>& rField) const
    {
       // Preconditions
       UTIL_CHECK(isSetup_);
@@ -180,7 +182,7 @@ namespace Pscf {
       result = cufftExecZ2D(criPlan_, kField.cArray(), rField.cArray());
       #endif
       if (result != CUFFT_SUCCESS) {
-         UTIL_THROW( "Failure in cufft complex-to-real inverse transform");
+         UTIL_THROW( "Failure in complex-to-real inverse transform");
       }
    
    }
@@ -189,7 +191,8 @@ namespace Pscf {
    * Compute inverse (complex-to-real) DFT without overwriting input.
    */
    template <int D>
-   void FFT<D,CUT>::inverseTransformSafe(RFieldDft<D,CUT> const & kField, 
+   void FFT<D,CUT>::inverseTransformSafe(
+                                     RFieldDft<D,CUT> const & kField, 
                                      RField<D,CUT>& rField) const
    {
       // if kFieldCopy_ has been previously allocated, check size is correct
@@ -211,8 +214,8 @@ namespace Pscf {
    * Execute forward complex-to-complex transform.
    */
    template <int D>
-   void FFT<D,CUT>::forwardTransform(CField<D,CUT> const & rField, CField<D,CUT>& kField)
-   const
+   void FFT<D,CUT>::forwardTransform(CField<D,CUT> const & rField, 
+                                     CField<D,CUT>& kField) const
    {
       // Preconditions
       UTIL_CHECK(isSetup_);
@@ -225,14 +228,16 @@ namespace Pscf {
       // (See note at top of file explaining this use of const_cast)
       cufftResult result;
       #ifdef SINGLE_PRECISION
-      result = cufftExecC2C(ccPlan_, const_cast<cudaComplex*>(rField.cArray()), 
+      result = cufftExecC2C(ccPlan_, 
+                            const_cast<cudaComplex*>(rField.cArray()), 
                             kField.cArray(), CUFFT_FORWARD);
       #else
-      result = cufftExecZ2Z(ccPlan_, const_cast<cudaComplex*>(rField.cArray()), 
+      result = cufftExecZ2Z(ccPlan_, 
+                            const_cast<cudaComplex*>(rField.cArray()), 
                             kField.cArray(), CUFFT_FORWARD);
       #endif
       if (result != CUFFT_SUCCESS) {
-         UTIL_THROW("Failure in cufft complex-to-complex forward transform");
+         UTIL_THROW("Failure in complex-to-complex forward transform");
       }
 
       // Rescale output data in-place
@@ -244,7 +249,8 @@ namespace Pscf {
    * Execute inverse (complex-to-complex) transform.
    */
    template <int D>
-   void FFT<D,CUT>::inverseTransform(CField<D,CUT> const & kField, CField<D,CUT>& rField) 
+   void FFT<D,CUT>::inverseTransform(CField<D,CUT> const & kField, 
+                                     CField<D,CUT>& rField) 
    const
    {
       // Preconditions
@@ -258,16 +264,35 @@ namespace Pscf {
       // (See note at top of file explaining this use of const_cast)
       cufftResult result;
       #ifdef SINGLE_PRECISION
-      result = cufftExecC2C(ccPlan_, const_cast<cudaComplex*>(kField.cArray()), 
+      result = cufftExecC2C(ccPlan_, 
+                            const_cast<cudaComplex*>(kField.cArray()), 
                             rField.cArray(), CUFFT_INVERSE);
       #else
-      result = cufftExecZ2Z(ccPlan_, const_cast<cudaComplex*>(kField.cArray()), 
+      result = cufftExecZ2Z(ccPlan_, 
+                            const_cast<cudaComplex*>(kField.cArray()), 
                             rField.cArray(), CUFFT_INVERSE);
       #endif
       if (result != CUFFT_SUCCESS) {
-         UTIL_THROW( "Failure in cufft complex-to-complex inverse transform");
+         UTIL_THROW( "Failure in complex-to-complex inverse transform");
       }
    
+   }
+
+   /*
+   * Does this wavevector have an implicit inverse?
+   */
+   template <int D>
+   bool FFT<D,CUT>::hasImplicitInverse(IntVec<D> const & wavevector,
+                                       IntVec<D> const & meshDimensions)
+   {
+      int i = wavevector[D-1];
+      int d = meshDimensions[D-1];
+      UTIL_CHECK(i >= 0 && i < d);
+      if ( (i != 0) && (d - i > d / 2) ) {
+         return true;
+      } else {
+         return false;
+      }
    }
 
    // Static function
@@ -276,9 +301,10 @@ namespace Pscf {
    * Compute dimensions and size of the mesh for the DFT of real data.
    */
    template <int D>
-   void FFT<D,CUT>::computeKMesh(IntVec<D> const & rMeshDimensions,
-                             IntVec<D> & kMeshDimensions,
-                             int & kSize )
+   void FFT<D,CUT>::computeKMesh(
+                        IntVec<D> const & rMeshDimensions,
+                        IntVec<D> & kMeshDimensions,
+                        int & kSize)
    {
       kSize = 1;
       for (int i = 0; i < D; ++i) {

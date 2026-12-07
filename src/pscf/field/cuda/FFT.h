@@ -11,9 +11,9 @@
 #include <pscf/backend/cuda/CUT.h>  // class template argument
 #include "RFieldDft.h"              // member
 #include <pscf/math/IntVec.h>       // member
+#include <cufft.h>                  // member (cufftHandle)
 
-#include <util/global.h>
-#include <cufft.h>
+#include <util/global.h>            // inline functions
 
 // Forward declarations
 namespace Pscf {
@@ -76,8 +76,8 @@ namespace Pscf {
       * \param rField  real values on r-space grid (input, gpu mem)
       * \param kField  complex values on k-space grid (output, gpu mem)
       */
-      void forwardTransform(RField<D,CUT> const & rField, RFieldDft<D,CUT>& kField) 
-      const;
+      void forwardTransform(RField<D,CUT> const & rField, 
+		            RFieldDft<D,CUT>& kField) const;
 
       /**
       * Compute inverse (complex-to-real) DFT, overwriting the input.
@@ -92,8 +92,8 @@ namespace Pscf {
       * \param kField  complex values on k-space grid (input, gpu mem)
       * \param rField  real values on r-space grid (output, gpu mem)
       */
-      void inverseTransformUnsafe(RFieldDft<D,CUT>& kField, RField<D,CUT>& rField) 
-      const;
+      void inverseTransformUnsafe(RFieldDft<D,CUT>& kField, 
+		                  RField<D,CUT>& rField) const;
 
       /**
       * Compute inverse (complex-to-real) DFT without overwriting input.
@@ -128,8 +128,8 @@ namespace Pscf {
       * \param rField  complex values on r-space grid (input, gpu mem)
       * \param kField  complex values on k-space grid (output, gpu mem)
       */
-      void forwardTransform(CField<D,CUT> const & rField, CField<D,CUT>& kField) 
-      const;
+      void forwardTransform(CField<D,CUT> const & rField, 
+		            CField<D,CUT>& kField) const;
 
       /**
       * Compute inverse (complex-to-complex) discrete Fourier transform.
@@ -147,8 +147,8 @@ namespace Pscf {
       * \param kField  complex values on k-space grid (input, gpu mem)
       * \param rField  complex values on r-space grid (output, gpu mem)
       */
-      void inverseTransform(CField<D,CUT> const & kField, CField<D,CUT>& rField) 
-      const;
+      void inverseTransform(CField<D,CUT> const & kField, 
+		            CField<D,CUT>& rField) const;
 
       /**
       * Return the dimensions of the grid for which this was allocated.
@@ -234,48 +234,25 @@ namespace Pscf {
 
    // Declarations of explicit specializations
 
-   template <>
-   void FFT<1,CUT>::makePlans();
-
-   template <>
-   void FFT<2,CUT>::makePlans();
-
-   template <>
-   void FFT<3,CUT>::makePlans();
+   template <> void FFT<1,CUT>::makePlans();
+   template <> void FFT<2,CUT>::makePlans();
+   template <> void FFT<3,CUT>::makePlans();
 
    // Inline functions
 
    /*
    * Return the dimensions of the grid for which this was allocated.
    */
-   template <int D>
-   inline IntVec<D> const & FFT<D,CUT>::meshDimensions() const
+   template <int D> inline 
+   IntVec<D> const & FFT<D,CUT>::meshDimensions() const
    {  return meshDimensions_; }
 
    /*
    * Has this FFT object been setup? 
    */
-   template <int D>
-   inline bool FFT<D,CUT>::isSetup() const
+   template <int D> inline 
+   bool FFT<D,CUT>::isSetup() const
    {  return isSetup_; }
-
-   /*
-   * Does this wavevector have an implicit inverse?
-   */
-   template <int D>
-   inline
-   bool FFT<D,CUT>::hasImplicitInverse(IntVec<D> const & wavevector,
-                                   IntVec<D> const & meshDimensions)
-   {
-      int i = wavevector[D-1];
-      int d = meshDimensions[D-1];
-      UTIL_CHECK(i >= 0 && i < d);
-      if ( (i != 0) && (d - i > d / 2) ) {
-         return true;
-      } else {
-         return false;
-      }
-   }
 
    // Explicit instantiation declarations
    extern template class FFT<1,CUT>;

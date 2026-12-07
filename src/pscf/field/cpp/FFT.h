@@ -18,14 +18,12 @@
 namespace Pscf {
    template <int D, class T> class CField;
    template <int D, class T> class RField;
+   template <int D, class T> class FFT; 
 }
 
 namespace Pscf {
 
    using namespace Util;
-
-   // Declare primary class template
-   template <int D, class T> class FFT; 
 
    /**
    * Fourier transform wrapper.
