@@ -9,7 +9,7 @@
 */
 
 #include "CFieldComparison.h"
-#include <pscf/backend/cuda/HostSendArray.h>
+#include <pscf/backend/cuda/HostRecvArray.h>
 #include <cmath>
 
 namespace Pscf {
@@ -31,8 +31,8 @@ namespace Pscf {
       int capacity = a.capacity();
 
       // Allocate arrays on CPU host
-      HostSendArray<cudaComplex,CUT> ha;
-      HostSendArray<cudaComplex,CUT> hb;
+      HostRecvArray<cudaComplex,CUT> ha;
+      HostRecvArray<cudaComplex,CUT> hb;
       ha.allocate(capacity);
       hb.allocate(capacity);
 
@@ -71,8 +71,8 @@ namespace Pscf {
       int nFields = a.capacity();
 
       // Allocate arrays on host
-      DArray< HostSendArray<cudaComplex,CUT> > ha;
-      DArray< HostSendArray<cudaComplex,CUT> > hb;
+      DArray< HostRecvArray<cudaComplex,CUT> > ha;
+      DArray< HostRecvArray<cudaComplex,CUT> > hb;
       ha.allocate(nFields);
       hb.allocate(nFields);
       for (int i = 0; i < nFields; i++) {

@@ -301,16 +301,13 @@ void CudaFftTest::testTransformComplex1D()
    d[0] = n;
 
    // Instantiate and allocate objects
-   CField<1,CUT> rField(d), 
-                         kField(d);
-   HostSendArray<cudaComplex,CUT> rField1_h(rSize), 
-                           rField2_h(rSize), 
-                           rField3_h(rSize), 
-                           kField1_h(rSize), 
-                           kField2_h(rSize);
+   CField<1,CUT> rField(d), kField(d);
+   HostSendArray<cudaComplex,CUT> rField1_h(rSize);
+   HostRecvArray<cudaComplex,CUT> rField2_h(rSize), 
+	                          kField1_h(rSize),
+                                  rField3_h(rSize), 
+                                  kField2_h(rSize);
 
-   FFT<1,CUT> v;
-   v.setup(d);
 
    // Initialize input data in a temporary array in host memory 
    double x, c, s;
@@ -327,6 +324,8 @@ void CudaFftTest::testTransformComplex1D()
    rField = rField1_h;
 
    // Transform forward, r to k
+   FFT<1,CUT> v;
+   v.setup(d);
    v.forwardTransform(rField, kField);
 
    // Save a copy of rField on host
@@ -374,15 +373,16 @@ void CudaFftTest::testTransformComplex2D() {
    // Instantiate and allocate objects
    CField<2,CUT> rField(d), 
                          kField(d);
-   HostSendArray<cudaComplex,CUT> rField1_h(rSize), 
-                           rField2_h(rSize), 
-                           rField3_h(rSize), 
-                           kField1_h(rSize), 
-                           kField2_h(rSize);
+   HostSendArray<cudaComplex,CUT> rField1_h(rSize);
+   HostRecvArray<cudaComplex,CUT> rField2_h(rSize), 
+                                  rField3_h(rSize), 
+                                  kField1_h(rSize), 
+                                  kField2_h(rSize);
 
    FFT<2,CUT> v;
    v.setup(d);
 
+   // Initialize rField1_h on host
    int rank = 0;
    double x, y, cx, cy, sx, sy;
    double twoPi = 2.0*Constants::Pi;
@@ -451,16 +451,8 @@ void CudaFftTest::testTransformComplex3D() {
    d[2] = n3;
 
    // Instantiate and allocate objects
-   CField<3,CUT> rField(d), 
-                         kField(d);
-   HostSendArray<cudaComplex,CUT> rField1_h(rSize), 
-                           rField2_h(rSize), 
-                           rField3_h(rSize), 
-                           kField1_h(rSize), 
-                           kField2_h(rSize);
-
-   FFT<3,CUT> v;
-   v.setup(d);
+   CField<3,CUT> rField(d);
+   HostSendArray<cudaComplex,CUT> rField1_h(rSize);
 
    // Initialize input data in host memory 
    int rank = 0;
@@ -479,7 +471,15 @@ void CudaFftTest::testTransformComplex3D() {
    // Copy data to device
    rField = rField1_h;
 
+   // Allocate other required information
+   CField<3,CUT> kField(d);
+   HostRecvArray<cudaComplex,CUT> rField2_h(rSize), 
+                                  rField3_h(rSize), 
+                                  kField1_h(rSize), 
+                                  kField2_h(rSize);
    // Transform forward, r to k
+   FFT<3,CUT> v;
+   v.setup(d);
    v.forwardTransform(rField, kField);
 
    // Save a copy of rField on host

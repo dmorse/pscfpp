@@ -9,6 +9,7 @@
 #include "VecOp.h"
 #include <pscf/backend/cuda/ThreadArray.h>
 #include <pscf/backend/cuda/HostSendArray.h>
+#include <pscf/backend/cuda/HostRecvArray.h>
 #include <pscf/backend/cuda/DeviceMemory.h>
 #include <pscf/backend/cuda/cudaErrorCheck.h>
 #include <pscf/backend/cuda/complex.h>
@@ -100,7 +101,7 @@ namespace Reduce {
          UTIL_CHECK(error == cudaSuccess);
 
          // Copy to host and return value
-         HostSendArray<cudaReal,CUT> out_h;
+         HostRecvArray<cudaReal,CUT> out_h;
          out_h.allocate(1);
          out_h = out;
          return out_h[0];
@@ -135,7 +136,7 @@ namespace Reduce {
          UTIL_CHECK(error == cudaSuccess);
 
          // Copy to host and return value
-         HostSendArray<cudaComplex,CUT> out_h(1);
+         HostRecvArray<cudaComplex,CUT> out_h(1);
          out_h = out;
          return std::complex<cudaReal>(out_h[0].x, out_h[0].y);
       }
@@ -167,7 +168,7 @@ namespace Reduce {
          UTIL_CHECK(error == cudaSuccess);
 
          // Copy to host and return value
-         HostSendArray<cudaReal,CUT> out_h(1);
+         HostRecvArray<cudaReal,CUT> out_h(1);
          out_h = out;
          return out_h[0];
       }
@@ -199,7 +200,7 @@ namespace Reduce {
          UTIL_CHECK(error == cudaSuccess);
 
          // Copy to host and return value
-         HostSendArray<cudaReal,CUT> out_h(1);
+         HostRecvArray<cudaReal,CUT> out_h(1);
          out_h = out;
          return out_h[0];
       }

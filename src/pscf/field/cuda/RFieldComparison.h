@@ -8,8 +8,9 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <pscf/backend/cuda/CUT.h>           // specialized argument
-#include <pscf/math/FieldComparison.h>  // member
+#include <pscf/backend/cuda/CUT.h>           // class template argument
+#include <pscf/backend/cuda/HostRecvArray.h> // member template argument
+#include <pscf/math/FieldComparison.h>       // member template
 #include "RField.h"
 
 namespace Pscf {
@@ -71,7 +72,7 @@ namespace Pscf {
       bool compared_;
 
       // Use FieldComparison template via composition
-      FieldComparison< HostSendArray<cudaReal,CUT> > fieldComparison_;
+      FieldComparison< HostRecvArray<cudaReal,CUT> > fieldComparison_;
 
    };
 

@@ -11,6 +11,7 @@
 #include "RFieldComparison.h"
 
 #include <pscf/backend/cuda/HostSendArray.h>
+#include <pscf/backend/cuda/HostRecvArray.h>
 
 namespace Pscf {
 
@@ -31,8 +32,8 @@ namespace Pscf {
       int nPoints = a.capacity();
 
       // Copy fields a,b to local arrays ha, hb on the host CPU
-      HostSendArray<cudaReal,CUT> ha(nPoints);
-      HostSendArray<cudaReal,CUT> hb(nPoints);
+      HostRecvArray<cudaReal,CUT> ha(nPoints);
+      HostRecvArray<cudaReal,CUT> hb(nPoints);
       ha = a;
       hb = b;
 
@@ -53,7 +54,7 @@ namespace Pscf {
       int nPoints = a[0].capacity();
 
       // Copy fields to HostSendArray containers on CPU host
-      DArray< HostSendArray<cudaReal,CUT> > ha, hb;
+      DArray< HostRecvArray<cudaReal,CUT> > ha, hb;
       ha.allocate(nFields);
       hb.allocate(nFields);
       for (int i = 0; i < nFields; i++) {
