@@ -7,6 +7,7 @@
 
 #include "ShiftMove_c.h"
 #include <rp/fts/montecarlo/ShiftMoveBase.tpp>
+#include <pscf/backend/cpp/HostRecvArray.h>
 
 namespace Pscf {
 namespace Rp {
@@ -22,6 +23,44 @@ namespace Rp {
     : ShiftMoveBaseT(simulator)
    {}
 
+   #if 0
+   /*
+   * Setup immediately before starting a simulation.
+   */
+   template <int D>
+   void ShiftMove<D,CPT>::setup()
+   {
+      ShiftMoveBaseT::setup();
+
+      // Allocate CPU work space
+      if (!wOld_.isAllocated()) {
+	 UTIL_CHECK(!wNew_.isAllocated());
+         const int meshSize = system().domain().mesh().size();
+         wOld_.allocate(meshSize);
+         wNew_.allocate(meshSize);
+      }
+   }
+   #endif
+
+   /*
+   * Compute and store array w_ of shifted fields.
+   */
+   template <int D>
+   void ShiftMove<D,CPT>::shiftFields(IntVec<D> const & shift)
+   {
+      IntVec<D> const& dimensions = system().domain().mesh().dimensions();
+      const int nMonomer = system().mixture().nMonomer();
+
+      for (int j = 0; j< nMonomer; ++j) {
+         wOld_ = system().w().rgrid(j);
+	 wNew_.associate(ShiftMoveBaseT::w_[j]);
+	 ShiftMoveBaseT::shiftField(wNew_, wOld_, shift, dimensions);
+	 wOld_.dissociate();
+	 wNew_.dissociate();
+      }
+   }
+
+   #if 0
    /*
    * Compute and store array w_ of shifted fields.
    */
@@ -31,23 +70,23 @@ namespace Rp {
       IntVec<D> const& dimensions = system().domain().mesh().dimensions();
       const int nMonomer = system().mixture().nMonomer();
       for (int j = 0; j< nMonomer; ++j) {
-         RField<D,CPT> const & wOld = system().w().rgrid(j);
+         HostRecvArray<double,CPT> wOld(system().w().rgrid()); 
+         //RField<D,CPT> const & wOld = system().w().rgrid(j);
+         //HostSendArray<double> wNew = ShiftMoveBaseT::w_[j];
          RField<D,CPT> & wNew = ShiftMoveBaseT::w_[j];
 	 ShiftMoveBaseT::shiftField(wNew, wOld, shift, dimensions);
       }
    }
+   #endif
+
+   // Explicit instantiation declarations
+   template class ShiftMoveBase<1,CPT>;
+   template class ShiftMoveBase<2,CPT>;
+   template class ShiftMoveBase<3,CPT>;
+   template class ShiftMove<1,CPT>;
+   template class ShiftMove<2,CPT>;
+   template class ShiftMove<3,CPT>;
 
 }
 }
 
-// Explicit instantiation declarations
-namespace Pscf {
-   namespace Rp {
-      template class ShiftMoveBase<1,CPT>;
-      template class ShiftMoveBase<2,CPT>;
-      template class ShiftMoveBase<3,CPT>;
-      template class ShiftMove<1,CPT>;
-      template class ShiftMove<2,CPT>;
-      template class ShiftMove<3,CPT>;
-   }
-}

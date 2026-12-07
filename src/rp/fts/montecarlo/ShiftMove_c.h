@@ -8,8 +8,10 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <rp/fts/montecarlo/ShiftMoveBase.h> // base class template
-#include <pscf/backend/cpp/CPT.h>               // base class argument
+#include <rp/fts/montecarlo/ShiftMoveBase.h>  // base class template
+#include <pscf/backend/cpp/CPT.h>             // base class argument
+#include <pscf/backend/cpp/HostSendArray.h>   // member
+#include <pscf/backend/cpp/HostRecvArray.h>   // member
 
 namespace Pscf {
 namespace Rp {
@@ -40,8 +42,6 @@ namespace Rp {
 
       using McMove<D,CPT>::system;
 
-   protected:
-    
       /*
       * Compute and store shifted w fields.
       *
@@ -52,15 +52,20 @@ namespace Rp {
       */ 
       void shiftFields(IntVec<D> const & shift);
 
+   private:
+
+      // Work space for old unshifted fields
+      HostRecvArray<double, CPT> wOld_;
+
+      // Work space for new shifted fields
+      HostSendArray<double, CPT> wNew_;
+
       using ShiftMoveBaseT = ShiftMoveBase<D,CPT>;
 
    };
 
    // Explicit instantiation declarations
    PSCF_TMPL_DECLARE_CPP(ShiftMove)
-   //extern template class ShiftMove<1,CPT>;
-   //extern template class ShiftMove<2,CPT>;
-   //extern template class ShiftMove<3,CPT>;
 
 } // namespace Rp
 } // namespace Pscf

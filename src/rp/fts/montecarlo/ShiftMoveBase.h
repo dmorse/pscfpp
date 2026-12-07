@@ -104,7 +104,7 @@ namespace Rp {
       * \param dimensions  dimensions of computational mesh
       */ 
       void shiftField(Array<double>& out, 
-                      Array<double> const & in,
+                      ConstArray<double> const & in,
                       IntVec<D> shift, 
                       IntVec<D> dimensions) const;
 

@@ -8,10 +8,11 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <rp/fts/montecarlo/ShiftMoveBase.h>  // base class template
-#include <pscf/backend/cuda/CUT.h>                // base class argument
-#include <pscf/backend/cuda/HostSendArray.h>             // member
-#include <pscf/backend/cuda/cudaTypes.h>              // member
+#include <rp/fts/montecarlo/ShiftMoveBase.h>   // base class template
+#include <pscf/backend/cuda/CUT.h>             // class template argument
+#include <pscf/backend/cuda/HostSendArray.h>   // member
+#include <pscf/backend/cuda/HostRecvArray.h>   // member
+#include <pscf/backend/cuda/cudaTypes.h>       // member
 
 namespace Pscf {
 namespace Rp {
@@ -37,10 +38,12 @@ namespace Rp {
       */
       ShiftMove(McSimulator<D,CUT>& simulator);
 
+      #if 0
       /**
       * Setup before simulation.
       */
       void setup() override;
+      #endif
 
    protected:
 
@@ -59,7 +62,7 @@ namespace Rp {
    private:
 
       // Work space on CPU for unshifted field
-      HostSendArray<cudaReal,CUT> wOld_;
+      HostRecvArray<cudaReal,CUT> wOld_;
 
       // Work space on CPU for a shifted field
       HostSendArray<cudaReal,CUT> wNew_;
@@ -70,9 +73,6 @@ namespace Rp {
 
    // Explicit instantiation declarations
    PSCF_TMPL_DECLARE_CUDA(ShiftMove)
-   //extern template class ShiftMove<1,CUT>;
-   //extern template class ShiftMove<2,CUT>;
-   //extern template class ShiftMove<3,CUT>;
 
 } // namespace Rp
 } // namespace Pscf

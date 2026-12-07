@@ -22,6 +22,7 @@ namespace Rp {
     : ShiftMoveBaseT(simulator)
    {}
 
+   #if 0
    /*
    * Setup immediately before starting a simulation.
    */
@@ -32,12 +33,14 @@ namespace Rp {
 
       // Allocate CPU work space
       if (!wOld_.isAllocated()) {
-	 UTIL_CHECK(!wNew_.isAllocated()); 
+	 UTIL_CHECK(!wNew_.isAllocated());
          const int meshSize = system().domain().mesh().size();
          wOld_.allocate(meshSize);
          wNew_.allocate(meshSize);
       }
    }
+   #endif
+
    /*
    * Compute and store array w_ of shifted fields.
    */
@@ -49,8 +52,11 @@ namespace Rp {
 
       for (int j = 0; j< nMonomer; ++j) {
          wOld_ = system().w().rgrid(j);
+         wNew_.associate(ShiftMoveBaseT::w_[j]);
 	 ShiftMoveBaseT::shiftField(wNew_, wOld_, shift, dimensions);
-         ShiftMoveBaseT::w_[j] = wNew_;
+	 wOld_.dissociate();
+	 wNew_.dissociate();
+         //ShiftMoveBaseT::w_[j] = wNew_;
       }
    }
 

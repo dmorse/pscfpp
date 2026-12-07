@@ -103,7 +103,7 @@ namespace Rp {
    */
    template <int D, class T>
    void ShiftMoveBase<D,T>::shiftField(Array<double> & out, 
-                                       Array<double> const & in,
+                                       ConstArray<double> const & in,
                                        IntVec<D> shift, 
                                        IntVec<D> dimensions) const
    {
