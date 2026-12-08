@@ -220,21 +220,6 @@ namespace Pscf {
       */
       void deallocate();
 
-      #if 0
-      /**
-      * Reallocate the underlying C array if necessary.
-      *
-      * The array is reallocated and copied to a new location if the new
-      * capacity, given by the capacity parameter, is greater than the
-      * existing array capacity. Nothing is done if the new and old
-      * capacities are equal. An Exception is thrown if the new capacity
-      * is less than the old capacity.
-      *
-      * \param capacity  number of elements for which to allocate space
-      */
-      void reallocate(int capacity);
-      #endif
-
       /**
       * Release this array after finishing all reading.
       *
@@ -436,26 +421,6 @@ namespace Pscf {
       Memory::deallocate<Data>(data_, capacity_);
       capacity_ = 0;
    }
-
-   #if 0
-   /*
-   * Reallocate the underlying C array, if necessary.
-   */
-   template <typename Data>
-   void HostRecvArray<Data,CUT>::reallocate(int capacity)
-   {
-      UTIL_CHECK(capacity >= 0);
-      if (capacity == capacity_) return;
-
-      UTIL_CHECK(capacity > capacity_);
-      if (isAllocated()) {
-         Memory::reallocate<Data>(data_, capacity_, capacity);
-      } else {
-         Memory::allocate<Data>(data_, capacity);
-      }
-      capacity_ = capacity;
-   }
-   #endif
 
    /*
    * Serialize a HostRecvArray to/from an Archive.

@@ -150,47 +150,6 @@ namespace Pscf {
       void dissociate()
       {}
 
-      #if 1
-      /**
-      * Assignment operator, assign from a BackendArray<Data,CUT>.
-      *
-      * Performs a deep copy from a RHS BackendArray<Data,CUT> to this LHS
-      * HostSendArray<D>, by copying the underlying data from device memory
-      * to host memory.
-      *
-      * Preconditions: The RHS BackendArray<Data,CUT> object must be 
-      * allocated.  If this LHS HostSendArray<D> is not allocated, the 
-      * required memory will be allocated before values are copied. 
-      * Otherwise, if this LHS array is allocated on entry, capacites 
-      * for LHS and RHS objects must be equal. 
-      *
-      * \throw Exception if the RHS array is not allocated on entry
-      * \throw Exception if LHS and RHS have unequal nonzero capacities
-      *
-      * \param other  BackendArray<Data,CUT> on RHS of assignment (input)
-      */
-      HostSendArray<Data,CUT>& 
-      operator = (BackendArray<Data,CUT> const & other);
-
-      /**
-      * Copy a slice of the data from a larger BackendArray into this 
-      * array.
-      * 
-      * This method will populate this HostSendArray with data from a slice
-      * of a BackendArray. The size of the slice is the capacity of this
-      * HostSendArray (i.e., this entire array will be populated), and the
-      * position of the slice within the BackendArray is indicated by the
-      * input parameter beginId. 
-      * 
-      * The capacity of the RHS BackendArray must thus be greater than or
-      * equal to the sum of beginId and the capacity of this HostSendArray.
-      * 
-      * \param other BackendArray<Data,CUT> object from which to copy slice
-      * \param beginId  index of other array at which slice begins
-      */
-      void copySlice(BackendArray<Data,CUT> const & other, int beginId);
-      #endif
-
       // Inherited public member functions (selected)
       using Array<Data>::operator [];
       using Array<Data>::cArray;
@@ -208,9 +167,7 @@ namespace Pscf {
 } // namespace Pscf
 
 #include <pscf/backend/cuda/BackendArray.h>
-#include <pscf/backend/cuda/cudaErrorCheck.h>
 #include <util/global.h>
-#include <cuda_runtime.h>
 
 namespace Pscf {
 
@@ -240,62 +197,6 @@ namespace Pscf {
       // If this was allocated with capacity() != n, throw Exception.
       // If this was allocated with capacity() == n, do nothing.
    }
-
-   #if 1
-   /*
-   * Assignment from a BackendArray<Data,CUT> RHS backend array.
-   */
-   template <typename Data>
-   HostSendArray<Data,CUT>& 
-   HostSendArray<Data,CUT>::operator = (
-		          BackendArray<Data,CUT> const & other)
-   {
-      // Precondition - RHS array must be allocated
-      UTIL_CHECK(other.isAllocated());
-
-      // Allocate this if necessary 
-      if (!isAllocated()) {
-         allocate(other.capacity());
-      } 
-
-      // Require equal capacities
-      UTIL_CHECK(isAllocated());
-      UTIL_CHECK(capacity() == other.capacity());
-
-      // Copy all elements
-      cudaErrorCheck( 
-         cudaMemcpy(Array<Data>::data_, 
-                    other.cArray(), 
-                    capacity() * sizeof(Data), 
-                    cudaMemcpyDeviceToHost) 
-      );
-
-      return *this;
-   }
-
-   /*
-   * Copy a slice of the data from a larger BackendArray into this array.
-   */
-   template <typename Data>
-   void HostSendArray<Data,CUT>::copySlice(
-		               BackendArray<Data,CUT> const & other,
-                               int beginId)
-   {
-      // Preconditions 
-      UTIL_CHECK(other.isAllocated());
-      UTIL_CHECK(isAllocated());
-      UTIL_CHECK(beginId >= 0);
-      UTIL_CHECK(capacity() + beginId <= other.capacity());
-
-      // Copy all elements
-      cudaErrorCheck( 
-         cudaMemcpy(Array<Data>::data_, 
-                    other.cArray() + beginId, 
-                    capacity() * sizeof(Data), 
-                    cudaMemcpyDeviceToHost) 
-      );
-   }
-   #endif
 
 }
 #endif

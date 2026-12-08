@@ -6,6 +6,9 @@
 
 #include <pscf/backend/cuda/CUT.h>
 #include <pscf/backend/cuda/VecRandom.h>
+#include <pscf/backend/cuda/HostSendArray.h>
+#include <pscf/backend/cuda/HostRecvArray.h>
+#include <pscf/backend/cuda/VecOp.h>
 #include <util/format/Int.h>
 #include <util/format/Dbl.h>
 #include <util/misc/Exception.h>
@@ -41,8 +44,8 @@ public:
       random.setSeed(6712983651284);
 
       int n = 100000;
-      BackendArray<float,CUT> d_(n);
-      HostSendArray<float,CUT> h_(n);
+      BackendArray<cudaReal,CUT> d_(n);
+      HostRecvArray<cudaReal,CUT> h_(n);
 
       random.uniform(d_);
 
@@ -53,11 +56,11 @@ public:
          std::cout << std::endl;
       }
 
-      double mean = 0.5;
-      double stddev = 1.0/sqrt(12.0);
-      double ave = 0.0;
-      double var = 0.0;
-      double val = 0.0;
+      cudaReal mean = 0.5;
+      cudaReal stddev = 1.0/sqrt(12.0);
+      cudaReal ave = 0.0;
+      cudaReal var = 0.0;
+      cudaReal val = 0.0;
       for (int i = 0; i < n; ++i) {
          TEST_ASSERT(h_[i] > 0.0);
          TEST_ASSERT(h_[i] <= 1.0);
@@ -69,8 +72,8 @@ public:
                       << Dbl(h_[i]) << std::endl;
          }
       }
-      ave = ave/double(n);
-      var = var/double(n);
+      ave = ave/cudaReal(n);
+      var = var/cudaReal(n);
       ave = ave;
       var = sqrt(var) - stddev;
       ave = ave/stddev;
@@ -92,8 +95,8 @@ public:
       random.setSeed(6712983651284);
 
       int n = 100000;
-      BackendArray<float,CUT> df_(n);
-      HostSendArray<float,CUT> hf_(n);
+      BackendArray<cudaReal,CUT> df_(n);
+      HostRecvArray<cudaReal,CUT> hf_(n);
 
       random.uniform(df_);
 
@@ -104,11 +107,11 @@ public:
          std::cout << std::endl;
       }
 
-      float mean = 0.5;
-      float stddev = 1.0/sqrt(12.0);
-      float ave = 0.0;
-      float var = 0.0;
-      float val = 0.0;
+      cudaReal mean = 0.5;
+      cudaReal stddev = 1.0/sqrt(12.0);
+      cudaReal ave = 0.0;
+      cudaReal var = 0.0;
+      cudaReal val = 0.0;
       for (int i = 0; i < n; ++i) {
          TEST_ASSERT(hf_[i] > 0.0);
          TEST_ASSERT(hf_[i] <= 1.0);
@@ -120,8 +123,8 @@ public:
                       << Dbl(hf_[i]) << std::endl;
          }
       }
-      ave = ave/float(n);
-      var = var/float(n);
+      ave = ave/cudaReal(n);
+      var = var/cudaReal(n);
       ave = ave;
       var = sqrt(var) - stddev;
       ave = ave/stddev;
@@ -142,11 +145,11 @@ public:
       random.setSeed(6712983651284);
 
       int n = 100000;
-      BackendArray<float,CUT> d_(n);
-      HostSendArray<float,CUT> h_(n);
+      BackendArray<cudaReal,CUT> d_(n);
+      HostRecvArray<cudaReal,CUT> h_(n);
 
-      const double min = -1.34;
-      const double max =  3.57;
+      const cudaReal min = -1.34;
+      const cudaReal max =  3.57;
       random.uniform(d_, min, max);
 
       h_ = d_;
@@ -156,13 +159,13 @@ public:
          std::cout << std::endl;
       }
 
-      const double mean = 0.5*(min + max);
-      const double diff = max - min;
-      const double stddev = diff/sqrt(12.0);
+      const cudaReal mean = 0.5*(min + max);
+      const cudaReal diff = max - min;
+      const cudaReal stddev = diff/sqrt(12.0);
 
-      double ave = 0.0;
-      double var = 0.0;
-      double val = 0.0;
+      cudaReal ave = 0.0;
+      cudaReal var = 0.0;
+      cudaReal val = 0.0;
       for (int i = 0; i < n; ++i) {
          TEST_ASSERT(h_[i] >= min);
          TEST_ASSERT(h_[i] < max);
@@ -174,8 +177,8 @@ public:
                       << Dbl(h_[i]) << std::endl;
          }
       }
-      ave = ave/double(n);
-      var = var/double(n);
+      ave = ave/cudaReal(n);
+      var = var/cudaReal(n);
       ave = ave;
       var = sqrt(var) - stddev;
       ave = ave/stddev;
@@ -196,11 +199,11 @@ public:
       random.setSeed(6712983651284);
       
       int n = 100000;
-      BackendArray<float,CUT> d_(n);
-      HostSendArray<float,CUT> h_(n);
+      BackendArray<cudaReal,CUT> d_(n);
+      HostRecvArray<cudaReal,CUT> h_(n);
 
-      double mean = 1.0;
-      double stddev = 0.5; 
+      cudaReal mean = 1.0;
+      cudaReal stddev = 0.5; 
       random.normal(d_, stddev, mean);
 
       h_ = d_;
@@ -210,16 +213,16 @@ public:
          std::cout << std::endl;
       }
 
-      double ave = 0.0;
-      double var = 0.0;
-      double val = 0.0;
+      cudaReal ave = 0.0;
+      cudaReal var = 0.0;
+      cudaReal val = 0.0;
       for (int i = 0; i < n; ++i) {
          val = h_[i] - mean;
          ave += val;
          var += val*val;
       }
-      ave = ave/double(n);
-      var = var/double(n);
+      ave = ave/cudaReal(n);
+      var = var/cudaReal(n);
       ave = ave;
       var = sqrt(var) - stddev;
       ave = ave/stddev;
@@ -239,11 +242,11 @@ public:
       random.setSeed(6712983651284);
 
       int n = 100000;
-      BackendArray<float,CUT> df_(n);
-      HostSendArray<float,CUT> hf_(n);
+      BackendArray<cudaReal,CUT> df_(n);
+      HostRecvArray<cudaReal,CUT> hf_(n);
 
-      float mean = 1.0;
-      float stddev = 0.5; 
+      cudaReal mean = 1.0;
+      cudaReal stddev = 0.5; 
       random.normal(df_, stddev, mean);
 
       hf_ = df_;
@@ -253,16 +256,16 @@ public:
          std::cout << std::endl;
       }
 
-      float ave = 0.0;
-      float var = 0.0;
-      float val = 0.0;
+      cudaReal ave = 0.0;
+      cudaReal var = 0.0;
+      cudaReal val = 0.0;
       for (int i = 0; i < n; ++i) {
          val = hf_[i] - mean;
          ave += val;
          var += val*val;
       }
-      ave = ave/float(n);
-      var = var/float(n);
+      ave = ave/cudaReal(n);
+      var = var/cudaReal(n);
       ave = ave;
       var = sqrt(var) - stddev;
       ave = ave/stddev;
@@ -281,25 +284,24 @@ public:
    * Every element must be set, and the values of a large array must
    * have the requested mean and standard deviation.
    */
-   template <typename Data>
-   void checkNormalOdd()
+   void testNormalOdd()
    {
+      printMethod(TEST_FUNC);
+
       VecRandom<CUT> random;
       random.setSeed(6712983651284);
 
-      const Data mean = 1.0;
-      const Data stddev = 0.5;
-      const Data unset = 1.0E+30;
+      const cudaReal mean = 1.0;
+      const cudaReal stddev = 0.5;
+      const cudaReal unset = 1.0E+30;
 
       int sizes[3] = {1, 3, 100001};
       for (int s = 0; s < 3; ++s) {
          int n = sizes[s];
-         HostSendArray<Data,CUT> h_(n);
-         for (int i = 0; i < n; ++i) {
-            h_[i] = unset;
-         }
-         BackendArray<Data,CUT> d_(n);
-         d_ = h_;
+         BackendArray<cudaReal,CUT> d_(n);
+	 VecOp::eqS(d_, unset);
+         HostRecvArray<cudaReal,CUT> h_(n);
+         h_ = d_;
 
          bool thrown = false;
          try {
@@ -310,9 +312,9 @@ public:
          TEST_ASSERT(!thrown);
          h_ = d_;
 
-         double ave = 0.0;
-         double var = 0.0;
-         double val = 0.0;
+         cudaReal ave = 0.0;
+         cudaReal var = 0.0;
+         cudaReal val = 0.0;
          for (int i = 0; i < n; ++i) {
             val = h_[i] - mean;
             TEST_ASSERT(fabs(val) < 10.0*stddev);
@@ -320,8 +322,8 @@ public:
             var += val*val;
          }
          if (n > 1000) {
-            ave = ave/double(n);
-            var = var/double(n);
+            ave = ave/cudaReal(n);
+            var = var/cudaReal(n);
             var = sqrt(var) - stddev;
             ave = ave/stddev;
             var = var/stddev;
@@ -329,13 +331,6 @@ public:
             TEST_ASSERT(fabs(var) < 0.1);
          }
       }
-   }
-
-   void testNormalOdd()
-   {
-      printMethod(TEST_FUNC);
-      checkNormalOdd<float>();
-      checkNormalOdd<double>();
    }
 
    /*
@@ -346,24 +341,25 @@ public:
    * generator with the same seed, and the rest of the larger array
    * must not change.
    */
-   template <typename Data>
-   void checkNormalSlice()
+   void testNormalSlice()
    {
+      printMethod(TEST_FUNC);
+
       VecRandom<CUT> random, reference;
       random.setSeed(6712983651284);
       reference.setSeed(6712983651284);
 
-      const Data unset = 1.0E+30;
+      const cudaReal unset = 1.0E+30;
 
       int sizes[2] = {4, 5};
       for (int s = 0; s < 2; ++s) {
          int n = sizes[s];
-         HostSendArray<Data,CUT> h_(n+2), r_(n);
-         for (int i = 0; i < n+2; ++i) {
-            h_[i] = unset;
-         }
-         BackendArray<Data,CUT> parent(n+2), slice, separate(n);
-         parent = h_;
+         BackendArray<cudaReal,CUT> parent(n+2);
+	 VecOp::eqS(parent, unset);
+         HostRecvArray<cudaReal,CUT> h_(n+2), r_(n);
+	 h_ = parent;
+
+         BackendArray<cudaReal,CUT> slice, separate(n);
          slice.associate(parent, 1, n);
 
          bool thrown = false;
@@ -384,13 +380,6 @@ public:
          }
          slice.dissociate();
       }
-   }
-
-   void testNormalSlice()
-   {
-      printMethod(TEST_FUNC);
-      checkNormalSlice<float>();
-      checkNormalSlice<double>();
    }
 
 };
