@@ -36,6 +36,7 @@ public:
    void testSubscript();
    void testCopyConstructor();
    void testAssignment();
+   void testHostSendArray();
    void testHostRecvArray();
    void testSerialize1Memory();
    void testSerialize2Memory();
@@ -166,6 +167,43 @@ void CppRFieldTest::testAssignment()
       TEST_ASSERT(u[2] == 30.0);
    }
 } 
+
+void CppRFieldTest::testHostSendArray()
+{
+   printMethod(TEST_FUNC);
+   {
+      // Create vector of mesh dimensions
+      IntVec<3> d;
+      d[0] = 2;
+      d[1] = 3;
+      d[2] = 4;
+
+      // Construct and allocate w
+      RField<3,CPT> w;
+      w.allocate(d);
+      int capacity = w.capacity();
+      TEST_ASSERT(capacity == 24);
+
+      // Associate and initialize u
+      HostSendArray<double,CPT> u;
+      u.associate(w);
+      for (int i=0; i < capacity; i++ ) {
+         u[i] = double( (i+1)*10.0 );
+      }
+      w = u;
+      TEST_ASSERT(w.isAllocated() );
+      TEST_ASSERT(w.capacity() == capacity);
+      TEST_ASSERT(!u.isAllocated());
+
+      // Test element values
+      TEST_ASSERT(eq(w[0], 10.0));
+      TEST_ASSERT(eq(w[2], 30.0));
+      for (int i=0; i < capacity; i++ ) {
+         TEST_ASSERT(eq(w[i], (i+1)*10.0));
+      }
+
+   }
+}
 
 void CppRFieldTest::testHostRecvArray()
 {
@@ -494,6 +532,7 @@ TEST_ADD(CppRFieldTest, testAllocate3)
 TEST_ADD(CppRFieldTest, testSubscript)
 TEST_ADD(CppRFieldTest, testCopyConstructor)
 TEST_ADD(CppRFieldTest, testAssignment)
+TEST_ADD(CppRFieldTest, testHostSendArray)
 TEST_ADD(CppRFieldTest, testHostRecvArray)
 TEST_ADD(CppRFieldTest, testSerialize1Memory)
 TEST_ADD(CppRFieldTest, testSerialize2Memory)

@@ -109,7 +109,8 @@ namespace Pscf {
       *
       * \param other  the RHS host array
       */
-      RFieldDft<D,CPT>& operator = (HostSendArray<fftw_complex,CPT> const & other);
+      RFieldDft<D,CPT>& 
+      operator = (HostSendArray<fftw_complex,CPT> & other);
 
       /**
       * Allocate the underlying C array and set mesh dimensions.

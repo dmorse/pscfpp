@@ -158,6 +158,20 @@ namespace Pscf {
       }
    }
 
+   template <class OAT, class IAT>
+   void copyArrays(DArray<OAT>& out, DArray<IAT> & in) 
+   {
+      UTIL_CHECK(in.isAllocated());
+      int n = in.capacity();
+      if (!out.isAllocated()) {
+         out.allocate(n);
+      }
+      UTIL_CHECK(out.capacity() == n);
+      for (int i = 0; i < n; ++i) {
+         out[i] = in[i];
+      }
+   }
+
    template <class HAT, class DAT>
    void associateArrays(DArray<HAT>& host, DArray<DAT> & device) 
    {

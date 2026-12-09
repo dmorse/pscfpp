@@ -322,7 +322,7 @@ namespace Rp {
 
       // Copy host -> device 
       copyArrays(fields, hostFields);
-      dissociateArrays(hostFields);
+      //dissociateArrays(hostFields);
 
       // Return true iff the header contains a space group declaration
       return isSymmetric;
@@ -366,7 +366,7 @@ namespace Rp {
 
       // Copy host -> device 
       copyArrays(fields, hostFields);
-      dissociateArrays(hostFields);
+      //dissociateArrays(hostFields);
    }
 
    /*
@@ -396,7 +396,7 @@ namespace Rp {
 
       // Copy from host to device 
       field = hostField;
-      hostField.dissociate();
+      //hostField.dissociate();
 
       // Return true iff the header contains a space group declaration
       return isSymmetric;
@@ -553,8 +553,7 @@ namespace Rp {
 
       // Copy host to device
       copyArrays(fields, hostFields);
-
-      dissociateArrays(hostFields);
+      //dissociateArrays(hostFields);
 
       // Return true iff the header contains a space group declaration
       return isSymmetric;
@@ -649,8 +648,7 @@ namespace Rp {
 
       // Copy from host to device
       out = hostField;
-
-      hostField.dissociate();
+      //hostField.dissociate();
    }
 
    /*

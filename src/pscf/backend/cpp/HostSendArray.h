@@ -34,26 +34,6 @@ namespace Pscf {
    * a temporary shallow copy of the associated backend array to mimic the
    * syntax of a copy operation without the cost of an actual deep copy.
    *
-   * The "associate" member function creates a shallow copy of a C array
-   * that is owned by an associated backend array.  This function takes a 
-   * non-const reference to an instance of BackendArray<Data,CPT> as its
-   * parameter. This parameter is non-const because the shallow copy 
-   * provides write access to the underlying shared array. After an
-   * association is created, elements of this host array can be modified
-   * in order to modify the data owned by the backend array. After the
-   * modification is complete, the temporary association should be
-   * released. 
-   *
-   * The lifetime of an association with a backend array should not be
-   * allowed to extend beyond the function in which the association is
-   * created. This is necessary to guarantee that no such association
-   * remains when the backend array is deallocated or destroyed. Such an
-   * association may be released by calling the dissociate member function 
-   * of the host array, or will be released by the host array destructor.
-   * A reference counting system is used to detect and report erroneous 
-   * de-allocation of a backend array when it is still referred to by one
-   * or more other containers, which would create dangling references.
-   *
    * <b> Usage </b>: 
    *
    * Typical usage is shown below for host-to-device transfer to a long
@@ -64,43 +44,30 @@ namespace Pscf {
    *    HostSendArray<Data,CPT> hArray;
    *    hArray.associate(dArray);
    *
-   *    \\ ( Initialize data in hArray )
+   *    \\ ( Set all element values for hArray )
    *
    *    dArray = hArray
-   *    hArray.dissociate();
    * \endcode
    *
-   * Comments:
+   * The "associate" member function makes the HostSendArray a shallow 
+   * copy of a C array that is owned by an associated backend array.  
+   * After an association is created, elements of this host array can be 
+   * modified in order to modify the data owned by the backend array. 
    *
-   *   - In this specialization for a CPU backend (T=CPT), the 
-   *     assignment (=) operator that assigns a RHS HostSendArray<Data,CPT> 
-   *     to a LHS BackendArray<Data,CPT> template normally does nothing.
-   *     It is provided for compatability with the syntax required for
-   *     GPU code, with T=CUT, for which the analogous assignment operator
-   *     actually copies data from the CPU host memory to GPU device 
-   *     global memory. 
-   * 
-   *   - In this specialization for a CPU backend (T=CPT), the dissociate
-   *     function destroys the shallow copy owned by the host array, by 
-   *     nullifying a pointer held by the host array. In the corresponding 
-   *     specialization for a Cuda GPU backend, with T=CUT, the analogous 
-   *     function does nothing.
+   * Assignment to a BackendArray from a HostSendArray finalizes this
+   * transaction by destroying the association between the two arrays. 
+   * The host array may only be used to modify the backend array after
+   * the associate function and before the assignment operation. 
    *
-   *   - The host array should never be used to modify data after the 
-   *     assignment operator and before the dissociate function is
-   *     invoked. Doing so would modify data owned by the backend array
-   *     in CPU code (T=CPT) but would have no effect on data owned by
-   *     the backend array in GPU code (T=CUT), causing inconsistent
-   *     behavior. To enforce this, it is good practice to invoke the 
-   *     dissociate member function immediately after host-to-device 
-   *     assignment, as shown above.
-   * 
-   *   - The invocation of dissociate may sometimes be omitted when
-   *     the host array is a local variable that is defined within 
-   *     a function and the assignment operator occurs near the end
-   *     of that function, because any remaining association with a
-   *     backend array will be destroyed by the host array destructor 
-   *     function when the host array goes out of scope.
+   * The lifetime of an association with a backend array should never be
+   * allowed to extend beyond the function in which the association is
+   * created. This is necessary to guarantee that no such association
+   * remains when the backend array is deallocated or destroyed. Any
+   * remaining association will be released by the host array destructor.
+   *
+   * A reference counting system is used to detect and report premature
+   * de-allocation of a backend array when it is still referred to by one
+   * or more other containers, which would create dangling references.
    *
    * \ingroup Pscf_Backend_Cpp_Module
    */
@@ -115,7 +82,9 @@ namespace Pscf {
       */
       using BackendIdClass = CPT;
 
-      // Default constructor.
+      /**
+      * Default constructor.
+      */
       HostSendArray() = default;
 
       // Copy construction (delete).
@@ -137,17 +106,27 @@ namespace Pscf {
       * shallow copy that points to the same memory. After successful
       * return, isAllocated() will return true.
       *
+      * If an association already exists on entry, this association is
+      * destroyed, and then a new assocation is created with the array
+      * that is passed as an argument
+      *
       * \throw Exception if source array is not allocated on entry
-      * \throw Exception if this array is already associated
       *
       * \param other  backend array that owns the data
       */
       void associate(BackendArray<Data,CPT> & other);
 
       /**
-      * Release association with a backend array.
+      * Release association with a backend array, if any.
       *
+      * If no association exists, this function does nothing and returns.
       * Upon successful return, isAllocated() will return false.
+      *
+      * This function is called by the operator that assigns a HostSendArray
+      * to a BackendArray, which is a member function of the BackendArray.
+      * By convention, and association is usually destroyed by calling this
+      * assignment operator, rather than by calling the dissociate function
+      * directly. 
       *
       * \throw Exception if this is not associated with another array.
       */
@@ -196,7 +175,9 @@ namespace Pscf {
    HostSendArray<Data,CPT>::associate(BackendArray<Data,CPT> & source)
    {
       UTIL_CHECK(source.isAllocated());
-      UTIL_CHECK(!ref_.isAssociated());
+      
+      // Release any existing association
+      dissociate();
 
       // Copy data pointer and size
       data_ = source.cArray();
@@ -211,17 +192,16 @@ namespace Pscf {
    }
 
    /*
-   * Release pre-existing association with a backend array.
+   * Release any pre-existing association with a backend array.
    */
    template <typename Data>
    void HostSendArray<Data,CPT>::dissociate()
    {
-      UTIL_CHECK(data_);
-      UTIL_CHECK(ref_.isAssociated());
-
-      data_ = nullptr;
-      capacity_ = 0;
-      ref_.dissociate(); // decrements reference counter of source array
+      if (ref_.isAssociated()) {
+         data_ = nullptr;
+         capacity_ = 0;
+         ref_.dissociate(); // decrements reference counter of source array
+      }
    }
 
 }

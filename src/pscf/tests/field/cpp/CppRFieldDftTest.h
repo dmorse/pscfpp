@@ -231,12 +231,7 @@ void CppRFieldDftTest::testAssignmentFromHost()
    
       TEST_ASSERT(u.capacity() == capacity);
       TEST_ASSERT(u.isAllocated());
-      TEST_ASSERT(eq(v[0][0], 10.0));
-      TEST_ASSERT(eq(v[0][1], 10.1));
-      TEST_ASSERT(eq(v[1][0], 20.0));
-      TEST_ASSERT(eq(v[1][1], 20.1));
-      v.dissociate();
-
+      TEST_ASSERT(!v.isAllocated());
       TEST_ASSERT(eq(u[0][0], 10.0));
       TEST_ASSERT(eq(u[0][1], 10.1));
       TEST_ASSERT(eq(u[1][0], 20.0));

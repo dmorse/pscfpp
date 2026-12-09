@@ -21,6 +21,7 @@ run-quiet: $(TEST).o $(TEST)
 
 clean-outputs:
 	rm -f log count 
+	rm out/*
 
 clean:
 	rm -f $(TEST).o $(TEST).d

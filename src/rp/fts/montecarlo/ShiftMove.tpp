@@ -114,7 +114,7 @@ namespace Rp {
          shiftField(wNew_h_, wOld_h_, shift, dimensions);
          wOld_h_.dissociate();
          w_[j] = wNew_h_;
-         wNew_h_.dissociate();
+         //wNew_h_.dissociate();
       }
    }
 

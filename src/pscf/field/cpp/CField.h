@@ -73,7 +73,7 @@ namespace Pscf {
       virtual ~CField();
 
       /**
-      * Assignment operator.
+      * Copy assignment.
       *
       * If this field is not allocated, this function allocates the field
       * and copies all elements.
@@ -83,7 +83,23 @@ namespace Pscf {
       *
       * \param other the RHS CField
       */
-      CField& operator = (CField<D,CPT> const & other);
+      CField<D,CPT>& operator = (CField<D,CPT> const & other);
+
+      /**
+      * Pseudo-assignment from an associated HostSendArray.
+      *
+      * This function simply calls the corresponding assignment operator
+      * of the BackendArray base class, then returns this CField object.
+      * It checks for existence of an association then, if found, destroys
+      * the association.
+      *
+      * \throw Exception if other (RHS) is not allocated
+      * \throw Exception if this (LHS) is not allocated
+      * \throw Exception if other (RHS) is not associated with this (LHS)
+      *
+      * \param other  the RHS host send array
+      */
+      CField<D,CPT>& operator = (HostSendArray<fftw_complex,CPT> & other);
 
       /**
       * Allocate the underlying C array for an FFT grid.
@@ -126,12 +142,22 @@ namespace Pscf {
       template <class Archive>
       void serialize(Archive& ar, const unsigned int version);
 
+
    private:
 
       // Vector containing number of grid points in each direction.
       IntVec<D> meshDimensions_;
 
       using FftwDRArray<fftw_complex>::allocate;
+
+      // Make private to prevent allocation without mesh dimensions.
+      using BackendArray<fftw_complex,CPT>::allocate;
+
+      // Make private to prevent association without mesh dimensions.
+      using BackendArray<fftw_complex,CPT>::associate;
+
+      // Make private to prevent assignment without mesh dimensions.
+      using BackendArray<fftw_complex,CPT>::operator =;
 
    };
 

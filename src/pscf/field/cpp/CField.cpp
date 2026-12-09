@@ -89,6 +89,17 @@ namespace Pscf {
    }
 
    /*
+   * Pseudo-assignment from an associated HostSendArray.
+   */
+   template <int D>
+   CField<D,CPT>&
+   CField<D,CPT>::operator = (HostSendArray<fftw_complex,CPT> & other)
+   {
+      BackendArray<fftw_complex,CPT>::operator = (other);
+      return *this;
+   }
+
+   /*
    * Allocate the underlying C array for an FFT grid.
    */
    template <int D>

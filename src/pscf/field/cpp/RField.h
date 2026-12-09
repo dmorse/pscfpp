@@ -84,15 +84,13 @@ namespace Pscf {
       *
       * This function simply calls the corresponding assignment operator
       * of the BackendArray base class, then returns this RFieldDft object.
-      * It checks if an association exists between the LHS and RHS arrays,
-      * and does nothing if this is the case.
       *
       * \throw Exception if other (RHS) is not allocated
       * \throw Exception if other (RHS) is not associated with this (LHS)
       *
       * \param other  the RHS host array
       */
-      RField<D,CPT>& operator = (HostSendArray<double,CPT> const & other);
+      RField<D,CPT>& operator = (HostSendArray<double,CPT> & other);
 
       /**
       * Allocate the underlying C array for values on a regular mesh.

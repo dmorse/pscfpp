@@ -133,7 +133,7 @@ namespace Rp {
       // Copy to device 
       prefactor_ = prefactor_h;
 
-      prefactor_h.dissociate();
+      //prefactor_h.dissociate();
    }
 
 }

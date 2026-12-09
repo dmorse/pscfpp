@@ -159,7 +159,7 @@ namespace Pscf {
                       int & capacity);
 
    /**
-   * Copy a DArray of 1D arrays.
+   * Copy a DArray of arrays.
    *
    * If DArray out is not allocated, it will be allocated.
    * Then out[i] = in[i] is invoked for each element of then arrays.
@@ -171,6 +171,20 @@ namespace Pscf {
    */
    template <class OAT, class IAT>
    void copyArrays(DArray<OAT>& out, DArray<IAT> const& in);
+
+   /**
+   * Copy a DArray of arrays.
+   *
+   * If DArray out is not allocated, it will be allocated.
+   * Then out[i] = in[i] is invoked for each element of then arrays.
+   *
+   * \ingroup Pscf_FieldIo_Module
+   *
+   * \param out  DArray of arrays (LHS, output)
+   * \param in  DArray of arrays (RHS, input)
+   */
+   template <class OAT, class IAT>
+   void copyArrays(DArray<OAT>& out, DArray<IAT>& in);
 
    /**
    * Associate host arrays with backend arrays.

@@ -33,8 +33,7 @@ namespace Pscf {
    * This operator checks for the existence of an association between the
    * backend array (LHS) and host array (RHS) in which both point to the
    * same memory, throws an Exception if such an association does not
-   * already exist, or does nothing if it does. Reason for this usage is
-   * discussed below.
+   * already exist, and if it does, releases the association.
    *
    * Host to device data transfer:
    * 
@@ -53,28 +52,18 @@ namespace Pscf {
    *
    *    - Assign from host to device: dArray = hArray;
    *
-   *    - Destroy the association: hArray.dissociate()
-   *
    *    - Deallocate or destroy the backend array dArray
    *
    * Comments:
    *
-   *    - The operator v = u that assigns from host u to device v merely
-   *      checks that an association already exists and does nothing if
-   *      it does. This is because the association must exist before the 
-   *      data is initialized on the host array, which must occur before
-   *      the assignment operator is invoked. In analogous GPU code, the
-   *      assignment operator would instead actually transfer data from 
-   *      CPU to GPU memory.
+   *    - The operator v = u finalizes the transaction by destroying the
+   *      association, leaving the host array un-allocated.  In analogous 
+   *      GPU code, the assignment operator would instead actually transfer 
+   *      data from CPU to GPU memory. 
    *
-   *    - The dissociate member function of the host array class destroys
-   *      an association in CPU code (T=CPT) but does nothing in analogous 
-   *      GPU code (T=CUT).
-   *
-   *    - The host array must never be used to modify data after the 
-   *      dissociate function is invoked. To enforce this, dissociate
-   *      should usually be called immediately after the assignment 
-   *      operator. 
+   *    - The host array may never be used to modify data after the 
+   *      assignment operator is used, because the assignment operator
+   *      destroys the association.
    *
    * \ingroup Pscf_Backend_Cpp_Module
    */
@@ -91,7 +80,9 @@ namespace Pscf {
       */
       using BackendIdClass = CPT;
 
-      // Default constructor
+      /**
+      * Default constructor.
+      */
       BackendArray() = default;
 
       /**
@@ -101,35 +92,45 @@ namespace Pscf {
       */
       BackendArray(int capacity);
 
-      // Copy constructor.
+      /**
+      * Copy constructor.
+      *
+      * This performs a deep copy.
+      */
       BackendArray(BackendArray<Data,CPT> const & other) = default;
 
-      // Destructor.
+      /**
+      * Destructor.
+      */
       ~BackendArray() override = default;
 
-      // Assignment.
+      /**
+      * Copy assignment.
+      */
       BackendArray<Data,CPT>& 
       operator = (BackendArray<Data,CPT> const&) = default;
 
       /**
-      * Pseudo-assignment from a host array.
+      * Pseudo-assignment from a HostSendArray.
       *
-      * This function performs a sanity test and does nothing if the test
-      * passes. It checks that both LHS and RHS are allocated and both 
-      * refer to the to the same underlying C array.
+      * This function performs checks that the LHS array and RHS host are 
+      * both allocated and point to the same memory.  If this is true, it 
+      * destroys the association by calling the dissociate member function 
+      * of the host array. Otherwise, an Exception is thrown.
       *
-      * Rationale: Since the host array acts as a shallow copy of this 
-      * backend array, the association must have been created before data 
-      * was initialized on the host array, which must occurs before the
-      * pseudo host-to-device transfer is finalized by this operator.
+      * Rationale: Since the host send array acts as a shallow copy of this 
+      * backend array, an association must be created first, then elements 
+      * values must be set on the host, and then this operator is called to
+      * finalizes the transaction by deleting the association.
       *
       * \throw Exception if this is not allocated
       * \throw Exception if other array is not allocated
-      * \throw Exception if this and other do not point to the same memory
+      * \throw Exception if this and other do not refer to the same memory
       *
       * \param other  array container on RHS of assigment (input)
       */
-      BackendArray<Data,CPT>& operator = (HostSendArray<Data,CPT> const & other);
+      BackendArray<Data,CPT>& 
+      operator = (HostSendArray<Data,CPT> & other);
 
       // Inherited public function (to prevent hiding)
       using FftwDRArray<Data>::operator =;
@@ -154,16 +155,20 @@ namespace Pscf {
    {}
 
    /*
-   * Check for a pre-existing association with a HostSendArray.
+   * Check for a association with other, then delete the association.
    */
    template <typename Data>
    BackendArray<Data,CPT>& 
-   BackendArray<Data,CPT>::operator = (HostSendArray<Data,CPT> const & other)
+   BackendArray<Data,CPT>::operator = (HostSendArray<Data,CPT> & other)
    {
+      // Check for existing association
       UTIL_CHECK(Array<Data>::isAllocated());
       UTIL_CHECK(other.isAllocated());
-      UTIL_CHECK(Array<Data>::cArray() == other.cArray());
       UTIL_CHECK(Array<Data>::capacity() == other.capacity());
+      UTIL_CHECK(Array<Data>::cArray() == other.cArray());
+
+      // Finalize transaction and free the host array
+      other.dissociate();
       return *this;
    }
 

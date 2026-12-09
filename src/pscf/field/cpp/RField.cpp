@@ -133,7 +133,7 @@ namespace Pscf {
    */
    template <int D>
    RField<D,CPT>&
-   RField<D,CPT>::operator = (HostSendArray<double,CPT> const & other)
+   RField<D,CPT>::operator = (HostSendArray<double,CPT>& other)
    {
       BackendArray<double,CPT>::operator = (other);
       return *this;

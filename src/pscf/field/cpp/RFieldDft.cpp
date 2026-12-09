@@ -104,7 +104,7 @@ namespace Pscf {
    */
    template <int D>
    RFieldDft<D,CPT>&
-   RFieldDft<D,CPT>::operator = (HostSendArray<fftw_complex,CPT> const & other)
+   RFieldDft<D,CPT>::operator = (HostSendArray<fftw_complex,CPT> & other)
    {
       BackendArray<fftw_complex,CPT>::operator = (other);
       return *this;
