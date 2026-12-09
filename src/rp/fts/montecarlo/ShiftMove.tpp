@@ -1,5 +1,5 @@
-#ifndef RP_SHIFT_TPP
-#define RP_SHIFT_TPP
+#ifndef RP_SHIFT_MOVE_TPP
+#define RP_SHIFT_MOVE_TPP
 
 /*
 * PSCF - Polymer Self-Consistent Field
@@ -8,7 +8,7 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include "ShiftMoveBase.h"
+#include "ShiftMove.h"
 
 #include <rp/fts/montecarlo/McSimulator.h>
 #include <rp/system/System.h>
@@ -19,6 +19,7 @@
 #include <pscf/mesh/Mesh.h>
 
 #include <util/containers/Array.h>
+#include <util/containers/ConstArray.h>
 #include <util/random/Random.h>
 
 namespace Pscf {
@@ -30,7 +31,7 @@ namespace Rp {
    * Constructor.
    */
    template <int D, class T>
-   ShiftMoveBase<D,T>::ShiftMoveBase(McSimulator<D,T>& simulator)
+   ShiftMove<D,T>::ShiftMove(McSimulator<D,T>& simulator)
     : McMove<D,T>(simulator),
       maxShift_(0),
       isAllocated_(false)
@@ -40,7 +41,7 @@ namespace Rp {
    * Read body of parameter file block.
    */
    template <int D, class T>
-   void ShiftMoveBase<D,T>::readParameters(std::istream &in)
+   void ShiftMove<D,T>::readParameters(std::istream &in)
    {
 
       // Read the probability
@@ -61,7 +62,7 @@ namespace Rp {
    * Setup just before beginning a simulation.
    */
    template <int D, class T>
-   void ShiftMoveBase<D,T>::setup()
+   void ShiftMove<D,T>::setup()
    {
       // Setup base class
       McMove<D,T>::setup();
@@ -82,7 +83,7 @@ namespace Rp {
    * Attempt unconstrained move
    */
    template <int D, class T>
-   void ShiftMoveBase<D,T>::attemptMove()
+   void ShiftMove<D,T>::attemptMove()
    {
       // Select random displacement by integer numbers of mesh points
       IntVec<D> shift;
@@ -99,11 +100,30 @@ namespace Rp {
    }
 
    /*
-   * Shift a single field.
+   * Compute and store array w_ of shifted fields.
    */
    template <int D, class T>
-   void ShiftMoveBase<D,T>::shiftField(Array<double> & out, 
-                                       Array<double> const & in,
+   void ShiftMove<D,T>::shiftFields(IntVec<D> const & shift)
+   {
+      IntVec<D> const& dimensions = system().domain().mesh().dimensions();
+      const int nMonomer = system().mixture().nMonomer();
+
+      for (int j = 0; j< nMonomer; ++j) {
+         wOld_h_ = system().w().rgrid(j);
+         wNew_h_.associate(w_[j]);
+         shiftField(wNew_h_, wOld_h_, shift, dimensions);
+         wOld_h_.dissociate();
+         w_[j] = wNew_h_;
+         wNew_h_.dissociate();
+      }
+   }
+
+   /*
+   * Shift a single field (performed on host).
+   */
+   template <int D, class T>
+   void ShiftMove<D,T>::shiftField(Array<double> & out, 
+                                       ConstArray<double> const & in,
                                        IntVec<D> shift, 
                                        IntVec<D> dimensions) const
    {

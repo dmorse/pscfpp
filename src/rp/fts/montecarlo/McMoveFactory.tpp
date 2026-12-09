@@ -29,7 +29,7 @@ namespace Rp {
    {}
 
    /*
-   * Return a pointer to a instance of McMove subclass className.
+   * Return a pointer to an instance of McMove subclass className.
    */
    template <int D, class T>
    McMove<D,T>* 

@@ -173,6 +173,9 @@ public:
       // Compare with reference fields
       RFieldComparison<3,CUT> comparison;
       comparison.compare(rf_0, system.w().rgrid());
+      if (comparison.maxDiff() > 1.0E-7) {
+          Log::file() << "\nMaximum diff = " << comparison.maxDiff();
+      }
       TEST_ASSERT(comparison.maxDiff() < 1.0E-7);
 
    }
