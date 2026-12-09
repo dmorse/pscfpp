@@ -11,12 +11,9 @@
 #include <util/containers/Array.h>          // base class template
 #include <util/misc/CountedReference.h>     // member
 #include <pscf/backend/cpp/CPT.h>           // template argument
-#include <pscf/backend/cpp/BackendArray.h>  // friend
 
-// Forward declaration
-namespace Pscf {
-   //template <typename Data, typename T> class BackendArray;
-}
+#include <pscf/backend/cpp/BackendArray.h>  // member functions
+#include <util/global.h>                    // member functions
 
 namespace Pscf {
 
@@ -37,38 +34,66 @@ namespace Pscf {
    *
    * <b> Usage </b>: 
    *
-   * Typical usage is shown below for host-to-device transfer to a long
-   * lived instance of BackendArray<Data,CPT> named dArray from a shorter
-   * lived instance of HostSendArray<Data,CPT> named hArray, where Data
-   * denotes the type of each array element:
+   * Typical usage is shown below for host-to-device transfer that sets
+   * element values of a short-lived instance HostSendArray<Data,CPT>, 
+   * named hArray, and transfers the data to a longer lived instance of
+   * values instance of BackendArray<Data,CPT>, named bArray. The alias
+   * "Data" denotes the type of each array element. Array bArray is
+   * assumed to have been constructed and allocated on entry to this
+   * snippet:
    * \code
    *    HostSendArray<Data,CPT> hArray;
-   *    hArray.associate(dArray);
+   *    hArray.associate(bArray);
    *
-   *    \\ ( Set all element values for hArray )
+   *    \\ ( Assign values to elements of hArray )
    *
-   *    dArray = hArray
+   *    bArray = hArray
    * \endcode
+   * Comments:
    *
-   * The "associate" member function makes the HostSendArray a shallow 
-   * copy of a C array that is owned by an associated backend array.  
-   * After an association is created, elements of this host array can be 
-   * modified in order to modify the data owned by the backend array. 
+   * The function hArray.associate(bArray) temporarily converts the host 
+   * array "hArray" into a shallow copy of the associated backend array
+   * "bArray", such that both arrays refer to a same block of memory that
+   * was previously accessed only the bArray.  While this association 
+   * exists, elements of the host array are aliases for corresponding
+   * elements of the backend array. 
    *
-   * Assignment to a BackendArray from a HostSendArray finalizes this
-   * transaction by destroying the association between the two arrays. 
-   * The host array may only be used to modify the backend array after
-   * the associate function and before the assignment operation. 
+   * The assignment operation "bArray = hArray" finalizes the transaction
+   * by destroying the association between the two arrays, leaving the
+   * backend array in sole ownership of the relevant memory block, while 
+   * leaving the host array unallocated. This assignment operator is a 
+   * member function of the BackendArray class template.
    *
-   * The lifetime of an association with a backend array should never be
-   * allowed to extend beyond the function in which the association is
-   * created. This is necessary to guarantee that no such association
-   * remains when the backend array is deallocated or destroyed. Any
-   * remaining association will be released by the host array destructor.
+   * Construction and creation of an association may be combined by 
+   * calling an associating constructor that takes the backend array as 
+   * an argument. This constructor simply calls the associate member
+   * function internally.  This allows the more concise usage:
+   * \code
+   *    HostSendArray<Data,CPT> hArray(bArray);
    *
-   * A reference counting system is used to detect and report premature
-   * de-allocation of a backend array when it is still referred to by one
-   * or more other containers, which would create dangling references.
+   *    \\ ( Assign values to elements of hArray )
+   *
+   *    bArray = hArray
+   * \endcode
+   * Use of this associating constructor is equivalent to default 
+   * construction followed by invocation of the associate function.
+   *
+   * The association between a host and backend array only exists after
+   * the association is created by invoking an associating constructor or
+   * the associate function, and before the assignment operation. Elements
+   * of the host array may accessed and assigned values only during this
+   * lifetime. Creation of an association and destruction by the assignment
+   * operator should almost always occur within the same function to avoid
+   * possible creation of dangling references. 
+   *
+   * In the corresponding pattern for a CUDA backend, the assignment 
+   * operator actually copies data from the CPU memory to GPU memory.
+   * See the relevant \ref developer_backend_comm_page "manual page" 
+   * for reference.
+   *
+   * \see \ref developer_backend_comm_page "manual page"
+   * \see Pscf::BackendArray<Data, CPT>
+   * \see Pscf::HostRecvArray<Data, CPT>
    *
    * \ingroup Pscf_Backend_Cpp_Module
    */
@@ -93,8 +118,8 @@ namespace Pscf {
       *
       * This constructor is equivalent to default construction followed
       * by invocation of the associate member function.  It associates 
-      * the new object with a backend array, thus constructing a shallow
-      * copy that points to the same memory. 
+      * the new object with backend array "other", thus temporarily making 
+      * this host array a shallow copy of the backend array.
       *
       * \throw Exception if source array is not allocated on entry
       *
@@ -122,8 +147,8 @@ namespace Pscf {
       * return, isAllocated() will return true.
       *
       * If an association already exists on entry, the old association is
-      * destroyed, and then a new assocation is created with the array 
-      * that is passed as an argument
+      * destroyed, and then a new assocation is created with the backend
+      * array that is passed as an argument
       *
       * \throw Exception if source array is not allocated on entry
       *
@@ -141,13 +166,14 @@ namespace Pscf {
       using Array<Data>::capacity_;
 
       /**
-      * Release association with a backend array, if any.
+      * Destroy association with a backend array, if any.
       *
       * If no association exists, this function does nothing and returns.
       * Upon successful return, isAllocated() will return false.
       *
-      * This function is called by the assignment operator that assigns 
-      * a HostSendArray to a BackendArray, which is a friend function.
+      * This function is indirectly called by the assignment operator that
+      * assigns HostSendArray to a BackendArray, thus deleting the 
+      * association.
       */
       void dissociate();
 
@@ -161,13 +187,6 @@ namespace Pscf {
    // Explicit instantiation declarations
    extern template class HostSendArray<double,CPT>;
    extern template class HostSendArray<fftw_complex,CPT>;
-
-} // namespace Pscf
-
-#include <pscf/backend/cpp/BackendArray.h>
-#include <util/global.h>
-
-namespace Pscf {
 
    // Member functions
 
@@ -214,7 +233,7 @@ namespace Pscf {
    }
 
    /*
-   * Release any pre-existing association with a backend array.
+   * Destroy any existing association with a backend array.
    */
    template <typename Data>
    void HostSendArray<Data,CPT>::dissociate()

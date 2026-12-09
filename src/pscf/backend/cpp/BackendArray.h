@@ -11,59 +11,45 @@
 #include "FftwDRArray.h"         // base class
 #include "CPT.h"                 // template argument
 
-// Forward declaration
+// Forward declarations
 namespace Pscf {
    template <typename Data, typename T> class HostSendArray;
+   template <typename Data, typename T> class BackendArray;
 }
 
 namespace Pscf {
 
    using namespace Util;
 
-   // Declare primary template
-   template <typename Data, typename T> class BackendArray;
-
    /**
    * Pseudo "device" array for use with C++ backend.
    *
-   * Derived from FftwDRArray, and largely equivalent. 
+   * Derived from FftwDRArray \<Data \>, and largely equivalent. 
+   * The main difference from the base class is the definition of an 
+   * assignment (operator = ) that assigns a HostSendArray \<Data,CTP\> 
+   * to a BackendArray \<Data,CTP\>.  This operator is used as part of a 
+   * communication pattern that uses a shallow copy to mimic the syntax 
+   * of a host-to-device data copy, as discussed below.
+   *
+   * <b> Host-backend communication: </b>
    * 
-   * The main difference from the base class is the addition of assignment 
-   * (operator = ) from a HostSendArray<Data,CTP> to a BackendArray<Data,CTP>.
-   * This operator checks for the existence of an association between the
-   * backend array (LHS) and host array (RHS) in which both point to the
-   * same memory, throws an Exception if such an association does not
-   * already exist, and if it does, releases the association.
+   * The usage pattern for pseudo-transfer of data from an instance of 
+   * HostSendArray \<Data,CPT\> to an instance of BackendArray \<Data,CPT\> 
+   * is discussed in the documentation for the HostSendArray \<Data, CPT \> 
+   * class template partial specialization.
    *
-   * Host to device data transfer:
-   * 
-   * Usage for transfer of data from an instance of HostSendArray<Data,CPT>
-   * to an instance of BackendArray<Data,CPT> is discussed in the class
-   * documentation for the HostSendArray class template. The most explicit
-   * version of this pattern involves the following steps:
+   * The usage pattern for pseudo-transfer of data from an instance of 
+   * BackendArray \<Data,CPT\> to an instance of HostRecvArray \<Data,CPT\> 
+   * is discussed in the documentation for the HostRecvArray \<Data,CPT\> 
+   * class template partial specialization.
    *
-   *    - Construct and allocate a backend array (denoted by dArray)
+   * Communication patterns for both C++ and CUDA backends and patterns
+   * for backend-independent template code are discussed more broadly in
+   * a related \ref developer_backend_comm_page "manual page". 
    *
-   *    - Default construct a host array (denoted by hArray)
-   * 
-   *    - Create an association: hArray.associate(dArray)
-   *
-   *    - Initialize elements of hArray
-   *
-   *    - Assign from host to device: dArray = hArray;
-   *
-   *    - Deallocate or destroy the backend array dArray
-   *
-   * Comments:
-   *
-   *    - The operator v = u finalizes the transaction by destroying the
-   *      association, leaving the host array un-allocated.  In analogous 
-   *      GPU code, the assignment operator would instead actually transfer 
-   *      data from CPU to GPU memory. 
-   *
-   *    - The host array may never be used to modify data after the 
-   *      assignment operator is used, because the assignment operator
-   *      destroys the association.
+   * \see \ref developer_backend_comm_page "manual page"
+   * \see Pscf::HostSendArray<Data,CPT>
+   * \see Pscf::HostRecvArray<Data,CPT>
    *
    * \ingroup Pscf_Backend_Cpp_Module
    */
@@ -76,7 +62,7 @@ namespace Pscf {
       using typename FftwDRArray<Data>::ValueType;
 
       /**
-      * Backend identifier class typename aliase.
+      * Backend identifier class typename alias.
       */
       using BackendIdClass = CPT;
 
@@ -100,12 +86,12 @@ namespace Pscf {
       BackendArray(BackendArray<Data,CPT> const & other) = default;
 
       /**
-      * Destructor.
+      * Destructor (default).
       */
       ~BackendArray() override = default;
 
       /**
-      * Copy assignment.
+      * Copy assignment (default).
       */
       BackendArray<Data,CPT>& 
       operator = (BackendArray<Data,CPT> const&) = default;
@@ -113,26 +99,26 @@ namespace Pscf {
       /**
       * Pseudo-assignment from a HostSendArray.
       *
-      * This function performs checks that the LHS array and RHS host are 
-      * both allocated and point to the same memory.  If this is true, it 
-      * destroys the association by calling the dissociate member function 
-      * of the host array. Otherwise, an Exception is thrown.
+      * This function performs checks that the LHS and RHS arrays are 
+      * both allocated and associated with the same memory.  If this is 
+      * true, it destroys the association.  Otherwise, an Exception is 
+      * thrown. On successful exit, this backend array retains sole 
+      * ownership of the underlying C array, and the host array "other" 
+      * is unallocated.
       *
-      * Rationale: Since the host send array acts as a shallow copy of this 
-      * backend array, an association must be created first, then elements 
-      * values must be set on the host, and then this operator is called to
-      * finalizes the transaction by deleting the association.
+      * \see \ref developer_backend_comm_page "manual page"
+      * \see HostSendArray<Data,CPT>
       *
       * \throw Exception if this is not allocated
       * \throw Exception if other array is not allocated
       * \throw Exception if this and other do not refer to the same memory
       *
-      * \param other  array container on RHS of assigment (input)
+      * \param other  array container on RHS of assigment
       */
       BackendArray<Data,CPT>& 
       operator = (HostSendArray<Data,CPT> & other);
 
-      // Inherited public function (to prevent hiding)
+      // Inherited public assignment operator (to prevent hiding)
       using FftwDRArray<Data>::operator =;
 
    };
@@ -144,7 +130,10 @@ namespace Pscf {
 } // namespace Pscf
 
 #include "HostSendArray.h"
+
 namespace Pscf {
+
+   // Member functions
 
    /*
    * Allocating constructor.
@@ -155,20 +144,27 @@ namespace Pscf {
    {}
 
    /*
-   * Check for a association with other, then delete the association.
+   * Check for an existing association, then destroy it.
    */
    template <typename Data>
    BackendArray<Data,CPT>& 
    BackendArray<Data,CPT>::operator = (HostSendArray<Data,CPT> & other)
    {
-      // Check for existing association
+      // Precondition: check for an existing association
       UTIL_CHECK(Array<Data>::isAllocated());
       UTIL_CHECK(other.isAllocated());
       UTIL_CHECK(Array<Data>::capacity() == other.capacity());
       UTIL_CHECK(Array<Data>::cArray() == other.cArray());
 
-      // Finalize transaction and free the host array
+      // Destroy the asociation
       other.dissociate();
+
+      /*
+      * Member function HostSendArray<Data,CPT>::dissociate is private,
+      * but is made accessible by making this assignment operator a 
+      * friend function of class HostSendArray<Data,CPT>.
+      */
+
       return *this;
    }
 

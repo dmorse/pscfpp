@@ -15,103 +15,92 @@
 // Forward declarations
 namespace Pscf {
    template <typename Data, typename T> class BackendArray;
+   template <typename Data, typename T> class HostRecvArray;
 }
 
 namespace Pscf {
 
    using namespace Util;
 
-   // Declare primary template
-   template <typename Data, typename T> class HostRecvArray;
-
    /**
    * Array for pseudo device-to-host array transfer with C++ backend.
    *
-   * This template specialization should be used in backend-independent 
-   * template code as the host array in contexts in which the specialization
-   * for the CUDA backend (T=Pscf:CUT) would copy an array from the GPU
-   * device to the CPU host. This specialization for the C++ backend
-   * (T=Pscf::CPT) instead makes the host array a shallow copy of the
-   * backend array, thus avoiding the cost of an actual deep copy. This
-   * specialization supports random read-only access to array elements 
-   * via a subscript ([]) operator that returns a const reference, or 
-   * via a ConstArrayIterator. 
+   * This class template should be used in device-independent template
+   * code in contexts in which the specialization for the CUDA backend
+   * (T=Pscf:CUT) would copy an array from the GPU device to the CPU host.  
+   * This specialization for the C++ backend (T=Pscf::CPT) instead creates
+   * a temporary shallow copy of the associated backend array to mimic the
+   * syntax of a copy operation without the cost of an actual deep copy.
    *
-   * Conversion construction and assignment (operator =) from an instance 
-   * of BackendArray<Data,CPT> to a HostRecvArray<Data,CPT> each create a 
-   * shallow read-only copy of a C array that is owned by the associated
-   * backend array, via a private pointer to this shared array.  These two 
-   * functions each take a const reference to BackendArray<Data,CPT> as a 
-   * parameter, and so can be used in contexts in which the backend array
-   * must be passed as a const reference. Conversion construction is
-   * equivalent to default construction followed by assignment.
-   *
-   * An association with a backend array can be released by calling the
-   * dissociate member function, or will be released upon destruction of
-   * this host array. Such an association must be released by one of these 
-   * two methods before the backend array that owns the associated data is 
-   * de-allocated or destroyed. A reference counting system is used to 
-   * detect and report dangerous de-allocation of a backend array that 
-   * is still referred to by one or more other containers, which would
-   * create a dangling reference.
+   * In the corresponding pattern for a CUDA backend, this assignment 
+   * operator actually copies data from the CPU memory to GPU memory.
+   * See the relevant \ref developer_backend_comm_page "manual page" 
+   * for reference.
    *
    * <b> Usage: </b>
    *
    * Typical usage is shown below for a pseudo device-to-host transfer 
    * from a longer lived instance of BackendArray<Data,CPT> named 
-   * deviceArray to a shorter lived instance of HostRecvArray<Data,CPT> 
+   * backendArray to a shorter lived instance of HostRecvArray<Data,CPT> 
    * named hostArray. The alias Data denotes the data type of each array 
-   * element.
-   *
+   * element. The container backendArray is assumed to have been constructed
+   * and allocated prior to entry into this code fragment:
    * \code
    *    HostRecvArray<Data,CPT> hostArray;
-   *    hostArray = deviceArray
+   *    hostArray = backendArray
    *
-   *    // Read the data in hostArray, and possibly peform a computation 
+   *    // Read elements of hostArray, and use them as needed.
    *
    *    hostArray.dissociate();
    * \endcode
-   * The default constructor and assignment operations may be combined 
-   * into a single call of the conversion constructor, giving the shorter 
-   * version:
+   * The default constructor and assignment operations may also be combined 
+   * into a single call of a conversion constructor that takes the backend
+   * array as an argument, giving the shorter version:
    * \code
-   *    HostRecvArray<Data,CPT> hostArray(deviceArray)
+   *    HostRecvArray<Data,CPT> hostArray(backendArray)
    *
-   *    // Read the data in hostArray, and possibly peform a computation 
+   *    // Read elements of hostArray, and use them as needed.
    *
    *    hostArray.dissociate();
    * \endcode
-   *
    * Comments:
    * 
-   *  - The assignment (=) operator or conversion constructor each make 
-   *    hostArray a shallow copy of deviceArray, which references an array
-   *    that is owned by deviceArray.
+   *  - The assignment (=) operator or conversion constructor each convert
+   *    the hostArray to a temporary shallow copy of backendArray, such
+   *    that both arrays reference the same block of memory. 
    *
    *  - The dissociate member function releases the association with the 
    *    backend array, by nullifying the private Data* pointer member of 
-   *    host array that is used to point to an array.
+   *    host array that is used to point to an array. 
    *
-   *  - A call to the dissociate function call must occur after all 
-   *    statements that access elements of the host array. 
+   * After the dissociate function is called, the backend array retains
+   * access to the relevant data, but the device array has a null data
+   * pointer. All statements that access elements of the host array must 
+   * thus be placed before the dissociate function.
    *
-   *  - The call to the dissociate function may be omitted if hostArray is 
-   *    a local variable that is defined within a function but deviceArray 
-   *    lives beyond the end of the function. In this case, any remaining
-   *    association will be released by the host array destructor when 
-   *    function ends and the host array is destroyed.
-   *    association.
+   * The destructor for a HostRecvArray releases any remaining
+   * association with a BackendArray before destroying the host array. 
+   * As a result, the dissociate function may sometimes be omitted in 
+   * uses in which a HostRecvArray is a local variable that is defined 
+   * within a function and that will thus be destroyed at the end of the 
+   * function. Even in this case, however, the dissociate function may
+   * be called explicitly to document the end of the block in which the
+   * association is used, and to document the intent to release the 
+   * association (explicit is better than implicit).
    *
-   *  - The HostRecvArray template does not define an public 
-   *    "associate" member function like that defined by the HostSendArray
-   *    template. By convention, an association may only be created by
-   *    the conversion constructor or the assignment operator. 
+   * Because Pscf::HostRecvArray<Data,CPT> is derived from 
+   * Util::ConstArray \<Data\>, it provides read-only access to elements 
+   * of an array. Attempts to use a HostRecvArray to modify element
+   * values will not compile.
    *
-   * \see Pscf::HostRecvArray<Data, CUT>
+   * \see \ref developer_backend_comm_page "Manual page"
+   * \see Pscf::BackendArray<Data, CPT>
+   * \see Pscf::HostSendArray<Data, CPT>
+   *
    * \ingroup Pscf_Backend_Cpp_Module
    */
    template <typename Data>
-   class HostRecvArray<Data, CPT> final : public ConstArray<Data>
+   class HostRecvArray<Data, CPT> final : public Util::ConstArray<Data>
    {
 
    public:
@@ -121,7 +110,9 @@ namespace Pscf {
       */
       using BackendIdClass = CPT;
 
-      // Default constructor.
+      /**
+      * Default constructor.
+      */
       HostRecvArray() = default;
 
       // Copy construction (delete)
@@ -130,7 +121,7 @@ namespace Pscf {
       /**
       * Destructor.
       *
-      * Releases any remaining association.
+      * Destroys any remaining association with a BackendArray.
       */
       ~HostRecvArray();
 
@@ -141,9 +132,9 @@ namespace Pscf {
       /**
       * Conversion construction from a BackendArray.
       *
-      * Create a read-only association with the backend array, thus
-      * creating a shallow copy that points to the memory owned by
-      * the backend array.
+      * Create a read-only association with the backend array "other", 
+      * thus creating a shallow copy that points to the memory referred
+      * to by the backend array.
       *
       * \param other  array container
       */
