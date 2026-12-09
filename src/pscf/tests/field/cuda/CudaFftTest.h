@@ -543,7 +543,6 @@ void CudaFftTest::testBatchedTransformReal1D()
       }
    }
    rField = rField1_h;
-   rField1_h.dissociate();
 
    testBatchedTransformReal(d, rSize, kSize, batchSize, rField);
 }
@@ -592,7 +591,6 @@ void CudaFftTest::testBatchedTransformReal2D()
       }
    }
    rField = rField_h;
-   rField_h.dissociate();
 
    testBatchedTransformReal(d, rSize, kSize, batchSize, rField);
 }
@@ -633,7 +631,6 @@ void CudaFftTest::testBatchedTransformReal3D()
       }
    }
    rField = rField_h;
-   rField_h.dissociate();
 
    testBatchedTransformReal(d, rSize, kSize, batchSize, rField);
 }

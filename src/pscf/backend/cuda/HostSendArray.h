@@ -22,69 +22,48 @@ namespace Pscf {
    /**
    * Template for dynamic array stored in host CPU memory.
    *
-   * This class template should be used in device-independent template
-   * code in which an array is copied from host to device.  The
-   * BackendArray<Data,CPT> template defines an assignment operator
-   * that assigns from a host array to a backend array. 
+   * This class template should be used to copy data from the CPU host 
+   * to the GPU device.  The BackendArray<Data,CPT> template defines an 
+   * assignment operator that assigns from a host array to a backend 
+   * array, which performs this copy
    *
    * The "associate" member function allocates the array if not allocated
    * previously, or does nothing if the array is already allocated with
    * the correct capacity.
    *
-   * The assignment (=) operator that copies a host array (RHS) to a
-   * backend array (LHS) performs a deep copy from host to device memory.
-   * This function is a member function of the backend array, defined by
-   * the BackendArray<Data,CUT> class template. 
-   *
    * <b> Usage </b>: 
    *
    * Typical usage for backend-independent template code is shown 
    * below for host-to-device transfer to a long lived instance of 
-   * BackendArray<Data,CPT> named dArray from a shorter lived instance of 
-   * HostSendArray<Data,CPT> named hArray. Here, the alias Data denotes the 
-   * type of each array element.
+   * BackendArray<Data,CPT> named dArray from a shorter lived instance 
+   * of HostSendArray<Data,CPT> named hArray. Here, the alias Data 
+   * denotes the type of each array element.
    *
    * \code
    *    HostSendArray<Data,CPT> hArray;
    *    hArray.associate(dArray);
    *
-   *    \\ ( Initialize data in hArray )
+   *    \\ ( Set values for all elements of hArray )
    *
    *    dArray = hArray
-   *    hArray.dissociate();
    * \endcode
    *
    * Comments:
    *
-   *   - In this specialization for a CUDA backend (T=CUT), the associate
-   *     function allocates the host array, if not allocated previously,
-   *     or does nothing if it is already allocated with the same 
-   *     capacity as the backend array. In the specialization for a C++
-   *     backend (T=CPT), the associate function creates an association 
-   *     that make the host array refer to memory owned by the device 
-   *     array.
+   *   - The associate function allocates the host array, if not 
+   *     allocated previously, or does nothing if it is already allocated 
+   *     with the same capacity as the backend array. 
    *     
-   *   - In this specialization for a CUDA backend (T=CUT), the 
-   *     assignment (=) operator that assigns a RHS HostSendArray<Data,CPT> 
-   *     to a LHS BackendArray<Data,CPT> template copies all elements of
-   *     an array from CPU host memory to GPU device memory. In the 
-   *     corresponding specialization for a C++ backend (T=CPT), the
-   *     assignment operator does nothing. 
+   *   - The assignment (=) operator that assigns a RHS HostSendArray
+   *     to a LHS BackendArray copies all elements from CPU to GPU memory.
+   *     assignment operator does nothing. This is a member of the
+   *     BackendArray class template.
    * 
-   *   - In this specialization for a CUDA backend (T=CUT), the dissociate
-   *     function does nothing. In the corresponding specialization for a
-   *     C++ backend (T=CPT), this function destroys the association 
-   *     between  the host and backend arrays, by nullifying a pointer 
-   *     held by the host array. 
-   *
-   *   - The host array may never be used to modify data after the 
-   *     assignment operator and before the dissociate function is
-   *     invoked. Doing so would modify data owned by the backend array
-   *     in CPU code (T=CPT) but would have no effect on data owned by
-   *     the backend array in GPU code (T=CUT), causing inconsistent
-   *     behavior. To enforce this, it is good practice to invoke the 
-   *     dissociate member function immediately after host-to-device 
-   *     assignment, as shown above.
+   *   - In backend independent code, elements of the host array may only
+   *     be accessed between the associate function and the assignment
+   *     operator. This is to accomodate the behavior of the CPU
+   *     specialization (T=CPT), for which the associate function creates
+   *     a shallow copy and the assignment operator destroys it.
    *
    * \see Pscf::HostSendArray<Data,CPT>
    * \ingroup Pscf_Backend_Cuda_Module
@@ -113,9 +92,35 @@ namespace Pscf {
       /**
       * Allocating constructor.
       *
+      * This constructor allocates memory for the specified number of
+      * elements. It is equivalent to default construction followed by
+      * invocation of the inherited DArray::allocate member function.
+      *
+      * The allocating constructor or the allocate member function may
+      * be used in code that is only intended for use with a CUDA backend
+      * (T=CUT), but should not be used in backend-independent template
+      * code, because these functions do not exist in the specialization
+      * for a C++ backend (T=CPT).
+      *
       * \param capacity  number of elements to allocate
       */
       HostSendArray(int capacity);
+
+      /**
+      * Associating constructor
+      *
+      * This constructor is equivalent to default construction followed by
+      * invocation of the associate member function. It allocates memory 
+      * for the host array with same capacity as the backend array. Either
+      * the allocating constructor or default construction followed by the
+      * associate member function may be used in backend-indepdendent
+      * template code.
+      *
+      * \throw Exception if backendArray is not allocated on entry
+      *
+      * \param backendArray  backend array (must be allocated on entry)
+      */
+      HostSendArray(BackendArray<Data,CUT>& backendArray);
 
       // Copy constructor (deleted)
       HostSendArray(HostSendArray<Data,CUT> const & other) = delete;
@@ -123,7 +128,7 @@ namespace Pscf {
       // Destructor (default).
       ~HostSendArray() = default;
 
-      // Assignment (deleted).
+      // Copy assignment (deleted).
       HostSendArray<Data,CUT>& 
       operator = (HostSendArray<Data,CUT> const & other) = delete;
 
@@ -140,6 +145,7 @@ namespace Pscf {
       */
       void associate(BackendArray<Data,CUT>& backendArray);
 
+      #if 0
       /**
       * Release host array for re-use.
       *
@@ -149,14 +155,15 @@ namespace Pscf {
       */
       void dissociate()
       {}
+      #endif
 
       // Inherited public member functions (selected)
+      using DArray<Data>::allocate;
+      using DArray<Data>::deallocate;
       using Array<Data>::operator [];
       using Array<Data>::cArray;
       using Array<Data>::isAllocated;
       using Array<Data>::capacity;
-      using DArray<Data>::allocate;
-      using DArray<Data>::deallocate;
 
    };
 
@@ -178,6 +185,14 @@ namespace Pscf {
    HostSendArray<Data,CUT>::HostSendArray(int capacity)
     : DArray<Data>(capacity) 
    {}
+
+   /*
+   * Associating constructor (default construction + associate).
+   */
+   template <typename Data>
+   HostSendArray<Data,CUT>::HostSendArray(
+                                BackendArray<Data,CUT>& backendArray)
+   {  associate(backendArray); }
 
    /*
    * Allocate with capacity of BackendArray, if not already allocated.

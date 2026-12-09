@@ -13,48 +13,42 @@ The two most common situations that require this in PSCF are:
      in GPU memory.
 
    - Calculations that require access to arrays that are allocated
-     on the GPU host but that are difficult to implement as parallel
-     CUDA kernels, and so are instead performed on the CPU host.
+     on the GPU host but that are more convenient to perform on the
+     CPU host.
 
-The data transfer operations that are performed for these purposes in 
-function template specializations that use a CUDA backend are generally 
-unnecessary in corresponding specializations that use a C++ backend,
-since all arrays must be allocated in CPU memory in specializations 
-that use a C++ backend.
+The data transfer operations that are required for these purposes in 
+code that use a CUDA backend are generally unnecessary in corresponding
+code designed for a C++ backend.
 
 PSCF provides a pair of class templates named Pscf::HostSendArray and 
 Pscf::HostRecvArray that are specificially designed to be used in
-template code that requires copying arrays between the GPU device and 
-the CPU host in specializations that use a CUDA backend. These two
-class templates are declared as
+template code that requires copying arrays between the GPU and CPU
+in specializations that use a CUDA backend, but not in specializations
+that use a C++ backend. These two class templates are declared as
 \code
 namespace Pscf {
    template <typename Data, typename T> class HostSendArray;
    template <typename Data, typename T> class HostRecvArray;
 }
 \endcode
-where the parameter Data is the type of each array element and T is 
-backend identifier class. 
+In both templates, the parameter Data is the type of each array 
+element, while T is backend identifier class. 
 
 Specializations of these templates with T=Pscf::CUT are designed to provide
 a convenient syntax for operations that copy arrays between the CPU host 
 and CPU device, in either direction. Specializations with T=Pscf::CPT are 
 designed to use the same syntax but to not actually perform any unnecessary
 copy operations.  This is done by requiring that the sequence of function 
-calls that is used to perform a "deep" copy of data between backend (GPU)
-and host (CPU) arrays when used with specializations of these templates 
-with T=Pscf::CUT instead temporarily makes the host array a "shallow" copy 
-of the backend array when used with specializations with T=Pscf::CPT, by 
-setting the data pointer owned by host array to temporarily point to a 
-block of memory that is owned by the backend array. 
+calls that is used to perform a "deep" copy of data between the GPU and 
+CPU when used in a template specialization with T=Pscf::CUT instead 
+temporarily makes the host array a "shallow" copy of the backend array 
+when used with specializations with T=Pscf::CPT, by having both the "host"
+and "backend" arrays temporarily access the same block of memory. 
 
-The design of these two templates is based on the assumption that most 
-large, long-lived arrays in PSCF will be instances of BackendArray<Data,T> 
-or a subclass thereof.  The design is designed to allow operations that 
-copy data between a long-lived BackendArray and a shorter-lived 
-HostSendArray or HostRecvArray, for which the data in the HostSendArray 
-or HostRecvArray only needs to be accessed within the scope of a single 
-function. 
+These two templates are designed to treat a transaction involving a
+long-lived instances BackendArray<Data,T> by a mechanism in which the
+data accessed by HostSendArray or HostRecvArray only needs to be 
+accessed within the scope of a single function. 
 
 When used with a CUDA backend, the template HostSendArray is designed to 
 be used for CPU-to-GPU copy operations, while HostRecvArray is designed 
@@ -64,7 +58,7 @@ the array, which is needed to allow elements to be assigned values on the
 CPU host before they are copied to the GPU memory owned by a BackendArray.
 The HostRecvArray instead defines a subscript operator that only allows 
 read access to elements, allowing elements to be read after they are 
-copied from the associated BackendArray.
+copied from the associated BackendArray, but not modified.
 
 \section developer_backend_HostToDev Host-to-Device Copy
 
@@ -80,7 +74,6 @@ segment.
     // Assign values to all elements of hostArray
 
     devArray = hostArray;
-    hostArray.dissociate();
 \endcode
 In this code snippet, the associate function, assignment operator, and 
 dissociate member function perform completely different operations for 
@@ -89,43 +82,39 @@ specializations with T=Pscf:CUT and T=Pscf:CPT.
 In specializations with T=Pscf::CUT (CUDA backend):
    - The statement hostArray.associate(devArray) checks if hostArray is 
      allocated and, if it is not, allocates it with the same capacity as 
-     that of the BackendArray<D,T> container devArray that is passed to 
-     the associate function.
+     that of the BackendArray<D,T> container devArray that is passed as
+     an argument.
    - The statement devArray = hostArray copies all elements of hostArray 
      to devArray, by performing a CPU-to-GPU copy of all array elements.
-   - The statement hostArray.dissociate() does nothing.
 
 In specializations with T=Pscf::CPT (C++ backend):
-   - The statement hostArray.associate(devArray) sets a pointer owned by 
-     hostArray to be a copy of the pointer to a block of memory that is 
-     owned by devArray, thus making hostArray a shallow copy of devArray.
-   - The statement devArray = hostArray does nothing.  
-   - The statement hostArray.dissociate() nullifies the pointer member of 
-     hostArray that points to an array, thus destroying the association 
-     between the two arrays.
+   - The statement hostArray.associate(devArray) makes the hostArray a
+     shallow copy of the devArray, by seting a pointer owned by hostArray
+     to point to a block of memory that is owned by the devArray. 
+   - The statement devArray = hostArray destroys the association between 
+     the two arrays, by nullifying the relevant pointer member of 
+     hostArray.
 
 In specializations with T=Pscf::CPT, assignment of values to the elements 
 of hostArray thus automatically also assigns values to elements of 
 devArray, because the two containers temporarily refer to the same memory. 
-In this case, the dissociate function then frees the host array to be 
+In this case, the assignment operator then frees the host array to be 
 reused, while leaving the data in a block of memory that is owned by
-the backend arary.  This patterns allows the same syntax to be used with 
-either backend, while avoiding the need to actually physically copy any 
-data when used with a C++ backend. 
+the backend arrray. This leaves the backend array with a copy of the
+relevant data that persists after the assignment operator, while avoiding
+avoiding the need for any unnecessary copying of data. 
 
 In specializations with T=Pscf::CPT, the pointer owned by the host array 
-is null after the call to hostArray.dissociate(), and so does not have any 
-access to data after this point.  To use this pattern safely in template 
-code that must be valid for either backend, the associate function, 
-assignment operator, and dissociate function must all be called within 
-the same function, and elements of hostArray may only be assigned values 
-between the call to the associate member function and the assignment (=) 
-operator.
+is null after the assignment operator, and so does not have any access 
+to data after this point. In template code that must remain valid for 
+either backend, the associate function and assignment operator must be 
+called within the same function, and elements of hostArray may only be 
+assigned values between the call to the associate member function and 
+the assignment (=) operator.
 
 In specializations with T=Pscf::CUT, the HostSendArray owns a separate 
 block of CPU heap memory that can be allocated by the associate function. 
-The dissociate function does not deallocate this memory, but the 
-destructor function for a HostSendArray does deallocates any heap memory
+The destructor function for a HostSendArray deallocates any heap memory
 that it owns when the array is destroyed. If the HostRecvArray is a 
 local variable that is defined within a function, as in the above example, 
 this memory will thus be deallocated when the function ends and the host 
@@ -136,9 +125,27 @@ and can be re-used in multiple calls to the same or other member function,
 as long as the associated backend array always has the same number of 
 elements. The associate member function throws an Exception if a 
 HostRecvArray is already allocated on entry but its capacity is not equal 
-to that of the backend array that is passed as a function argument. The 
-decision to not use the dissociate function to deallocate host memory was 
-made to allow this reuse of memory if desired. 
+to that of the backend array that is passed as a function argument. 
+
+This pattern shown above can be further simplified in code in which the 
+HostSendArray is a local variable that is defined within a function, 
+rather than a longer-lived object such as a class member variable.  In 
+this case, we may use a constructor that takes the backend array as an 
+argument, the effect of which is equivalent to default construction 
+followed by invocation of the associate operator. The resulting usage 
+pattern then becomes:
+\code
+    HostSendArray<Data,T> hostArray(devArray);
+
+    // Assign values to all elements of hostArray
+
+    devArray = hostArray;
+\endcode
+This is completely equivalent to the pattern in which default 
+construction is followed by a call to the associate member function. 
+In both cases, the assignment operator completes the transaction,
+either by destroying the temporary association for T=CPT or by
+copying data from host to device for T=CUT. 
 
 \section developer_backend_DevToHost Device-to-Host Copy
 
@@ -153,9 +160,10 @@ temporary instance of HostRecvArray<Data,T> named hostArray:
 
     hostArray.dissociate();
 \endcode
-In this pattern, all read access to elements of hostArray must occur 
-after the assignment statement "hostArray = devArray" and before the 
-statement "hostArray.dissociate()". The interface of the HostRecvArray 
+In this pattern, hostArray provides read-only access to elements of the
+array, and all read access to elements of hostArray must occur after the 
+assignment statement "hostArray = devArray" and before the statement 
+"hostArray.dissociate()". The interface of the HostRecvArray template
 does not allow values of individual elements to be modified. 
 
 The assignment and dissociate member functions of the HostRecvArray 
@@ -182,33 +190,24 @@ function should all be called within the same function, and elements of
 hostArray may only accessed only between the calls to the assignment 
 operator and the dissociate member function. 
 
-This pattern can be simplified somewhat in code in which the hostArray 
-is a local variable that is defined within a function, while the array 
-owned by the BackendArray exists before and after the lifetime of the 
-host array. In this case:
-
-  - The default constructor and assignment operator can be combined into 
-    a call to a conversion constructor that takes takes the backend array 
-    as an argument. This effect of this conversion constructor is 
-    equivalent to default construction followed by assignment, for either
-    choice of backend.
-
-  - The dissociate function may generally be omitted, because the 
-    destructor of the HostRecvArray class template will delete any memory 
-    owned by the array for (for T=Pscf::CUT) or release any remaining 
-    association (for T=Pscf::CPT) when the function ends and the 
-    hostArray is destroyed. 
-
-The most concise version of this pattern, for use with a host array that 
-is a local variable, is thus:
+This pattern can be simplified somewhat in code in which the HostRecvArray 
+is a local variable that is defined within a function, rather than a
+class member variable. In this case, we may use a constructor that takes
+the backend array as an argument, the effect of which is equivalent to 
+default construction followed by assignment to a backend array. The most
+concise version of this usage pattern is thus
 \code
     HostRecvArray<Data,T> hostArray(devArray);
 
     // Read elements of hostArray 
 
+    hostArray.dissociate();
 \endcode
-There is, however, also no harm in calling the dissociate function 
-explicitly in this situation, to document the need to release resources.
+The dissociate function may often also be omitted in this case, because
+the association will be destroyed when the hostArray is destroyed at 
+the end of the function.  There is, however, also no harm in calling 
+the dissociate function explicitly in this situation, to document the 
+intent to release a reference to a shared resource.
 
 The class template HostRecvArray is designed to provide read-only access 
 to array elements in order to guarantee that specializations that use 

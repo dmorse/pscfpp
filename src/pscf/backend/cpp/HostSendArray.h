@@ -8,13 +8,14 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <util/containers/Array.h>       // base class template
-#include <util/misc/CountedReference.h>  // member
-#include <pscf/backend/cpp/CPT.h>        // template argument
+#include <util/containers/Array.h>          // base class template
+#include <util/misc/CountedReference.h>     // member
+#include <pscf/backend/cpp/CPT.h>           // template argument
+#include <pscf/backend/cpp/BackendArray.h>  // friend
 
 // Forward declaration
 namespace Pscf {
-   template <typename Data, typename T> class BackendArray;
+   //template <typename Data, typename T> class BackendArray;
 }
 
 namespace Pscf {
@@ -87,6 +88,20 @@ namespace Pscf {
       */
       HostSendArray() = default;
 
+      /**
+      * Associating constructor.
+      *
+      * This constructor is equivalent to default construction followed
+      * by invocation of the associate member function.  It associates 
+      * the new object with a backend array, thus constructing a shallow
+      * copy that points to the same memory. 
+      *
+      * \throw Exception if source array is not allocated on entry
+      *
+      * \param other  backend array that owns the data
+      */
+      HostSendArray(BackendArray<Data,CPT> & other);
+
       // Copy construction (delete).
       HostSendArray(HostSendArray<Data,CPT> const &) = delete;
 
@@ -106,8 +121,8 @@ namespace Pscf {
       * shallow copy that points to the same memory. After successful
       * return, isAllocated() will return true.
       *
-      * If an association already exists on entry, this association is
-      * destroyed, and then a new assocation is created with the array
+      * If an association already exists on entry, the old association is
+      * destroyed, and then a new assocation is created with the array 
       * that is passed as an argument
       *
       * \throw Exception if source array is not allocated on entry
@@ -116,30 +131,30 @@ namespace Pscf {
       */
       void associate(BackendArray<Data,CPT> & other);
 
+   private:
+
+      /// Reference to a backend array that is referenced by this array.
+      CountedReference ref_;
+
+      // Hide inherited protected members by making them private.
+      using Array<Data>::data_;
+      using Array<Data>::capacity_;
+
       /**
       * Release association with a backend array, if any.
       *
       * If no association exists, this function does nothing and returns.
       * Upon successful return, isAllocated() will return false.
       *
-      * This function is called by the operator that assigns a HostSendArray
-      * to a BackendArray, which is a member function of the BackendArray.
-      * By convention, and association is usually destroyed by calling this
-      * assignment operator, rather than by calling the dissociate function
-      * directly. 
-      *
-      * \throw Exception if this is not associated with another array.
+      * This function is called by the assignment operator that assigns 
+      * a HostSendArray to a BackendArray, which is a friend function.
       */
       void dissociate();
 
-   private:
+   //friend:
 
-      /// Reference to a backend array that has an array referenced by this.
-      CountedReference ref_;
-
-      // Hide inherited protected members by making them private
-      using Array<Data>::data_;
-      using Array<Data>::capacity_;
+      friend BackendArray<Data,CPT>&
+      BackendArray<Data,CPT>::operator = (HostSendArray<Data,CPT>&);
 
    };
 
@@ -155,6 +170,13 @@ namespace Pscf {
 namespace Pscf {
 
    // Member functions
+
+   /*
+   * Associating constructor
+   */
+   template <typename Data>
+   HostSendArray<Data,CPT>::HostSendArray(BackendArray<Data,CPT>& source)
+   {  associate(source); }
 
    /*
    * Destructor.
