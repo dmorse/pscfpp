@@ -1,18 +1,13 @@
-/*! \page developer_backend_id_page Backend Identifiers
+/*! \page developer_backend_id_page Backend Identifier Classes
 
-\ref developer_backend_page        (Prev/Up) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_array_page  (Next)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page          (Prev/Up) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_complex_page  (Next)    &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
 
-\section developer_backend_id_class_sec Backend Identifier Classes
-
-A "backend identifier class" is a simple type of class that is primary
-purpose is to be used a template argument that is used to identify a 
-choice of computational backend.  In PSCF, class and function templates 
-that can use more than one choice of backend accept a backend identifier 
-class as a template parameter.
-
+A "backend identifier class" is a simple type of class that is 
+designed primarily to be used as template argument that identifies a 
+choice of computational backend.  
 PSCF currently defines such backend identifier classes, named Pscf::CPT 
 and Pscf::CUT, for which:
 
@@ -20,26 +15,29 @@ and Pscf::CUT, for which:
 
   - Pscf::CUT is the identifier class for the CUDA GPU backend
 
-Specializations of class and function templates for which Pscf::CPT 
-is a template argument thus use the C++ backend, and corresponding
-template specializations for which Pscf:CUT is a template argument 
-instead use the CUDA GPU backend.
+Specializations of class templates for which Pscf::CPT is a template 
+argument use the C++ backend, and corresponding specializations for 
+which Pscf:CUT is a template argument instead use the CUDA GPU 
+backend.
 
-\section developer_backend_id_rp_sec Template Patterns
+\section developer_backend_id_usage_sec Typical usage
 
 Many class templates in the Pscf namespace that take a backend 
 identifier class as a template parameter also take an additional
 int template parameter, denoted by D, that represents the integer 
 dimension of space. For such classes, the dimension of space D 
-usually appears as the first template parameter, and a backend 
-identifier class parameter, denoted by T, usually appears as a 
-second parameter. 
+generally appears as the first template parameter, and a backend 
+identifier class parameter, denoted by T, generally appears as a 
+second parameter.  All of the class templates defined in the 
+Pscf::Rp namespace take this form, as do a few others defined 
+directly in the enclosing Pscf namespace.
 
 <b> Example </b>:
 The Pscf::Rp::System class template represents a complete physical 
-system, and is used to construct the highest level object in the 
-ownership hierarchy used by pscf_rpc or pscf_rpg. This template 
-is declared as:
+system, and is used to construct the highest level object in a
+hierarchy of objects used by the pscf_rpc or pscf_rpg main program. 
+This ownership hierarchy is discussed below.
+The System class template is declared as:
 \code
 namespace Pscf {
    namespace Rp {
@@ -47,80 +45,92 @@ namespace Pscf {
    }
 }
 \endcode
-A valid specialization of this template must take an integer argument 
-D=1, 2, or 3, and must take one of the two possible template identifier 
-classes as the argument of parameter T.  The template instantiation
+A valid specialization of this template must take an integer 
+D=1, 2, or 3 as its first template argument, and must take one 
+of the two possible template identifier classes as a second
+argument.  The template instantiation Pscf::Rp::System <3, CUT>
+is thus a specialization of the Pscf::Rp::System that is designed 
+to use a CUDA backend to treat models with a three dimensional 
+(D=3) periodic spatial domain.
+
+When the system_rpc or system_rpg executable is invoked, the main
+program creates an instance of a specialization of Pscf::Rp::System.
+The choice of the argument for template parameter T for this is 
+determined by which executable was invoked: A instance of System 
+\<D, T\> with T=Pscf::CPT is constructed by pscf_rpc, while one
+with T=Pscf::CUT is constructed by pscf_rpg. An int value for 
+template parameter D is instead passed to either executable on
+the command line, as the parameter of command line option -d.  
+For example, the command
 \code
-namespace Pscf {
-   Pscf::Rp::System <3, CUT>
-}
+   pscf_rpc -d 3 -p param -c command
 \endcode
-is thus a specialization of the Pscf::Rp::System class template that 
-is designed to use a CUDA backend to treat systems with three dimensional 
-(D=3) periodic boundary conditions.
+thus invokes a main program name pscf_rpc.cpp that creates an 
+instance of Pscf::Rp::System<3,Pscf::CPT>.
 
-Almost all of the class templates defined in the Pscf::Rp namespace take
-these two template parameters, with the same meaning. 
+\section developer_backend_id_own_sec Ownership hierarchy
 
-\section developer_backend_id_enum_sec BackendId Enum Class
+PSCF uses an object oriented programming style with a hierarchical system 
+of object ownership. All but one of the objects used by any PSCF executable
+is a child that owned by a unique parent object. Each child object is 
+either assigned to a member variable of its parent, or is a dynamically 
+allocated object whose address is assigned to a pointer that is a member 
+variable of its parent. 
 
-The Pscf namespace also defines an enum class named Pscf::BackendId for 
-which different enum values identify different backends.  This enum 
-class is defined in the file src/pscf/backend/BackendId.h, as follows:
+All of the class templates defined in the Pscf::Rp namespace take the 
+integer dimension of space, D, and a backend identifier class, T ,as 
+template parameters. To simplify language, we hereafter refer to class 
+templates that accept these two template parameters as "DT class 
+templates", and refer to instances of specializations of such templates 
+as "DT-templatized objects". Similarly, a class template that takes D 
+but not T as a template parameter will be called a "D class template" 
+and an instance of a specialization of such a template will be called 
+a "D-templatized object".  When a DT-templatized object is the parent of 
+one or more children that are also DT-templatized and/or D-templatized
+object, the template parameters D and T used in the definition of the 
+parent class template are always also used as arguments of D and T in
+the definition of the type of each such child. 
+
+For example, suppose that A, B, and C are all DT class templates, while 
+E is a D class template. Suppose that each instance of A \<D, T\> has 
+child member variables named b_, c_, and e_ that are instances of class 
+templates B \<D, T\>, C \<D, T\>, and E \<D\>, respectively. To accomplish 
+this, the definition of class template A might read, in part:
 \code
-namespace Pscf {
+template <int D, class T>
+class A
+{
+public:
 
-   enum class BackendId {
-      Cpp, Cuda
-   };
+    \\ ...
 
-}
+private:
+
+   B<D,T> b_;
+   C<D,T> c_;
+   E<D> e_;
+
+};
 \endcode
-The enum value Pscf::BackendId::Cpp represents the C++  CPU backend, 
-while Pscf::BackendId::Cuda represents the CUDA GPU-enabled backend.
+This pattern, which is used throughout the PSCF source code, guarantees 
+that DT- and D-templatized children always "inherit" arguments of the
+template parameters D and T from their parents.
 
-The backend identifier classes Pscf::CPT and Pscf::CUT each define a const 
-static member variable named "id" that is an instance of the BackendId 
-enum class. This static variable is assigned the appropriate constant value 
-in each backend identifier class.  The definitions of the classes 
-Pscf::CPT and Pscf::CUT thus read, in part
-\code
-namespace Pscf {
-
-    class CPT {
-       
-        static const BackendId id = BackendId::Cpp;
-
-        // ...
-        
-    };
-
-    class CUT {
-       
-        static const BackendId id = BackendId::Cuda;
-
-        // ...
-        
-    };
-
-}
-\endcode
-For each backend identifier class, the value of the static class member
-variable id is thus equal to the corresponding value of the BackendId 
-enumeration.
-
-While backend identifier classes the BackendId enum are both designed 
-to identify a choice of backend, they are used in different contexts. 
-A backend identifier class is used at compile time, as a template 
-argument that acts as a label for a template specialization that uses 
-a particular backend. A value of type BackendId can instead be tested 
-at run time. Specifically, within a class or function template in which 
-the template parameter name T represents a backend identifier class, 
-the value of T::id can be tested to identify the relevant backend at 
-run time.
+The top of the object ownership hierarchy used by pscf_rpc or pscf_rpg 
+is an instance of Pscf::Rp::System \< D, T \> with appropriate arguments 
+for D and T, as discussed above. This main System object has several 
+children that are also DT templatized objects. Among these, for example,
+are instances of: Pscf::Rp::Mixture \<D,T\>, Pscf::Rp::Domain \<D,T\>,
+and Pscf::Rp::WFields \<D,T\>. Each such direct descendant of the System 
+object may be a parents of other DT- and D-templatized objects, each of 
+which may be a parents of others. The inheritance of arguments for D and 
+T within the resulting ownership hierarchy guarantees that an instance 
+of System \<D, T\> that is created by the main function will directly 
+or indirectly own many other DT- and D-templatized objects that all use 
+the same arguments for these two template parameters.  
 
 <BR>
-\ref developer_backend_page        (Prev/Up) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_array_page  (Next)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page         (Prev/Up) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_complex_page (Next)    &nbsp; &nbsp; &nbsp; &nbsp;
 
 */

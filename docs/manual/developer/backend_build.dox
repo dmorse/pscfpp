@@ -1,21 +1,22 @@
 /*! \page developer_backend_build_page Explicit Template Instantiation
 
-\ref developer_backend_own_page  (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_test_page         (Next) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_comm_page  (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_enum_page  (Next) &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
-The PSCF build system is designed to explicitly instantiation 
+The PSCF build system is designed to explicitly instantiate all valid
 specializations of templates for which there are only a few possible 
 valid specializations. Specifically, it is designed to explicitly 
-instantiate all relevant specializations for class templates that take 
+instantiate all valid specializations for class templates that take 
 the dimension of space and/or a template identifier class as their only 
 template parameters. For a class template that takes both the spatial 
-dimension D and a backend identifier T as template parameters, on a 
-system that is configured to compile code for both the C++ and Cuda 
-backends, this can lead to instantiation of up to 6 specializations,
-corresponding to cases with D=1, 2, or 3 and T=Pscf::CPT or Pscf::CUT.
+dimension D and a backend identifier class T as template parameters, 
+with a build system that is configured to compile code for both the 
+C++ and CUDA backends, this can lead to instantiation of up to 6 
+template specializations, corresponding to cases with D=1, 2, or 3 
+and T=Pscf::CPT or Pscf::CUT.
 
-\section developer_backend_build_file_sec Source File Organization 
+\section developer_backend_build_file_sec Source file organization 
 
 The makefile pattern rules used by the PSCF build system use file name
 extension to distinguish standard C++ files and CUDA C++ files. These
@@ -65,7 +66,7 @@ without requiring that they also be included by the header file.
 This pattern prevents class member functions from being unnecessarily
 included by other files that include the class header file,
 
-\section developer_backend_build_conditional_sec Conditional Compilation 
+\section developer_backend_build_conditional_sec Conditional compilation 
 
 The PSCF build system can be configured to enable or disable use of
 particular computational backends. The enabling and disabling of 
@@ -73,7 +74,7 @@ backends is controlled by a set of C/C++ preprocessor variables and
 associated makefile variables:
 
  - Source files with file name suffix .cu, which are only used with the 
-   Cuda backend, are all compiled if and only if only if the makefile 
+   CUDA backend, are all compiled if and only if only if the makefile 
    variable named PSCF_CUDA and a C/C++ preprocessor macro with the 
    same name are both defined.  Among these are all files that contain 
    explicit instantiation definitions for templates that take 
@@ -87,12 +88,12 @@ associated makefile variables:
    templates that take T=Pscf::CPT as a template argument, as well as 
    the main program file for the pscf_rpc executable.
 
-When both C++ and Cuda backends are enabled, by defining both the 
+When both C++ and CUDA backends are enabled, by defining both the 
 PSCF_CUDA and PSCF_CPP macros, 6 specializations are instantiated for 
-each class template with template parameters D and T, for specializations
-with D=1, 2, 3 and two possible values of T. 
+each class template with template parameters D and T, for 
+specializations with D=1, 2, 3 and two possible values of T. 
 
-\section developer_backend_build_definition_sec Explciit Instantiation Definitions
+\section developer_backend_build_definition_sec Explicit instantiation definitions
 
 For .cpp and .cu source files associated with each class template in 
 the Pscf::Rp namespace contain explicit template definitions, and 
@@ -145,7 +146,7 @@ exclude a standard file header that identifies each file
 as part of the PSCF package, but show the rest of the full
 contents of each file. 
 
-\section developer_backend_build_declaration_sec Explciit Instantiation Declarations
+\section developer_backend_build_declaration_sec Explicit Instantiation Declarations
 
 The header file for each class template that is compiled by explicit 
 instantiation must contain explicit instantiation declarations for all 
@@ -230,8 +231,8 @@ explicitly in each such file, as shown in the excerpts from the
 System.cpp and System.cu files that are displayed above.
 
 <BR>
-\ref developer_backend_own_page (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_page     (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_test_page        (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_comm_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page       (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_enum_page  (Next) &nbsp; &nbsp; &nbsp; &nbsp;
 
 */

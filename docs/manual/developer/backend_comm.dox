@@ -1,7 +1,7 @@
 /*! \page developer_backend_comm_page Device - Host Communication
 
 \ref developer_backend_fft_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_own_page (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_build_page (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
 In code that uses both a GPU and CPU, some operations require arrays
@@ -22,8 +22,8 @@ code designed for a C++ backend.
 
 PSCF provides a pair of class templates named Pscf::HostSendArray and 
 Pscf::HostRecvArray that are specificially designed to be used in
-template code that requires copying arrays between the GPU and CPU
-in specializations that use a CUDA backend, but not in specializations
+template code that requires copying arrays between the GPU and CPU in 
+specializations that use a CUDA backend, but not in specializations 
 that use a C++ backend. These two class templates are declared as
 \code
 namespace Pscf {
@@ -60,7 +60,7 @@ The HostRecvArray instead defines a subscript operator that only allows
 read access to elements, allowing elements to be read after they are 
 copied from the associated BackendArray, but not modified.
 
-\section developer_backend_HostToDev Host-to-Device Copy
+\section developer_backend_HostToDev Host-to-device copy
 
 The pseudo-code shown below outlines the required usage to transfer data 
 from an instance of a HostSendArray<Data,T> named hostArray to an instance 
@@ -147,7 +147,7 @@ In both cases, the assignment operator completes the transaction,
 either by destroying the temporary association for T=CPT or by
 copying data from host to device for T=CUT. 
 
-\section developer_backend_DevToHost Device-to-Host Copy
+\section developer_backend_DevToHost Device-to-host copy
 
 The pseudo-code shown below outlines the pattern for transferring data 
 from a long-lived instance of BackendArray<Data,T> named devArray to a 
@@ -170,7 +170,7 @@ The assignment and dissociate member functions of the HostRecvArray
 perform completely different operations for specializations with 
 T=Pscf:CUT and T=Pscf:CPT. 
 
-In specializations with T=Pscf::CUT (Cuda backend):
+In specializations with T=Pscf::CUT (CUDA backend):
    - The statement hostArray = devArray copies all elements of the array 
      from devArray to hostArray, by performing a GPU-to-CPU copy.
    - The statement hostArray.dissociate() does nothing.
@@ -216,7 +216,7 @@ allowed to elements of the array that received such a Device-to-Host copy,
 modifying elements of the host array would modify corresponding elements 
 of the backend array when used with C++ backend, because of the existence 
 of a shallow copy, but would have no effect on data in the backend array 
-when used with a Cuda backend, because in this case these two arrays 
+when used with a CUDA backend, because in this case these two arrays 
 uses distinct memory spaces.  Write access by the HostRecvArray is thus 
 prohibited to prevent this potential inconsistency. 
 
@@ -227,8 +227,8 @@ assignment operator, and deallocated by the destructor, but is not
 de-allocated by the dissociate member function.
 
 <BR>
-\ref developer_backend_fft_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_page      (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_own_page  (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_fft_page    (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page        (Up)    &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_build_page  (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
 
 */

@@ -26,21 +26,23 @@ which uses a C++ backend, large arrays are allocated on the heap in
 CPU main memory, and all computations are performed on the CPU using
 code written in standard C++.
 
-The system used by PSCF to support the use of more than one backend 
-is based on the use of C++ class templates in which a template 
-parameter is used to identify a choice of computational backend.  The 
-subpages linked below describe this system.
+PSCF relies heavily on the use of C++ templates to support the use 
+of multiple backends. Each class that must be specialized so as to 
+be usable with different templates is defined as a specialization of 
+a class template in which the choice of backend is specified by a 
+typename template parameter. The resulting system is described in
+the subpages linked below.
 
 <ol>
  <li> \subpage developer_backend_id_page </li>
- <li> \subpage developer_backend_array_page </li>
  <li> \subpage developer_backend_complex_page </li>
+ <li> \subpage developer_backend_array_page </li>
  <li> \subpage developer_backend_field_page </li>
  <li> \subpage developer_backend_math_page </li>
  <li> \subpage developer_backend_fft_page </li>
  <li> \subpage developer_backend_comm_page </li>
- <li> \subpage developer_backend_own_page </li>
  <li> \subpage developer_backend_build_page </li>
+ <li> \subpage developer_backend_enum_page </li>
 </ol>
 
 <BR>

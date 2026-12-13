@@ -1,0 +1,84 @@
+/*! \page developer_backend_enum_page BackendId Enumeration
+
+\ref developer_backend_build_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_test_page           (Next)  &nbsp; &nbsp; &nbsp; &nbsp;
+<BR>
+
+An enum class named Pscf::BackendId provides a way of identifying the
+current choice of backend that can be tested at run time. This entity
+is defined in the file src/pscf/backend/BackendId.h, as follows: 
+\code
+namespace Pscf {
+
+   enum class BackendId {
+      Cpp, Cuda
+   };
+
+}
+\endcode
+The enum value Pscf::BackendId::Cpp represents the C++  CPU backend, while 
+Pscf::BackendId::Cuda represents the CUDA GPU-enabled backend.
+
+The backend identifier classes Pscf::CPT and Pscf::CUT each define a const 
+static member variable named "id" that is an instance of the BackendId 
+enum class. This static variable is assigned the appropriate constant 
+value in each backend identifier class.  The definitions of the classes 
+Pscf::CPT and Pscf::CUT thus read, in part
+\code
+namespace Pscf {
+
+    class CPT {
+       
+        static const BackendId id = BackendId::Cpp;
+
+        // ...
+        
+    };
+
+    class CUT {
+       
+        static const BackendId id = BackendId::Cuda;
+
+        // ...
+        
+    };
+
+}
+\endcode
+For each backend identifier class, the value of the static member 
+variable "id" is thus equal to the corresponding value of the BackendId 
+enumeration. 
+
+The backend identifier classes and the BackendId enum both serve as
+identifiers for a choice of backend, but they are designed to be used in 
+different contexts:  A backend identifier class is used at compile time, 
+as a template argument that acts as a label for a template specialization 
+that uses a particular backend. The value of BackendId variable can 
+instead be tested at run time, as discussed below.
+
+In the context of a class template in which a template parameter named 
+T is used to represent a backend identifier class, the value of T::id 
+can be tested at run time to identify which backend is in use. Within 
+a member function of a class template that takes T as a template
+parameter, a comparison such as
+\code
+    if (T::id == BackendId::Cuda) {
+        // ...
+    }
+\endcode
+could thus be used conditionally execute a set of statements only when
+a CUDA backend is being used. 
+
+The BackendId enum and id member variables of the backend identifer
+classes were introduced to allow this sort of run-time test to be 
+performed if necessary. In fact, however, this has not yet proved 
+necessary anywhere, and so is not used anywhere in the current PSCF 
+source code.  This manual page is thus included simply to document 
+the intended purpose of these unused features.
+
+<BR>
+\ref developer_backend_build_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page       (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_test_page          (Next) &nbsp; &nbsp; &nbsp; &nbsp;
+
+*/
