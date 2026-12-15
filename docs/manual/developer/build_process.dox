@@ -13,20 +13,20 @@ PSCF directory structure given in a
 
 Compilation and installation of PSCF involves the following operations:
 
-  - Compiling all compilable source files in the src directory
+  - Compile all \*.cpp and \*.cu source files in the src/ directory
 
-  - Creating a static library file in each namespace-level subdirectory
-    of the src directory
+  - Create a static library file in each namespace-level subdirectory
+    of the src/ directory
 
-  - Creating the executable files (pscf_1d, pscf_rpc, and optionally
-    pscf_rpg) and installing them in the bin directory by default
+  - Create executable files (pscf_1d, pscf_rpc, and optionally
+    pscf_rpg). Install these in the bin directory by default
 
 Various types of file involved in this process are described below.
 
 <b> Source file compilation </b>
 
 All files in the PSCF repository that contain C++ or CUDA C++ code are
-located in the src directory tree.  Files with file name suffix \*.cpp
+located in the src/ directory tree.  Files with file name suffix \*.cpp
 or \*.cu are compiled by the build system, and are referred to here as
 either compilable source files or simply source files.  When each such
 source file is compiled, the build system creates two associated files
@@ -64,7 +64,7 @@ of one or more of its prerequisite files.
 <b> Namespace-level library files </b>
 
 The PSCF build system also creates a static library with file name
-suffix .a in each namespace-level subdirectory of the src directory.
+suffix .a in each namespace-level subdirectory of the src/ directory.
 Each such library contains all of the object code that is created by
 compiling the source files in the corresponding namespace-level
 directory. The name of each library file is given by a prefix "lib",
@@ -74,7 +74,7 @@ file located in the src/pscf directory that contains the contents of all
 of the object files that are created by compiling source files in the
 src/pscf namespace-level directory.
 
-<b> Intermediate files and build directories (bld or src) </b>
+<b> Intermediate files and build directories (bld/ or src/) </b>
 
 The object (\*.o or \*.ou), dependency (\*.d or \*.du), and library 
 (\*.a) files that are created during the build process are referred 
@@ -84,35 +84,35 @@ such intermediate files are placed is referred to as the build directory.
 The PSCF makefile system is designed to allow a user to perform either
 an "out-of-source" build or an "in-source" build. An "out-of-source"
 build places all of these intermediate files in a build directory that
-is distinct from the src directory.  By default, PSCF uses the bld
+is distinct from the src/ directory.  By default, PSCF uses the bld/
 subdirectory of the PSCF root directory as the build directory for
 out-of-source builds.  In an "in-source" build, these intermediate
-files are instead placed within the src directory.
+files are instead placed within the src/ directory.
 
 During an in-source build, the PSCF build system places the object
 file and the dependency file that are created by compiling each
-source file in the same subdirectory of src as the associated source
+source file in the same subdirectory of src/ as the associated source
 (\*.cpp or \*.cu) file. During an out-of-source build, these two files
-are instead placed in an analogous subdirectory of the bld directory
-tree. To make this possible, the bld directory is required to have an
-internal directory structure analogous to that of the src directory.
+are instead placed in an analogous subdirectory of the bld/ directory
+tree. To make this possible, the bld/ directory is required to have an
+internal directory structure analogous to that of the src/ directory.
 
 The library file that is created by compiling all the source files in 
-a namespace level directory of the src directory is placed in the root 
+a namespace level directory of the src/ directory is placed in the root 
 of the corresponding namespace level directory of the chosen build 
 directory. The file libpscf.a is thus placed in the directory 
-bld/pscf during an out-of-source build or in directory src/pscf
+bld/pscf/ during an out-of-source build or in directory src/pscf/
 during an in-source build.
 
 <b> Main program files and executable files </b>
 
-The two program-level subdirectories of the src directory (named r1,
-rp) each have at least one source file that contains the main program 
-function for an assoicated executable programs.  The base name of this 
-main program file is the same as the name of the executable file that 
-is created from it. For example, the main program source file for
-the pscf_rpc executable is a file named pscf_rpc.cpp that is located
-in directory directory src/rpc.
+The two program-level subdirectories of the src/ directory (named r1
+and rp) each have at least one source file that contains the main 
+program function for an assoicated executable programs.  The base name 
+of this main program file is the same as the name of the executable 
+file that is created from it. For example, the main program source file 
+for the pscf_rpc executable is a file named pscf_rpc.cpp that is located
+in directory directory src/rpc/ .
 
 When the code in one of the three program-level directories of the 
 build directory is compiled, the build system:
@@ -129,7 +129,7 @@ build directory is compiled, the build system:
 By default, all executable files are placed in the bin directory of
 the PSCF root directory.
 
-In each program-level subdirectory of src, each makefile rule that
+In each program-level subdirectory of src/, each makefile rule that
 creates an executable file links to library files located in other
 namespace-level directories on which the relevant program-level depends.
 Thus, for example, the rule to create the pscf_rpc executable (which

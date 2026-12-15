@@ -6,7 +6,7 @@
 
 The format of the Mixture block in parameter files used by pscf_rpg
 differs from that of pscf_rpc and pscf_1d in that the format for pscf_rpg
-allows an additional optional boolean parameter named "useBatchedFFT".
+allows an additional optional boolean parameter named `useBatchedFFT`.
 This extra parameter appears at the end of the Mixture block, immediately
 after `ds`, and is equal to 1 (or true) by default.  The purpose of this
 parameter is explained below.
@@ -18,7 +18,7 @@ along the block contour. This stress calculation is performed after
 solution of the modified diffusion equation for all blocks and
 directions, and often requires several hundred additional FFTs that
 are not needed for other purposes.  By default, pscf_rpg performs
-these FFTs in parallel using a "batched" FFT algorithm provided by
+these FFTs in parallel using a batched FFT algorithm provided by
 cuFFT, which performs parallel FFTs in a manner that maximizes GPU
 occupancy. Use of this option can signficantly accelerate stress
 calculations when the grid size is modest.
@@ -39,7 +39,7 @@ the system.  Modern GPUs have large on-chip memories that are capable
 of handling the memory demand of batched FFTs in all but the very
 largest of calculations. For example, an A100 has 40GB of global GPU
 memory.  Older GPUs, however, have smaller on-chip memories, meaning
-that users could encounter an "out of memory" error even when the
+that users could encounter an `out of memory` error even when the
 calculation is not terribly large.
 
 The computational benefit of batched FFTs also shrinks as the number
@@ -50,7 +50,7 @@ with 1,000,000 gridpoints, batched FFTs are only 1.16x faster.
 
 Therefore, we recommend that users use non-batched FFTs for calculations
 that use more than approximately one million gridpoints, or for smaller
-calculations on older GPUs. If an "out of memory" error is encountered
+calculations on older GPUs. If an `out of memory` error is encountered
 when using batched FFTs, users should try using non-batched FFTs to see
 if the resulting reduction in memory usage is enough to solve the problem.
 

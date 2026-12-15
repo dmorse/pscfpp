@@ -60,21 +60,18 @@ In the context of a class template in which a template parameter named
 T is used to represent a backend identifier class, the value of T::id 
 can be tested at run time to identify which backend is in use. Within 
 a member function of a class template that takes T as a template
-parameter, a comparison such as
+parameter, an if statement such as
 \code
-    if (T::id == BackendId::Cuda) {
-        // ...
-    }
+   if (T::id == BackendId::Cuda) {
+      // ... code for Cuda backend
+   } else {
+      //  ... code for the C++ backend
+   }
 \endcode
-could thus be used conditionally execute a set of statements only when
-a CUDA backend is being used. 
-
-The BackendId enum and id member variables of the backend identifer
-classes were introduced to allow this sort of run-time test to be 
-performed if necessary. In fact, however, this has not yet proved 
-necessary anywhere, and so is not used anywhere in the current PSCF 
-source code.  This manual page is thus included simply to document 
-the intended purpose of these unused features.
+can thus be used conditionally execute different sequences of 
+statements for different backends. Thus far, however, this sort of
+run-time branching of code for different backends is only used in 
+very few places.
 
 <BR>
 \ref developer_backend_build_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

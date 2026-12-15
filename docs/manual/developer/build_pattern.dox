@@ -176,13 +176,11 @@ automatically generate the required paths. Paths related to the GSL
 package are thus usually set correctly in the config.mk files that
 are installed by the configure script.
 
-\section developer_build_pattern_rules_sec Pattern Rules
+\section developer_build_pattern_cpp_sec Pattern Rule: Compiling C++ source files
 
 Each patterns.mk file defines pattern rules for creating object
 files by compiling *.cpp and/or *.cu source files.  Analogous 
 rules in different patterns.mk files have very similar structure.
-
-\subsection developer_build_pattern_cpp_sub Rule: Compiling C++ source files
 
 A pattern rule for compiling standard C++ source files always looks
 something like this:
@@ -320,41 +318,46 @@ The value of MAKEDEP_ARGS is a string of other arguments required by the
 MAKEDEP script. The value of this variable is defined in the patterns.mk
 file.
 
-\subsection developer_build_pattern_cuda_sub Rule: Compiling CUDA C++ source files
+\section developer_build_pattern_cuda_sec Pattern Rule: Compiling CUDA source files
 
-Each patterns.mk file contains a separate pattern rule for compiling CUDA 
-C++ source files with file name suffix \*.cu. Such a rule always looks like this:
+The patterns.mk files in the src/pscf and src/rp namespace level directories 
+also each contain a pattern rule for compiling CUDA C++ source files, with 
+file name suffix \*.cu. In both cases, this rule looks like this:
 \verbatim
 $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
     @SDIR=$$(dirname "$@"); if [ ! -d "$$SDIR" ]; then mkdir -p "$$SDIR"; fi
     $(NVXX) $(CPPFLAGS) $(INCLUDES) $(NVXXFLAGS) -c -o $@ $<
     $(MAKEDEP_CUDA) $(MAKEDEP_CUDA_CMD) $(MAKEDEP_ARGS) $<
 \endverbatim
-This pattern rule is closely analogous to that used to compile *.cpp files.
+This rule is closely analogous to that used to compile *.cpp files.
 The differences are:
 
-   - The name of the target object file that appears to the left of the
-     colon on the first line ends with suffix .ou rather than suffix .o. 
+   - The name of the object file target that appears to the left of the
+     colon on the first line ends with the file name suffix .ou rather 
+     than the suffix .o. 
 
-   - The file name pattern for the source file prerequisite uses a file
-     name suffix .cu rather than .cpp
+   - The file name pattern for the source file uses a file name suffix  
+     .cu rather than .cpp
 
-   - The name of the compiler is represented by a variable value
-     \$(NVXX), which gives the name of the NVIDA nvcc CUDA C++ compiler.
+   - The name of the compiler is represented by a makefile variable 
+     value \$(NVXX), which is assigned the name "nvcc" of the NVIDA 
+     CUDA C++ compiler.
 
    - The variable value \$(NVXXFLAGS) contains a set of compiler flags
      that are designed for the NVIDIA compiler, which may be slightly
      different from those used by the C++ compiler.
 
-   - The rule for creating a dependency file uses different variables
+   - The recipe for creating a dependency file uses different variables
      \$(MAKEDEP_CUDA) and \$(MAKEDEP_CUDA_CMD) to represent the name of
      the script that is used to create the dependency list and the name
      of the compiler command that it calls internally, respectively.
-     This script creates an dependency file with file name suffix .du.
+
+   - The recipe creates an dependency file with file name suffix .du,
+     rather than suffix .du.
 
 Values of NVXX, NVXXFLAGS, MAKEDEP_CUDA and MAKEDEP_CUDA_CMD are all
-defined in the config.mk file, while the value of MAKE_DEP_ARGS is defined
-in the patterns.mk file.
+defined in the config.mk file, while the value of MAKE_DEP_ARGS is 
+defined directly in the patterns.mk file.
 
 <BR>
 \ref developer_build_dependency_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

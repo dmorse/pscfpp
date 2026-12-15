@@ -20,22 +20,22 @@ in:
 We describe these differences by saying that these two executables
 use different computational "backends".  In the pscf_rpg executable, 
 which uses a CUDA backend, most large arrays are allocated in GPU 
-global memory, and basic mathematical operations on these arrays are 
-performed on the GPU within CUDA kernels.  In the pscf_rpc executable, 
-which uses a C++ backend, large arrays are allocated on the heap in
-CPU main memory, and all computations are performed on the CPU using
-code written in standard C++.
+global memory, and mathematical operations on these arrays are 
+performed on the GPU. In the pscf_rpc executable, which uses a C++ 
+backend, large arrays are allocated in CPU main memory, and all 
+manipulations of these arrays are performed on the CPU.
 
-PSCF relies heavily on the use of C++ templates to support the use 
-of multiple backends. Each class that must be specialized so as to 
-be usable with different templates is defined as a specialization of 
-a class template in which the choice of backend is specified by a 
-typename template parameter. The resulting system is described in
-the subpages linked below.
+PSCF relies on a system of C++ templates to support the use of 
+multiple backends with minimal code duplication. Each class whose
+behavior must be specialized so as to be usable with different 
+backends is defined as a specialization of a class template in 
+which the choice of backend is specified by a template parameter. 
+This system is described in the subpages linked below.
 
 <ol>
  <li> \subpage developer_backend_id_page </li>
  <li> \subpage developer_backend_complex_page </li>
+ <li> \subpage developer_backend_precision_page </li>
  <li> \subpage developer_backend_array_page </li>
  <li> \subpage developer_backend_field_page </li>
  <li> \subpage developer_backend_math_page </li>

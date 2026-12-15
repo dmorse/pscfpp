@@ -16,28 +16,27 @@ and Pscf::CUT, for which:
   - Pscf::CUT is the identifier class for the CUDA GPU backend
 
 Specializations of class templates for which Pscf::CPT is a template 
-argument use the C++ backend, and corresponding specializations for 
-which Pscf:CUT is a template argument instead use the CUDA GPU 
+argument use the C++ CPU backend, and corresponding specializations 
+for which Pscf::CUT is a template argument instead use the CUDA GPU 
 backend.
 
 \section developer_backend_id_usage_sec Typical usage
 
-Many class templates in the Pscf namespace that take a backend 
-identifier class as a template parameter also take an additional
-int template parameter, denoted by D, that represents the integer 
-dimension of space. For such classes, the dimension of space D 
-generally appears as the first template parameter, and a backend 
-identifier class parameter, denoted by T, generally appears as a 
-second parameter.  All of the class templates defined in the 
-Pscf::Rp namespace take this form, as do a few others defined 
-directly in the enclosing Pscf namespace.
+Many class templates that take a backend identifier class as a 
+template parameter also take an additional int template parameter, 
+denoted by D, that represents the integer dimension of space. For 
+such classes, the dimension of space D is always listed as the 
+first template parameter, and a backend identifier class parameter, 
+denoted by T, is a second parameter.  All of the class templates 
+defined in the Pscf::Rp namespace take this form, as do a few 
+others defined directly in the enclosing Pscf namespace.
 
 <b> Example </b>:
 The Pscf::Rp::System class template represents a complete physical 
-system, and is used to construct the highest level object in a
-hierarchy of objects used by the pscf_rpc or pscf_rpg main program. 
-This ownership hierarchy is discussed below.
-The System class template is declared as:
+system. This template is used to construct the highest level object 
+in a hierarchy of objects used by the pscf_rpc or pscf_rpg main 
+program, as discussed in more detail below.  The System class 
+template is declared as:
 \code
 namespace Pscf {
    namespace Rp {
@@ -47,26 +46,26 @@ namespace Pscf {
 \endcode
 A valid specialization of this template must take an integer 
 D=1, 2, or 3 as its first template argument, and must take one 
-of the two possible template identifier classes as a second
-argument.  The template instantiation Pscf::Rp::System <3, CUT>
-is thus a specialization of the Pscf::Rp::System that is designed 
-to use a CUDA backend to treat models with a three dimensional 
+of the two template identifier classes as its second argument.  
+The template instantiation Pscf::Rp::System <3, Pscf::CUT>
+is thus a specialization of the Pscf::Rp::System template that 
+uses a CUDA backend to treat models with a three dimensional 
 (D=3) periodic spatial domain.
 
 When the system_rpc or system_rpg executable is invoked, the main
 program creates an instance of a specialization of Pscf::Rp::System.
-The choice of the argument for template parameter T for this is 
-determined by which executable was invoked: A instance of System 
-\<D, T\> with T=Pscf::CPT is constructed by pscf_rpc, while one
-with T=Pscf::CUT is constructed by pscf_rpg. An int value for 
-template parameter D is instead passed to either executable on
-the command line, as the parameter of command line option -d.  
-For example, the command
+The choice of argument for template parameter T is determined by
+which executable is invoked: A instance of System \<D, T\> with 
+T=Pscf::CPT is constructed by pscf_rpc, while one with T=Pscf::CUT 
+is constructed by pscf_rpg. A value for template parameter D is
+instead passed to either executable on the command line, as the 
+integer parameter of command line option -d.  or example, the 
+command 
 \code
    pscf_rpc -d 3 -p param -c command
 \endcode
-thus invokes a main program name pscf_rpc.cpp that creates an 
-instance of Pscf::Rp::System<3,Pscf::CPT>.
+thus causes the executable to construct an instance of 
+Pscf::Rp::System<3,Pscf::CPT> shortly after execution begins.
 
 \section developer_backend_id_own_sec Ownership hierarchy
 
@@ -86,16 +85,17 @@ as "DT-templatized objects". Similarly, a class template that takes D
 but not T as a template parameter will be called a "D class template" 
 and an instance of a specialization of such a template will be called 
 a "D-templatized object".  When a DT-templatized object is the parent of 
-one or more children that are also DT-templatized and/or D-templatized
-object, the template parameters D and T used in the definition of the 
+one or more children that are DT-templatized and/or D-templatized
+objects, the template parameters D and T used in the definition of the 
 parent class template are always also used as arguments of D and T in
-the definition of the type of each such child. 
+the definition of a type for each such child. 
 
-For example, suppose that A, B, and C are all DT class templates, while 
+For example, suppose that A, B, and C are all DT class templates, and
 E is a D class template. Suppose that each instance of A \<D, T\> has 
 child member variables named b_, c_, and e_ that are instances of class 
-templates B \<D, T\>, C \<D, T\>, and E \<D\>, respectively. To accomplish 
-this, the definition of class template A might read, in part:
+templates B \<D, T\>, C \<D, T\>, and E \<D\>, respectively. To
+accomplish this, the definition of class template A might read, in 
+part:
 \code
 template <int D, class T>
 class A
@@ -119,15 +119,18 @@ template parameters D and T from their parents.
 The top of the object ownership hierarchy used by pscf_rpc or pscf_rpg 
 is an instance of Pscf::Rp::System \< D, T \> with appropriate arguments 
 for D and T, as discussed above. This main System object has several 
-children that are also DT templatized objects. Among these, for example,
+children that are also DT-templatized objects. Among these, for example,
 are instances of: Pscf::Rp::Mixture \<D,T\>, Pscf::Rp::Domain \<D,T\>,
 and Pscf::Rp::WFields \<D,T\>. Each such direct descendant of the System 
-object may be a parents of other DT- and D-templatized objects, each of 
-which may be a parents of others. The inheritance of arguments for D and 
-T within the resulting ownership hierarchy guarantees that an instance 
-of System \<D, T\> that is created by the main function will directly 
-or indirectly own many other DT- and D-templatized objects that all use 
-the same arguments for these two template parameters.  
+object may be a parent of other DT- and D-templatized objects, which may
+in turn be parents of others. The inheritance of arguments for D and 
+T within the resulting ownership hierarchy guarantees that the arguments
+of D and T chosen for the instance of System \<D, T\> that is created by 
+the main program will also be used as template arguments for all of the 
+DT- and D-templatized objects that are directly or indirectly owned by 
+that primary object. All of the DT- and D-templatized objects that are 
+created during execution of pscf_rpc or pscf_rpg thus automatically use 
+the same backend and the same value of D.
 
 <BR>
 \ref developer_backend_page         (Prev/Up) &nbsp; &nbsp; &nbsp; &nbsp;

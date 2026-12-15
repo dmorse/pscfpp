@@ -1,0 +1,42 @@
+/*! \page developer_backend_precision_page Floating Point Precision
+
+\ref developer_backend_complex_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_array_page   (Next) &nbsp; &nbsp; &nbsp; &nbsp;
+<BR>
+
+Early versions of the GPU-enabled version of PSCF supported the use 
+of either single- or double-precisions floating point arithmetic. To 
+simplify maintenance, however, PSCF currently supports only the use of 
+double precision arithmetic.
+
+The first version of PSCF that could use a GPU, which was written by
+G.K. Cheong, introduced the use of the aliases cudaReal and cudaComplex, 
+in part, to allow PSCF to perform calculations using either single or 
+double precision real numbers.  The ability to choose between single and 
+double precision arithmetic was enabled by code that allows the user to 
+define the cudaReal and cudaComplex to be aliases for either float and 
+cuffftComplex, for single precision calculations, or for double and 
+cufftDoubleComplex, for double precision calculations. The section of
+code that chooses between these two pairs of aliases still exists in 
+the file "src/pscf/backend/cudaTypes.h", 
+
+This and other aspects of Cheong's design for supporting both single 
+and double precision arithmetic have generally been preserved in 
+subsequent development.  As of late 2026, however, the single-precision 
+version of the pscf_rpg executable has not actually been used or tested 
+for several years, and tolerances on unit tests have not been adapted
+to allow for either floating point representation.  As a result of 
+this neglect, we no longer have any reason for confidence that the 
+single-precision version would still compile or work correctly.  
+
+Looking forward, we do not plan to restore or preserve the ability 
+of PSCF to perform single-precision calculations.  At this point, we 
+believe that the effort required to do so would be better spent on 
+improving and expanding the double precision version. 
+
+<BR>
+\ref developer_backend_complex_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page         (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_array_page   (Next) &nbsp; &nbsp; &nbsp; &nbsp;
+
+*/

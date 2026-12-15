@@ -1,7 +1,7 @@
 /*! \page developer_backend_complex_page Complex Numbers
 
-\ref developer_backend_id_page    (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_array_page (Next) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_id_page        (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_precision_page (Next) &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
 Some mathematical operations performed by PSCF require use of complex 
@@ -13,12 +13,12 @@ array of complex-valued Fourier coefficients. The C++ and CUDA backends
 rely on different external libraries to perform fast Fourier transform 
 (FFT) operations. Both of these FFT libraries are written in C, rather than 
 C++, and so neither uses the std::complex<float> or std::complex<double>
-types defined by the C++ standard library. Unfortunately, these two 
-different FFT libraries actually use different, incompatible data types 
-to represent complex numbers. To accomodate this difference, PSCF class 
-template specializations that take different backend identifier classes 
-as template arguments, and that thus use different backends, also use 
-different data types to represent complex number.  
+types defined by the C++ standard library. Furthermore, these two FFT
+libraries use different, incompatible data types to represent complex 
+numbers. To accomodate this difference, PSCF class template specializations 
+that use different backend identifier classes as template arguments, and 
+that thus use different backends, also use different data types to 
+represent complex numbers.  
 
 \section developer_backend_complex_cpp_sec C++ backend
 
@@ -29,18 +29,18 @@ fftw_complex is defined within the fftw3.h header file as an alias
 \code
    typedef double fftw_complex[2]
 \endcode
-and is thus an alias for an array of two double precision number.  If z 
-is a variable of type fftw_complex, defined as
+and so is an alias for an array of two double precision number.  If z is 
+a variable of type fftw_complex, defined as
 \code
    fftw_complex z;
 \endcode
-then array elements z[0] and z[1] hold the real and imaginary parts of 
-the associated complex number, respectively.
+then array elements z[0] and z[1] represent the real and imaginary parts 
+of the associated complex number, respectively.
 
 Each backend identifer class defines a pair of typename aliases named 
 Real and Complex that are aliases for the real and complex number types 
 used by the associated FFT library.  The definition of class Pscf::CPT 
-thus reads, in part
+reads, in part
 \code
 namespace Pscf {
 
@@ -64,43 +64,43 @@ template parameter that represents an unspecified backend identifier class.
 
 The CUDA backend uses the cufft library to perform FFT operations on an 
 NVIDIA GPU. This library is provided as part of the NVIDIA CUDA toolkit.
-The cufft library represent a complex number by a struct in which member
-variables named x and y represents the real part and imaginary parts, 
+The cufft library represents a complex number by a struct with member
+variables named x and y that represent the real part and imaginary parts, 
 respectively.  The cufft library can perform discrete Fourier transforms 
 on arrays in which real numbers are stored as either single or double 
-double precision floating point numbers.  This library uses a struct 
-named "cufftComplex" to represent a complex number in which the real and 
+precision floating point numbers.  This library uses a struct named 
+"cufftComplex" to represent a complex number in which the real and 
 imaginary parts are single precision (float) floating point numbers, and 
-a struct named "cufftDoubleComplex" to represent a complex number in which 
-the real and imaginary types are stored as double precision (double) 
-floating point numbers.
+a struct named "cufftDoubleComplex" to represent a complex number in 
+which the real and imaginary types are stored as double precision (double) 
+floating point numbers. For either type, if z is an instance of the 
+struct used to represent a complex number, then z.x represents the
+real part and z.y represents the imaginary part. 
 
 The typenames "cufftComplex" and "cufftDoubleComplex" are not used 
 directly in the PSCF source code. Instead, the types used by cufft for 
 real and complex numbers are referred to throughout PSCF by typename 
-aliases named cudaReal and cudaComplex, which are defined in the file
-src/pscf/backend/cuda/cudaTypes.h When PSCF is configured to use double 
-precision real numbers (which is the only configuration that is now
-being maintained), cudaReal is defined there to be an alias for double, 
-and cudaComplex is an defined to be an alias for cufftDoubleComplex. 
+aliases named cudaReal and cudaComplex that are defined in the file
+src/pscf/backend/cuda/cudaTypes.h. When PSCF is configured to use double 
+precision real numbers (which is the only configuration that is still
+being \ref developer_backend_precision "maintained" ), cudaReal is 
+defined to be an alias for double, and cudaComplex is an defined to 
+be an alias for cufftDoubleComplex. 
 
-The names cudaReal and cudaComplex are used in the PSCF source code as
-names for the data types used by cuffft for real and complex numbers. 
-The name cudaReal is used in preference to double in class and function 
-definitions that are only used by the CUDA backend.  If z is defined 
-as a variable of type cudaComplex, defined as
+The names cudaReal and cudaComplex are used throughout the PSCF source 
+code as names for the data types used by cuffft for real and complex 
+numbers.  If z is defined as a variable of type cudaComplex, defined 
+as
 \code
    cudaComplex z;
 \endcode
 then struct members z.x and z.y represent the real and imaginary parts 
-of complex number z, respectively.
+of z, respectively.
 
 The backend identifier class Pscf::CUT also defines a pair of typename
-aliases named Real and Complex to provide a way to refer to real and 
-complex data types in template code.  The definition of Pscf::CUT thus 
-reads in part, as
+aliases named Real and Complex. The definition of Pscf::CUT thus reads 
+in part, as
 \code
-
 #include <pscf/backend/cuda/cudaTypes.h>
 
 namespace Pscf {
@@ -117,8 +117,8 @@ namespace Pscf {
 }
 \endcode
 The Real and Complex aliases defined within the backend identifier 
-classes may be used interchangeably in template code that must work with 
-either backend, as discussed below. 
+classes may be used interchangeably in template code that must work 
+with either backend, as discussed below. 
 
 \section developer_backend_complex_aliases_sec Typename aliases
 
@@ -139,51 +139,20 @@ declarations, as shown above, in order to explicitly tell the compiler
 that the names T::Real and T::Complex represent typenames rather than 
 names of class members. 
 
-To avoid the need to repeatedly type out the "typename" keyword, some
-class templates in namespace Rp define more concise private aliases, 
-such as
+Some class templates in namespace Rp also define more concise private 
+aliases, such as
 \code
    using RealT = typename T::Real;
    using ComplexT = typename T::Complex;
 \endcode
-When such local aliases exist, they provide a less verbose way to refer 
-to real and complex data types within member functions of a single 
-class template.
-
-\section developer_backend_complex_single_sec Single vs. double precision
-
-Early versions of the GPU-enabled version of PSCF supported the use of 
-either single- or double-precisions floating point arithmetic. To simplify 
-maintenance, however, PSCF currently supports only the use of double 
-precision arithmetic.
-
-The first version of PSCF that could use a GPU, which was written by
-G.K. Cheong, introduced the use of the aliases cudaReal and cudaComplex, 
-in part, to allow PSCF to perform calculations using either single or 
-double precision real numbers.  The ability to choose between single and 
-double precision arithmetic was enabled by code that allows the user to 
-define the cudaReal and cudaComplex to be aliases for either float and 
-cuffftComplex, for single precision calculations, or for double and 
-cufftDoubleComplex, for double precision calculations. The section of
-code that chooses between these two pairs of aliases still exists in 
-the file "src/pscf/backend/cudaTypes.h", 
-
-This and other aspects of Cheong's design for supporting both single 
-and double precision arithmetic have generally been preserved in 
-subsequent development.  As of late 2026, however, the single-precision 
-version of the pscf_rpg executable has not been used or tested for several 
-years. As a result of this neglect, we thus no longer have any reason 
-for confidence that the single-precision version would still compile or 
-work correctly.  
-
-Looking forward, we do not plan to restore or preserve the ability
-of PSCF to perform single-precision calculations.  At this point, we 
-judge that the effort required to do so would be better spent on 
-improving and expanding the double precision version. 
+When such local aliases exist, they can be used to avoid the need to 
+type out the keyword "typename" in templatized type declarations, 
+thus providing a less verbose way to refer to real and complex data 
+types within member functions of a single class template.
 
 <BR>
-\ref developer_backend_id_page    (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_page       (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_backend_array_page (Next) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_id_page        (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_page           (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_backend_precision_page (Next) &nbsp; &nbsp; &nbsp; &nbsp;
 
 */

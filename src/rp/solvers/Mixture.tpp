@@ -84,8 +84,12 @@ namespace Rp {
       }
 
       // Optionally read useBatchedFFT boolean
-      useBatchedFFT_ = true;
-      ParamComposite::readOptional(in, "useBatchedFFT", useBatchedFFT_);
+      if (T::id == BackendId::Cuda) {
+         useBatchedFFT_ = true;
+         ParamComposite::readOptional(in, "useBatchedFFT", useBatchedFFT_);
+      } else {
+         useBatchedFFT_ = false;
+      }
 
    }
 
