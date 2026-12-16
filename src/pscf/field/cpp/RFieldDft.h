@@ -115,7 +115,10 @@ namespace Pscf {
       /**
       * Allocate the underlying C array and set mesh dimensions.
       *
-      * \throw Exception if the RFieldDft is already allocated.
+      * After exit, isAllocated() and isOwner() return true, while 
+      * isAssociated() returns false.
+      *
+      * \throw Exception if isAllocated() == true on entry.
       *
       * \param meshDimensions vector of grid points in each direction
       */
@@ -123,21 +126,40 @@ namespace Pscf {
 
       /**
       * Deallocate underlying C array and clear mesh dimensions.
+      *
+      * After exit, isAllocated(), isOwner(), and isAssociated() all 
+      * return false.
+      *
+      * \throw Exception if isOwner() == false on entry
       */
       virtual void deallocate();
 
       /**
       * Associate this object with a slice of another BackendArray.
       *
-      * \throw Exception if the array is already allocated.
+      * After exit, isAllocated() and isAssociated() return true, while 
+      * isOwner() returns false.
       *
-      * \param arr parent array that owns the data
-      * \param beginId index in the parent array at which this array starts
-      * \param meshDimensions number of grid points in each dimension
+      * \throw Exception if isAllocated() == true on entry
+      * \throw Exception if other.isOwner() == false on entry
+      *
+      * \param other  parent array that owns the data
+      * \param beginId  index in parent array at which this array starts
+      * \param meshDimensions  number of grid points in each dimension
       */
-      void associate(BackendArray<fftw_complex,CPT>& arr, 
+      void associate(BackendArray<fftw_complex,CPT>& other, 
 		     int beginId,
                      IntVec<D> const & meshDimensions);
+
+      /**
+      * Dissociate this object from an externally owned array slice.
+      *
+      * After exit, isAllocated(), isOwner(), and isAssociated() will
+      * all return false.
+      *
+      * \throw Exception if isAssociated() == false on entry
+      */
+      void dissociate();
 
       /**
       * Return vector of spatial mesh dimensions by const reference.
@@ -145,11 +167,11 @@ namespace Pscf {
       IntVec<D> const & meshDimensions() const;
 
       /**
-      * Return vector of dft (Fourier) grid dimensions by const reference.
+      * Return DFT (Fourier) grid dimensions by const reference.
       *  
-      * The last element of dftDimensions() and meshDimensions() differ by
-      * about a factor of two: dftDimension()[D-1] = meshDimensions()/2 + 1.
-      * For D > 1, other elements are equal. 
+      * The last element of dftDimensions() and meshDimensions() differ:
+      * dftDimension()[D-1] = meshDimensions()[D-2]/2 + 1. For D > 1,
+      * other elements are equal. 
       */
       IntVec<D> const & dftDimensions() const;
 

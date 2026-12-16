@@ -127,11 +127,11 @@ namespace Pscf {
    }
 
    /*
-   * Associate this object with a slice of another BackendArray.
+   * Associate this object with an array owned by another container.
    */
    template <int D>
    void CField<D,CPT>::associate(
-                          BackendArray<fftw_complex,CPT>& arr, 
+                          BackendArray<fftw_complex,CPT>& other, 
                           int beginId, 
                           IntVec<D> const & meshDimensions)
    {
@@ -141,7 +141,19 @@ namespace Pscf {
          meshDimensions_[i] = meshDimensions[i];
          size *= meshDimensions[i];
       }
-      BackendArray<fftw_complex,CPT>::associate(arr, beginId, size);
+      BackendArray<fftw_complex,CPT>::associate(other, beginId, size);
+   }
+
+   /*
+   * Destroy an association with an array owned by another container.
+   */
+   template <int D>
+   void CField<D,CPT>::dissociate()
+   {
+      FftwDRArray<fftw_complex>::dissociate();
+      for (int i = 0; i < D; ++i) {
+         meshDimensions_[i] = 0;
+      }
    }
 
    // Explicit instantiation definitions

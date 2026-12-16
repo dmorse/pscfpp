@@ -4,14 +4,14 @@
 \ref developer_param_page      (Next)
 <BR>
 
-The PSCF source code makes extensive use of C++ class templates for a 
-variety of purposes.  PSCF also relies heavily on explicit instantiation 
-of templates in cases for which there are only a few possible valid values 
-of the template parameters. The first of the two subpages linked below 
-reviews some standard concepts and language related to C++ templates. 
-The second explains conventions used in PSCF for templates that are 
-designed such that all required specializations can be explicitly 
-instantiated.
+The PSCF source code relies uses C++ templates for a variety of purposes.  
+PSCF also relies heavily on explicit instantiation of class templates in 
+cases for which there are only a few possible valid values of the template 
+parameters. The first of the two subpages linked below reviews some standard 
+concepts and nomeclature related to C++ templates. The second subpage explains 
+conventions used in PSCF for "explicit" templates that are designed to allow
+all valid specializations can be explicitly instantiated, allowing them to 
+be separately compiled and linked like non-templatized classes.
 
 <ol>
  <li> \subpage developer_template_defs_page </li>

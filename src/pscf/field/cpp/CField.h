@@ -22,7 +22,7 @@ namespace Pscf {
    template <int D, class T> class CField;
 
    /**
-   * Field of complex double precision values on a mesh (CPP).
+   * Field of complex values defined on a mesh (CPP).
    * 
    * \ingroup Pscf_Field_Cpp_Module 
    */
@@ -102,31 +102,52 @@ namespace Pscf {
       CField<D,CPT>& operator = (HostSendArray<fftw_complex,CPT> & other);
 
       /**
-      * Allocate the underlying C array for an FFT grid.
+      * Allocate an underlying C array, which this object then owns.
       *
-      * \throw Exception if the CField is already allocated.
+      * After exit, isAllocated() and isOwner() return true, while 
+      * isAssociated() returns false.
       *
-      * \param meshDimensions vector of numbers of grid points per direction
+      * \throw Exception if isAllocated() == true on entry.
+      *
+      * \param meshDimensions  number of grid points for each direction
       */
       void allocate(const IntVec<D>& meshDimensions);
 
       /**
-      * Deallocate underlying C array and clear mesh dimensions.
+      * Deallocate an underlying C array owned by this object.
+      *
+      * After exit, isAllocated(), isOwner(), and isAssociated() all 
+      * return false.
+      *
+      * \throw Exception if isOwner() == false on entry
       */
       virtual void deallocate();
 
       /**
       * Associate this object with a slice of another BackendArray.
       *
-      * \throw Exception if the array is already allocated.
+      * After exit, isAllocated() and isAssociated() return true, while 
+      * isOwner() returns false.
       *
-      * \param arr parent array that owns the data
-      * \param beginId index in the parent array at which this array starts
-      * \param meshDimensions number of grid points in each dimension
+      * \throw Exception if isAllocated() == true on entry
+      * \throw Exception if other.isOwner() == false on entry
+      *
+      * \param other  parent array that owns the data
+      * \param beginId  index in parent array at which this array starts
+      * \param meshDimensions  number of grid points in each dimension
       */
-      void associate(BackendArray<fftw_complex,CPT>& arr, 
-		     int beginId,
+      void associate(BackendArray<fftw_complex,CPT>& other, int beginId,
                      IntVec<D> const & meshDimensions);
+
+      /**
+      * Dissociate this object from an externally owned array slice.
+      *
+      * After exit, isAllocated(), isOwner(), and isAssociated() will
+      * all return false.
+      *
+      * \throw Exception isAssociated() == false on entry
+      */
+      void dissociate();
 
       /**
       * Return mesh dimensions by constant reference.

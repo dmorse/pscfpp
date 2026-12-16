@@ -5,26 +5,26 @@
 <BR>
 
 
-This section reviews some basic concepts and definitions involving C++ 
-class templates, for reference. These comments focus primarily on class
-templates, rather than function templates.
+This page reviews some basic concepts and definitions involving C++ 
+class templates. This discussion focuses primarily on class templates, 
+rather than function templates.
 
 \section developer_template_defs_defs_sec Class templates
 
 A C++ class template definition provides a recipe for defining a class, 
 rather than a concrete class definition. A template definition uses one
-or more **template parameters**. Template parameters that represent the
-name of a built-in or user-defined type are known as **type parameter**.
-Other **non-type parameters** may be used to represent a value of some 
-specific type, such as an integer constant.
+or more **template parameters**. Template parameters that represent a
+type name are known as **type parameters**.  Other **non-type parameters** 
+may be used to represent a constant value of some specific type, such 
+as an int or double. 
 
 The syntax for defining a class template starts with the keyword "template"
 followed by a list of parameter declarations enclosed in angle brackets. 
-As an example, consider the class template FArray in the Util namespace, 
-which is a template for an array container of fixed size. This template 
+As an example, consider the class template FArray in the Util namespace.
+This is a class template for an array container of fixed size. This template
 takes a type parameter named Data that gives the type of each element and 
-an integer parameter named Capacity that gives the number of elements. 
-This template is defined using the syntax
+an int parameter named Capacity that gives the number of elements. 
+The template is defined using the syntax
 \code
    template <typename Data, int Capacity>
    class FArray {
@@ -41,41 +41,42 @@ by a list of parameter declarations, as for a class template definition,
 and is otherwise similar to a function definition for any other class 
 member function.  
 
-As an example of a member function definition, consider the capacity() 
-member function of the FArray class template. This function simply 
-returns the value of the Capacity parameter. The complete definition is 
-show below:
+As an example, consider the capacity() member function of the FArray 
+class template. This function simply returns the value of the Capacity 
+parameter. The complete definition is show below:
 \code
    template <typename Data, int Capacity> inline 
    int FArray<Data, Capacity>::size() const
    {  return Capacity; }
 \endcode
 The "inline" qualifier used in this example encourages the compiler to 
-inline this very small function, and does not appear in definitions of
-most longer functions.
+inline this very small function.
 
 \section developer_template_defs_instantiation_sec Class template specializations
 
-A **specialization** of a class template is a class whose name is
-given by the name of a class template name followed by a valid list of 
-template arguments in angle brackets. For exanple
+A **specialization** of a class template is concrete class that is 
+defined by providing a specific **argument** for each template parameter.
+The name of a specialization is given by the name of a class template name 
+followed by a comma-separated list of template arguments enclosed by angle 
+brackets. For exanple
 \code
   FArray<double, 10> 
 \endcode
-is the name of a specialization of the template FArray with 
+is the name of a specialization of class template FArray with 
 arguments Data = double and Capacity = 10. Each instance of the class 
 FArray<double, 10> is an array of 10 double precision real numbers.  
 
 A complete class definition may be constructed by **instantiating** a 
 class template with a specific list of template arguments. The actual 
 type names and values assigned to template parameters in this process 
-are referred to as template **arguments**.  When a class template is 
+are referred to as template arguments.  When a class template is 
 instantiated with a specific list of arguments, the compiler generates 
 object code for the resulting class for the memory layout of the class 
 and for its member functions.
 
 A class template specialization may be created either by instantiating 
-the primary template or by defining an **explicit specialization**. 
+the primary template or by defining a full or partial 
+**explicit specialization**. 
 
 An **instantiated class template specialization** is a class template 
 specialization that is created by instantiating the primary template
@@ -96,8 +97,7 @@ This generally results in a template with fewer unspecified parameters
 than the primary template. Like an explicit specialization, a partial
 specialization is a complete redefinition of the class and all of its 
 member functions so as to apply to a particular set of possible
-template parameter lists.
-
+template argument lists.
 
 \section developer_template_defs_explicit_sec Implicit vs. explicit instantiation
 
@@ -105,21 +105,22 @@ A specialization of a class template may be instantiated by either
 <b> implicit </b> or <b> explicit </b> instantiation.
 
 <b> Implicit </b> instantiation of a class template occurs when a C++ 
-compiler instantiates a class template specialization as needed, when 
-it encounters the name of a particular specialization in a context that 
-requires the construction or use of an instance of that specialization. 
-Implicit instantiation of a particular specialization may be triggered 
-by the compilation of a function in which an instance of that specialization 
-appears as a function parameter or a local variable, or by compilation 
-of a class definition in which an instance of that specialization appears 
-as a base class or class member variable. 
+compiler instantiates a class template specialization as needed. This
+occurs when it encounters the name of a particular specialization in a 
+context that requires the construction or use of an instance of that 
+specialization.  Implicit instantiation of a particular class template
+specialization may be triggered by the compilation of a function in which 
+an instance of that specialization appears as a function parameter or a 
+local variable, or by compilation of a class definition in which an 
+instance of that specialization appears as a base class or class member 
+variable. 
 
-<b> Explicit </b> instantiation of a template instead triggered by an 
+<b> Explicit </b> instantiation of a template is instead triggered by an 
 <b> explicit instantiation definition </b>. An explicit instantiation 
 definition for a class template is a type of C++ statement that instructs 
 the compiler to compile a specific specialization of a class template, 
-but that does not create or use an instance of that specialization.  The 
-syntax for an explicit class template instantiation definition starts 
+but that does not construct or use an instance of that specialization.  
+The syntax for an explicit class template instantiation definition starts 
 with the keywords "template class", followed by the name of the template 
 specialization. For example, the statement
 \code
@@ -139,8 +140,8 @@ Implicit instantiation of a specific template specialization may be
 suppressed by an "explicit instantiation declaration". This language 
 feature was introduced in the 2011 version of the C++ standard (C++11).
 The syntactical pattern for an explicit instantiation declaration starts 
-with the keyword "extern" followed by the pattern for the corresponding 
-explicit instantiation definition. 
+with the keyword "extern" followed by the text of a desired explicit 
+instantiation definition.
 
 As an example, consider the class template Basis, which is defined in 
 the Pscf namespace. This is a template with a single integer parameter,
@@ -154,17 +155,16 @@ this template thus looks something like this:
    }; 
 \endcode
 An explicit instantiation definition for a specialization of the Basis
-template with an argument D=3 would be
-given as
+template with argument D=3 is given by the statement
 \code
    template class Basis<3>;
 \endcode
 A corresponding explicit instantiation declaration for this specialization 
-would be given by a text string
+would be given by the statement
 \code
    extern template class Basis<3>;
 \endcode
-that starts with the keyword "extern". 
+which starts with the keyword "extern". 
 
 An explicit instantiation declaration is an instruction for the compiler 
 to suppress implicit instantation of the specified template specialization,
@@ -172,10 +172,11 @@ and an instruction to the linker to look for object code for that
 specialization during the linking process. An explicit instantiation 
 declaration thus instructs the compiler to separate the compilation and 
 linking of a class that is created by instantiating a class template, 
-much like the usual treatment of non-template class.
+thus allowing that specialization it to be treated much like a 
+non-templated class.
 
 <BR>
-\ref developer_template_page          (Prev / Up) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_template_explicit_page (Next)      &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_template_page          (Prev/Up) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_template_explicit_page (Next)    &nbsp; &nbsp; &nbsp; &nbsp;
 
 */

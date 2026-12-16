@@ -144,11 +144,11 @@ namespace Pscf {
    }
 
    /*
-   * Associate this object with a slice of another BackendArray.
+   * Associate this object with an array owned by another container.
    */
    template <int D>
    void RFieldDft<D,CPT>::associate(
-                             BackendArray<fftw_complex,CPT>& arr, 
+                             BackendArray<fftw_complex,CPT>& other, 
                              int beginId, 
                              IntVec<D> const & meshDimensions)
    {
@@ -162,7 +162,20 @@ namespace Pscf {
       int kSize; 
       FFT<D,CPT>::computeKMesh(meshDimensions, dftDimensions_, kSize);
 
-      BackendArray<fftw_complex,CPT>::associate(arr, beginId, kSize);
+      BackendArray<fftw_complex,CPT>::associate(other, beginId, kSize);
+   }
+
+   /*
+   * Deallocate the underlying C array and clear dimensions.
+   */
+   template <int D>
+   void RFieldDft<D,CPT>::dissociate()
+   {
+      FftwDRArray<fftw_complex>::dissociate();
+      for (int i = 0; i < D; ++i) {
+         meshDimensions_[i] = 0;
+         dftDimensions_[i] = 0;
+      }
    }
 
    // Explicit instantiation definitions

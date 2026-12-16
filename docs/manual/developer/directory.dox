@@ -1,18 +1,11 @@
 /*! \page developer_directory_page Directory Structure
 
+\ref developer_page            (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
 \ref developer_filetypes_page  (Next)
 <BR>
 
 This page provides a description of the directory structure of the PSCF
-repository, focusing on the contents of the src/ directory.
-
-In what follows, we describe file name patterns and standard file name
-suffixes by using the \* (asterisk) symbol to represent a wildcard that
-can represent any string of characters.  For example, the pattern \*.h can
-represent any file name that ends in extension .h, which is a standard
-file name extension for C++ header files. We sometimes also use this as
-as a shorthand to refer to types of file, thus referring to files with
-names that end with a suffix .h as \*.h files, for example.
+repository, focusing on the contents of the src/ directory tree.
 
 \section developer_directory_summary_sec PSCF root directory
 
@@ -44,38 +37,41 @@ PSCF root directory are listed below:
    <th> Purpose </th>
 </tr>
 <tr>
-   <td> src </td>
+   <td> src/ </td>
    <td>  Contains all C++ and CUDA C++ source code </td>
 </tr>
 <tr>
-   <td> bld </td>
+   <td> bld/ </td>
    <td> Build directory for out-of-source builds </td>
 </tr>
 <tr>
-   <td> bin </td>
+   <td> bin/ </td>
    <td> Default location for executable files </td>
 </tr>
 <tr>
-  <td> lib  </td>
+  <td> lib/  </td>
   <td> Source code for interpreted languages (python and bash) </td>
 </tr>
 <tr>
-  <td> docs </td>
+  <td> docs/ </td>
   <td> Documentation, including source pages for this web manual </td>
 </tr>
 <tr>
-  <td> examples </td>
+  <td> examples/ </td>
   <td> Examples input files </td>
 </tr>
 <tr>
-  <td> data </td>
+  <td> data/ </td>
   <td> Read-only data, such as space group symmetry elements </td>
 </tr>
 <tr>
-  <td> make </td>
+  <td> make/ </td>
   <td> Files used only by the "configure" script </td>
 </tr>
 </table>
+
+The remainder of this page focuses on the contents of the src/ and
+bld/ directories.
 
 \section developer_directory_src_sec Source code directory (src/)
 
@@ -125,22 +121,22 @@ These namespace-level subdirectories are listed below:
   <th>Purpose</th>
 </tr>
 <tr>
-  <td> util </td>
+  <td> util/ </td>
   <td> Util </td>
   <td> General utilities </td>
 </tr>
 <tr>
-  <td> pscf </td>
+  <td> pscf/ </td>
   <td> Pscf </td>
   <td> Code defined in Pscf and accessible to all PSCF programs </td>
 </tr>
 <tr>
-  <td> r1 </td>
+  <td> r1/ </td>
   <td> Pscf::R1 </td>
   <td> Code used only in the pscf_1d program </td>
 </tr>
 <tr>
-  <td> rp </td>
+  <td> rp/ </td>
   <td> Pscf::Rp </td>
   <td> Code used in only in pscf_rp program </td>
 </tr>
@@ -195,8 +191,10 @@ file is the same as the executable name, followed by a suffix .cpp or
 .cu. For example, the file src/rp/pscf_rpc.cpp is the main program
 file for pscf_rpc executable file.
 
-Subdirectories util and pscf are namespace-level directories but are
-not program-level directories, and do not contain any main program files.
+The src/util/ and src/pscf/ subdirectories are namespace-level 
+directories but are not program-level directories, and do not contain 
+any main program files. Header files in these directories may be 
+included by files located in either program-level directory.
 
 * **Dependencies among namespace-level directories:**
 
@@ -258,13 +256,12 @@ from within that "tests" subdirectory.
 
 In addition to four namespace-level subdirectories discussed above,
 the src/ directory has an additional top-level subdirectory named
-"test" (singular). This directory contains source code files for a
+test/ (singular). This directory contains source code files for a
 C++ unit test framework that is used to construct the unit tests
-defined in namespace level test directories.  This framework is
-defined using only header (\*.h) files, and thus does not contain
-any files that need to be compiled or linked. The src/test/
-directory thus does not contain a makefile or any makefile
-fragments.
+defined in the namespace-level test directories.  This src/test 
+directory only contains header (\*.h) files, and thus does not contain 
+any files that need to be compiled. This directory thus does not 
+contain a makefile or any related makefile fragments.
 
 \section developer_directory_bld_sec Build directory (bld/)
 
@@ -272,15 +269,15 @@ The bld/ subdirectory of the PSCF root directory is the default
 location for object, dependency and library files that are generated
 by out-of-source compilation of source files located in the src/
 directory. The bld/ directory has a internal subdirectory structure
-almost identical to that of the src/ directory. The only difference
-between the structures of the two directories is that the src/
-directory contains a subdirectory named src/test/ that has no analog
-in the bld/ directory tree.
+almost identical to that of the src/ directory. The only important
+difference in structure is that the src/ directory contains a 
+subdirectory named src/test/ that has no analog in the bld/ 
+directory tree.
 
-During out-of-source compilation, the object and dependency files
-that are created by compiling a source file that is located in some
-subdirectory of the src/ directory tree are both placed in the
-analogous subdirectory of the bld/ directory tree.
+During out-of-source compilation, when a source file that is located
+in a subdirectory of the src/ directory is compiled, the resulting
+object and dependency files are placed in the analogous subdirectory
+of the bld/ directory tree.
 
 <BR>
 \ref developer_page           (Up / Prev)  &nbsp; &nbsp; &nbsp; &nbsp;

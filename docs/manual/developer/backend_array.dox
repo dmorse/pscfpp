@@ -6,13 +6,13 @@
 
 In class template specialization that uses a CUDA backend, most large
 arrays are allocated in the global memory of the GPU device.  This choice
-allows manipulations of those arrays to be performed by GPU kernels
-without requiring any expensive copying of data between CPU and GPU
-memory. In corresponding template specializations that use a C++ backend,
-the analogous arrays are instead allocated in CPU heap memory.
+maximizes performance by allowing operations on those arrays to be 
+performed on the GPU without requiring any copying of data between CPU 
+and GPU memory. In corresponding template specializations that use a C++ 
+backend, the analogous arrays are instead allocated in CPU memory.
 
-Throughout the PSCF source code, arrays that should be allocated in GPU
-memory when using a CUDA backend but in CPU memory when using a C++
+Throughout the PSCF source code, arrays that should be allocated in 
+GPU memory when using a CUDA backend but in CPU memory when using a C++
 backend are declared as specializations of a class template named
 Pscf::BackendArray.  This template is declared as
 \code
@@ -31,9 +31,9 @@ in different files, as discussed below.
 
 \section developer_backend_array_cuda_sec CUDA backend (T=Pscf::CUT)
 
-The explicit partial specialization of BackendArray<Data,T> with
-T=Pscf::CUT is defined in the file src/pscf/backend/cuda/BackendArray.h,
-where it is defined as a single-parameter template
+An explicit partial specialization of BackendArray<Data,T> for
+T=Pscf::CUT is defined in the file src/pscf/backend/cuda/BackendArray.h.
+There, it is defined as a single-parameter template
 \code
 namespace Pscf {
 
@@ -44,36 +44,45 @@ namespace Pscf {
 
 }
 \endcode
-This partial specialization defines a container that owns an underlying
+This partial specialization defines a container that manages a bare
 array with elements of type Data that is allocated in global GPU memory.
 For example, the specialization Pscf::BackendArray<double,Pscf::CUT> is
-a container class that owns an array of double precision numbers that is
-allocated in GPU memory.
+a container class that owns an array of double precision numbers that 
+is allocated in GPU memory.
 
 Specializations of BackendArray<Data,T> with T=Pscf::CUT do not define
-a subscript operator (operator []) to access individual elements of the
-array from the CPU. Individual elements of such arrays may only be
-accessed from the GPU, within CUDA kernels.
+a element subscript operator (operator []) to access individual elements 
+of the array from the CPU. Individual elements of such arrays may only 
+be accessed from the GPU, within CUDA kernels.
 
 \section developer_backend_array_cpp_sec C++ backend (T=Pscf::CPT)
 
 An explicit partial specialization of BackendArray with T=Pscf::CPT is
-defined in the file src/pscf/backend/cpp/BackendArray.h, and declared as
+defined in the file src/pscf/backend/cpp/BackendArray.h, where it is
+defined as
 \code
 namespace Pscf {
-   template <typename Data> class BackendArray<Data, CPT>;
+
+   using namespace Util;
+
+   template <typename Data> 
+   class BackendArray<Data, CPT> : public Array<Data>
+   {
+     \\ ....
+   };
+
 }
 \endcode
-This partial specialization defines a container that owns an C array with
-elements of type Data that is allocated in CPU heap memory.  For example,
-an instance of the class BackendArray<double,Pscf::CPT> is thus an array
-of double precision numbers that is allocated in CPU memory.
+This partial specialization defines a container that owns an C array 
+with elements of type Data that is allocated in CPU heap memory.  For 
+example, an instance of the class BackendArray<double,Pscf::CPT> is thus 
+an array of double precision numbers that is allocated in CPU memory.
 
-Each specialization of BackendArray<Data,T> with T=CPT is derived from
-a corresponding specialization of the template Util::Array<Data>. The
-Util::Array template defines a subscript operator that provides read-write
-access to individual array elements of the array in C++ code that runs on
-the CPU.
+As shown above, each specialization of BackendArray<Data,T> with T=CPT 
+is derived from a corresponding specialization of the template 
+Util::Array<Data>. The Util::Array template defines a subscript operator 
+that provides access to individual array elements of the array within
+standard C++ code.
 
 The BackendArray<Data,CPT> partial template specialization is similar in
 many respects to the simpler DArray<Data> template. One technical difference
@@ -84,6 +93,97 @@ functions named fftw_malloc and fftw_free that are provided by the FFTW
 library. The fftw_malloc function is a variant of the standard C malloc 
 function that is designed to align memory for arrays of floating point 
 numbers in a manner that ensures optimal performance of FFTW.
+
+\section developer_backend_array_ref_sec Shared Memory
+
+The partial specializatons of BackendArray for T=CPT and T=CUT are both
+designed so as to allow two BackendArray<Data,T> objects to refer to a 
+shared block of memory. The interface used for the purpose requires that 
+two arrays that share data must have distinct roles:
+
+   - One array must act as a data "owner" that is responsible for 
+     allocating and de-allocating a contiguous block of memory, and 
+     that provides access to that entire block. 
+
+   - A second array acts as a "data" user that is "associated" with a
+     contiguous slice of a memory block managed by the data owner. 
+     The slice may contain some or all of the block managed by the
+     data owner.
+
+The two partial specializations of BackendArray<Data,T> both implement
+a common interface for memory management, with different functions 
+designed to be used by data users. For either specialization, an
+array that is used as a data owner may invoke the functions
+\code
+
+   /*
+   * Allocate an array of capacity elements.
+   *
+   * Invoked by a data owner to allocate memory.
+   */
+   void allocate(int capacity);
+
+   /*
+   * Deallocate an array.
+   *
+   * Invoked by a data owner to de-allocate memory.
+   */
+   void deallocate();
+
+\endcode
+to allocate and deallocate the underlying array. An array that is 
+a data user may instead invoke the functions
+\code
+
+   /*
+   * Create an association with another array.
+   *
+   * Invoked by a data user to create an association with the entire
+   * array owned by a data owner. On return, both arrays point to the
+   * same block of memory. 
+   */
+   void associate(BackendArray<Data,T>& owner);
+
+   /*
+   * Create an association with memory owned by another array.
+   *
+   * Invoked by a data user to create an association with a slice of 
+   * an array owned by data "owner". The slice accessed by the data
+   * user begins at index "begin" of the full array and contains 
+   * "capacity" elements. 
+   */
+   void associate(BackendArray<Data,T>& owner, int begin, int capacity);
+
+   /*
+   * Destroy an association with another array.
+   *
+   * Invoked by a data user to destroy an existing association with 
+   * another BackendArray<Data,T> object.
+   */
+   void dissociate();
+
+\endcode
+to create and destroy an association with another backend array that
+owns the data.  When an association exists between two arrays, the 
+data user becomes a shallow copy of a slice of the data owner. 
+
+Both partial specializations of BackendArray also provide an allocating
+constructor that takes an integer number of elements as an argument.
+Use of this constructor is equivalent to default construction followed 
+by invocation of the "allocate" function. 
+
+The ability to create an association between two arrays must be used 
+with care to avoid creating of dangling references. To avoid this, all 
+data users that have created associations with a particular array must 
+release their assocations before the array can be safely deallocated. 
+Both partial specializations of BackendArray use a reference counting 
+system to prevent creation of dangling references.  This system is 
+designed to throw an exception and terminate program execution if an 
+array that is a data owner attempts to de-allocate an underlying C 
+array when it is still associated with one or more data users. 
+
+\see Pscf::BackendArray<Data,CPT>
+\see Pscf::BackendArray<Data,CUT>
 
 <BR>
 \ref developer_backend_precision_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

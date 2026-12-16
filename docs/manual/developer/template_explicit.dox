@@ -14,8 +14,7 @@ and build system:
    <b> Implicit class templates </b> : These are C++ class templates 
    for which the source code is organized so as to allow the compiler
    to perform implicit instantiation of the template as needed when 
-   processing other files. This is the usual recommended way of writing 
-   C++ class templates, as described in most textbooks. </li>
+   processing other files. </li>
 
    <li>
    <b> Explicit class templates </b>: These are class templates that 
@@ -26,48 +25,54 @@ and build system:
 </ul>
 The use of an "explicit" class template is generally feasible only for 
 class templates for which there exists only a small, foreseeable set of 
-possible choices of template parameters. It is only in this case that 
-is may be practical to explicitly instantiate all required specializations. 
+possible choices of template parameters. 
+
+The use of "implicit" class templates is the default behavior of C++,
+and was the only safe way of handling class templates prior to the
+introduction of explicit instantiation declarations in C++ 2011. 
 
 For a standard "implicit" template, a preprocessor directive that 
-includes the header file for that template must include definitions 
-for all of its member functions. This can be accomplished either by 
-placing all such definitions in the class header file, or by having 
-the header file include a template implementation (.tpp) file that 
-contains some or all of these function definitions. 
+includes the header file for a class template must also directly or 
+indirectly include definitions for all of the associated class member 
+functions. This can be accomplished either by placing all such 
+definitions in the class header file, or by having the header file 
+include a template implementation (\*.tpp) file that contains some
+or all of these function definitions. 
 
-For an "explicit" class template, however, the template header file 
-generally does not contain or include definitions of all member 
-functions. In this case, definitions of non-inline member functions 
-are instead placed in a separate file that is not included by the 
-header file, much like the division of class definition and member
-function definitions into separate files that is usually used for
-non-templated classes.
+For an "explicit" class template, the template header file generally 
+does not contain or include definitions of all member functions. In 
+this case, definitions of non-inline member functions are instead 
+placed in a separate file that is not included by the header file, 
+much like the division of class definition and member function 
+definitions into separate files that is usually used for non-templated 
+classes.
 
 In the PSCF code base, implicit class templates are used throughout 
 the Util namespace. Explicit templates are instead common in the Pscf 
-namespace in code that is used to model periodic systems.
-The simplest use of explicit class templates in PSCF is for classes in
-the Pscf for which the the dimension of space D is the only template 
-parameter. Specializations of such class template with D=1, 2 and 3 
-are compiled by explicit instantiation and later linked to create 
+namespace in code that is used to model periodic systems.  The simplest 
+use of explicit class templates in PSCF is for classes for which the 
+dimension of space D is the only template parameter. Specializations 
+of such class template with template arguments D=1, 2 and 3 are always
+compiled by explicit instantiation and later linked to create 
 executables.  
 
-The heavy use of explicit template instantiation in PSCF avoids some 
-of the most common disadvantages of templates in C++. By avoiding the 
-need to include member function definitions into other files that 
+The heavy use of explicit template instantiation in PSCF avoids some of 
+the most common disadvantages of the use of templates in C++. By avoiding 
+the need to include member function definitions into other files that 
 include the header for a class template, and guaranteeing that each 
 specialization is only compiled once, use of explicit instantiation 
-reduces compilation times.  By breaking the build process into 
-smaller steps, it tends to simplify interpretation and debugging of 
-syntax error that occur during development. The main cost is the 
-need for explicit instantiation definitions and definitions, 
-which introduces a few lines of boilerplate code per class.
+reduces compilation times.  By allowing separate compilation of 
+required specializations, it breaks the build process into smaller 
+steps, and thereby tends to simplify interpretation and debugging of 
+syntax errors that occur during development. The main cost of the use
+of explicit templates is the need for explicit instantiation definitions 
+and definitions, which introduces a few lines of boilerplate code per 
+class.
 
 \section developer_template_explicit_imp_sec Implicit class templates
 
 Implicit class templates are designed allow the safe use of implicit
-instantiation.  All of the container class templates that are defined
+instantiation. All of the container class templates that are defined
 in the src/util/containers directory, such as DArray and FSArray, are
 implicit templates.
 
@@ -87,34 +92,34 @@ organizing the code for an implicit class template in either of two ways:
 
 </ol>
 Case 1 is the most common way of organizing files for a class template,
-as recommended in most C++ textbooks and other instructional material.  
+and is recommended in most C++ textbooks and other instructional material.  
 
 In case 2, the header file must contain a C/C++ preprocessor "#include" 
-directive that includes the .tpp file. The include statement must appear
-after the class template definition, and is usually is placed at or near 
-the end of the header file. The effect is to create a translation unit 
-as seen by the compiler that is equivalent to the header file used in
-case 1.
+directive that includes the associated .tpp file. The include statement 
+must appear after the class template definition, and is usually is placed 
+at or near the end of the header file. The effect is to create a 
+translation unit as seen by the compiler that is equivalent to the header 
+file used in case 1.
 
 \section developer_template_explicit_exp_sec Explicit class templates
 
 The source code for the PSCF programs for periodic functions contains many
 class templates for which there exist only a few valid choices of values
-for the template parameters, and thus only a few possible valid template
-specializations. Most such classes are written as "explicit" class 
+for the template arguments, and thus only a few possible valid template
+specializations. Such classes are usually written as "explicit" class 
 templates, which are designed to be compiled by explicit instantiation.
 
-The code required to use an explicit class template generally involves 
-the following components:
+The code for an explicit class template generally involves the following 
+components:
 
   - A class template definition, which includes declarations for all
     member functions. 
 
-  - Explicit instantiations declarations for all required specializations
-
   - Definitions of inlined class template member functions
 
   - Definitions of non-inlined class template member functions
+
+  - Explicit instantiations declarations for all required specializations
 
   - Explicit instantiation definitions for all required specializations
 
@@ -129,8 +134,8 @@ In PSCF, code for most explicit class templates is organized as follows:
 
   - One or more compilable \*.cpp and/or \*.cu source files include 
     the \*.tpp implementation file (and thus indirectly include the 
-    header file), and contain explicit specialization definitions 
-    for all required template specializations.
+    header file), and contain explicit specialization definitions for 
+    all required template specializations.
 
 Placing explicit specialization declarations for all required 
 specializations in the header file guarantees that implicit instantiation
@@ -149,7 +154,7 @@ code files associated with the class template Pscf::Basis.
 
 The header file src/pscf/crystal/Basis.h contains a definition of the 
 class template Pscf::Basis, definitions of a few inline functions, and 
-explicit specialization declarations.  The key contents of this file, in 
+explicit specialization declarations.  The contents of this file, in 
 skeleton form, look like this:
 \code
 #ifndef PSCF_BASIS_H
@@ -194,12 +199,12 @@ namespace Pscf {
 
 }
 \endcode
-Note that the implementation file for an explicit class template must 
-include the header file, as shown in the above example. Usage for an 
-implicit class template template would instead require the header file 
-to include the implementation file.
+Note that the template implementation file for an explicit class template 
+must include the header file, as shown in the above example. Usage for an 
+implicit class template template would instead require the header file to 
+include the implementation file.
 
-The compilable source file src/pscf/crystal/Basis.cpp includes the 
+The source file src/pscf/crystal/Basis.cpp includes the template
 implementation file Basis.tpp and contains explicit instantiation 
 definitions for D=1, D=2, and D=3:
 \code
@@ -219,8 +224,8 @@ namespace Pscf {
 The PSCF build system compiles the file src/pscf/crystal/Basis.cpp and
 places the resulting object code for the three specializations Basis<1>, 
 Basis<2> and Basis<3> in an object file named Basis.o. The contents of 
-this object file are then incorporated into the static library file 
-src/pscf/libpscf.a. 
+this object file are then incorporated into a static library file 
+src/pscf/libpscf.a .
 
 Separation of the code for this sort of class template into three files, 
 as in the above example, is common in PSCF but is not the only possible 

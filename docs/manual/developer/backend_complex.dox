@@ -80,12 +80,11 @@ real part and z.y represents the imaginary part.
 The typenames "cufftComplex" and "cufftDoubleComplex" are not used 
 directly in the PSCF source code. Instead, the types used by cufft for 
 real and complex numbers are referred to throughout PSCF by typename 
-aliases named cudaReal and cudaComplex that are defined in the file
-src/pscf/backend/cuda/cudaTypes.h. When PSCF is configured to use double 
-precision real numbers (which is the only configuration that is still
-being \ref developer_backend_precision "maintained" ), cudaReal is 
-defined to be an alias for double, and cudaComplex is an defined to 
-be an alias for cufftDoubleComplex. 
+aliases named cudaReal and cudaComplex that are defined in the file 
+src/pscf/backend/cuda/cudaTypes.h. In the standard configuration of PSCF, 
+which uses \ref developer_backend_precision_page "double precision" ), 
+cudaReal is defined to be an alias for double, and cudaComplex is an 
+defined to be an alias for cufftDoubleComplex. 
 
 The names cudaReal and cudaComplex are used throughout the PSCF source 
 code as names for the data types used by cuffft for real and complex 
@@ -94,8 +93,8 @@ as
 \code
    cudaComplex z;
 \endcode
-then struct members z.x and z.y represent the real and imaginary parts 
-of z, respectively.
+then struct data members z.x and z.y represent the real and imaginary 
+parts of z, respectively.
 
 The backend identifier class Pscf::CUT also defines a pair of typename
 aliases named Real and Complex. The definition of Pscf::CUT thus reads 

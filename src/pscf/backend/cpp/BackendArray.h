@@ -99,8 +99,8 @@ namespace Pscf {
       /**
       * Pseudo-assignment from a HostSendArray.
       *
-      * This function performs checks that the LHS and RHS arrays are 
-      * both allocated and associated with the same memory.  If this is 
+      * This function checks that the LHS and RHS arrays are both
+      * allocated and associated with the same memory.  If this is 
       * true, it destroys the association.  Otherwise, an Exception is 
       * thrown. On successful exit, this backend array retains sole 
       * ownership of the underlying C array, and the host array "other" 

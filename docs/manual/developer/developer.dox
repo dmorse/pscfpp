@@ -3,6 +3,9 @@
 \ref prdc_page  (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
 <BR>
 
+This chapter provides information about the PSCF source code and
+build system that is aimed at developers.
+
 <h2> Contents:</h2>
 
    <ol>
@@ -16,6 +19,20 @@
    <li> \subpage developer_backend_page </li>
    <li> \subpage developer_test_page </li>
    </ol>
+
+<h2> Conventions: </h2>
+
+The following typographical conventions are used in this chapter:
+
+  - **Directory names:** Directory names are usually written with 
+  a trailing slash, such as src/ or bld/ .
+
+  - **Filename patterns:** An asterisk (\*) is used as a wildcard 
+  character that can represent any string of characters. 
+
+For example, the pattern \*.h can thus represent any file name 
+that ends in extension .h, and a set of such files might be 
+concisely described as "*.h files".
 
 <BR>
 \ref prdc_page          (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;

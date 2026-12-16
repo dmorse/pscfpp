@@ -8,21 +8,19 @@
 * Distributed under the terms of the GNU General Public License.
 */
 
-#include <pscf/backend/cpp/BackendArray.h>  // base class
-#include <pscf/backend/cpp/CPT.h>          // backend identifier class
-#include <pscf/math/IntVec.h>              // member
+#include <pscf/backend/cpp/BackendArray.h>  // base class template
+#include <pscf/backend/cpp/CPT.h>           // template argument
+#include <pscf/math/IntVec.h>               // member
 
-// Forward declaration
+// Forward declarations
 namespace Pscf {
+   template <int D, class T> class RField;
    template <typename Data, class T> class HostSendArray;
 }
 
 namespace Pscf {
 
    using namespace Util;
-
-   // Declaration of primary class template
-   template <int D, class T> class RField;
 
    /**
    * Field of real double precision values on a regular mesh.
@@ -49,7 +47,7 @@ namespace Pscf {
       /**
       * Allocating constructor.
       *
-      * \param meshDimensions vector of numbers of grid points per direction
+      * \param meshDimensions  numbers of grid points in each direction
       */
       RField(IntVec<D> const & meshDimensions);
 
@@ -60,20 +58,20 @@ namespace Pscf {
       *
       *\param other the RField to be copied.
       */
-      RField(const RField<D,CPT>& other);
+      RField(RField<D,CPT> const & other);
 
       /**
-      * Destructor.
+      * Destructor (default).
       */
       ~RField() override = default;
 
       /**
-      * Assignment operator.
+      * Copy assignment operator.
       *
       * If this Field is not allocated, allocates and copies all elements.
       *
       * If this and the other Field are both allocated, the capacities must
-      * be exactly equal. If so, this method copies all elements.
+      * be equal. If so, this function copies all elements.
       *
       * \param other  the RHS RField
       */
@@ -82,8 +80,8 @@ namespace Pscf {
       /**
       * Pseudo-assignment from an associated HostSendArray.
       *
-      * This function simply calls the corresponding assignment operator
-      * of the BackendArray base class, then returns this RFieldDft object.
+      * This function calls the corresponding pseudo-assignment operator
+      * of the BackendArray base class, then returns this RField object.
       *
       * \throw Exception if other (RHS) is not allocated
       * \throw Exception if other (RHS) is not associated with this (LHS)
@@ -95,29 +93,53 @@ namespace Pscf {
       /**
       * Allocate the underlying C array for values on a regular mesh.
       *
-      * \throw Exception if the RField is already allocated.
+      * On entry, this object may not be allocated.  After exit, 
+      * isAllocated() and isOwner() return true, while isAssociated() 
+      * return false.
+      *
+      * \throw Exception if this RField is already allocated.
       *
       * \param meshDimensions vector of numbers of grid points per direction
       */
       void allocate(IntVec<D> const & meshDimensions);
 
       /**
-      * Deallocate memory and return to empty state.
+      * Deallocate memory and return to unallocated state.
+      *
+      * After exit, isAllocated(), isOwner(), and isAssociated() will
+      * all return false.
+      *
+      * \throw Exception if this object does not own data
       */
       void deallocate() override;
 
       /**
-      * Associate this object with a slice of another BackendArray.
+      * Associate this RField with an array owned by another container.
       *
-      * \throw Exception if the array is already allocated.
+      * On entry, this object may be not be allocated, i.e., it must
+      * not have data that it either owns or references.  After exit,
+      * isAllocated() and isAssociated() return true, while isOwner()
+      * returns false.
       *
-      * \param arr parent array that owns the data
-      * \param beginId index in the parent array at which this array starts
-      * \param meshDimensions number of grid points in each dimension
+      * \throw Exception if this is allocated on entry
+      * \throw Exception if other array is not a data owner on entry
+      *
+      * \param other  parent array that owns the data
+      * \param beginId  index in other array at which this array starts
+      * \param meshDimensions  number of grid points in each dimension
       */
-      void associate(BackendArray<double,CPT>& arr, 
-		     int beginId,
+      void associate(BackendArray<double,CPT>& other, int beginId,
                      IntVec<D> const & meshDimensions);
+
+      /**
+      * Destroy an association with another BackendArray.
+      *
+      * After exit, isAllocated(), isOwner(), and isAssociated() all
+      * return false.
+      *
+      * \throw Exception if isAssociated() is false on entry
+      */
+      void dissociate();
 
       /**
       * Return mesh dimensions by constant reference.
@@ -133,8 +155,6 @@ namespace Pscf {
       template <class Archive>
       void serialize(Archive& ar, const unsigned int version);
 
-      using BackendArray<double,CPT>::dissociate;
-
    private:
 
       // Vector containing number of grid points in each direction.
@@ -145,6 +165,9 @@ namespace Pscf {
 
       // Make private to prevent association without mesh dimensions.
       using BackendArray<double,CPT>::associate;
+
+      // Make private to prevent association without mesh dimensions.
+      using BackendArray<double,CPT>::dissociate;
 
       // Make private to prevent assignment without mesh dimensions.
       using BackendArray<double,CPT>::operator =;
@@ -164,7 +187,7 @@ namespace Pscf {
    template <int D>
    template <class Archive>
    void RField<D,CPT>::serialize(Archive& ar,
-		                        const unsigned int version)
+                                 const unsigned int version)
    {
       FftwDRArray<double>::serialize(ar, version);
       ar & meshDimensions_;
