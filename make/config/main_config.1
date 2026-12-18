@@ -1,49 +1,39 @@
 #=========================================================================
 # file: $(BLD_DIR)/config.mk
 #
-# This makefile fragment is the main configuration file for the PSCF
-# build system.  A copy of this file is included by all other makefiles. 
-# This file is installed by the "configure" script, and may be edited 
-# by the user as needed. Copies of this file are installed in the src/
+# This makefile fragment is the main configuration file for the PSCF build
+# system.  A copy of this configuration file is included by every makefile. 
+# This file is created by the "configure" script, and then may be edited 
+# by the user as needed. Copies of this file are installed in the src/ 
 # and bld/ directories. The copy in the src/ directory controls in-source 
-# compilation, in which intermediate files are created in the src/
-# directory tree. The copy in the bld/ directory controls out-of-source 
-# compilation, in which intermediate files are created in the bld/ 
-# directory.
+# compilation, in which intermediate files are created in the src/ directory
+# tree. The copy in the bld/ directory controls out-of-source compilation,
+# in which intermediate files are created in the bld/ directory.
 #
 # This file contains definitions of several types of makefile variables:
 # 
 #  - Variables ROOT_DIR, SRC_DIR, BLD_DIR, BIN_DIR and DAT_DIR define
-#    absolute paths for the pscf root directory and some of its 
+#    absolute paths for the PSCF root directory and some of its 
 #    subdirectories
 #
-#  - A variable UTIL_DEBUG that, if defined, enables conditional
-#    compilation of additional run-time validity checks
+#  - Variables UTIL_DEBUG, PSCF_CUDA, and PSCF_CPP control conditional
+#    compilation of associated optional features.
+#    
+#  - The variables CXX and NVXX specify the names of the C++ and CUDA C++
+#    compiler commands, respectively.
 #
-#  - A variable PSCF_CUDA that, if defined, enables compilation of code
-#    that uses a GPU backend programmed in CUDA C++.
-#
-#  - A variable PSCF_CPP that, if defined, enables compilation of code
-#    that uses a serial backend programmed in standard C++.
-#
-#  - Several variables that specify the names of the C++ and CUDA C++
-#    compilers, and command line options passed to both compilers.
+#  - The variables INCLUDES, CPPFLAGS, CXXFLAGS, and NVXXFLAGS define
+#    command line option strings that are passed to compilers.
 # 
-#  - Variables MAKEDEP and MAKEDEP_CUDA that give names for scripts used
-#    to automatically generate dependency files.
-#
-# The setopts script in the src/ or bld/ directory may be used to define
-# or undefine UTIL_DEBUG, PSCF_CUDA and PSCF_CPP from the command line.
 #=========================================================================
 # Variables that define absolute directory paths
 #
-# In the config.mk file installed in each build directory (src/ or bld/), 
-# values of these variables are set by the configure script, and should
-# usually not need to be modified by users. If the pscf root directory
-# is moved, however, one must rerun the configure script to reset these 
-# variables.
+# The values of ROOT_DIR and BLD_DIR are set by the configure script, 
+# and should generally not need to be edited by users. If the pscf root 
+# directory is moved, however, one should rerun the configure script to 
+# reset these path variables. 
 
-# Absolute path to the pscfpp/ root directory
+# Absolute path to the PSCF root directory
 ROOT_DIR=PWD
 
 # Path to the build directory (location for intermediate files).
@@ -60,20 +50,7 @@ BIN_DIR=$(ROOT_DIR)/bin
 DAT_DIR=$(ROOT_DIR)/data
 
 #======================================================================
-# Search path for header file includes
-#
-# The INCLUDES variable use the -I compiler option to define a list 
-# of non-standard directories in which the preprocessor should look for 
-# included header files, in addition to standard system directories. The 
-# initial value given below instructs the compiler to search the PSCF
-# src/ directory for included headers. Other directories may be added to 
-# this search path in the remainder of this file and in the patterns.mk
-# files in each namespace level directory.
-
-INCLUDES= -I $(SRC_DIR)
-
-#======================================================================
-# Conditional compilation of debugging.
+# Conditional compilation of debugging checks.
 
 # Defining UTIL_DEBUG enables extra run-time validity tests.
 #UTIL_DEBUG=1
@@ -82,26 +59,25 @@ INCLUDES= -I $(SRC_DIR)
 # definition, by entering "./setopts -d1" to enable debugging (uncomment) 
 # or "./setopts -d0" to disable (comment out).
 #======================================================================
-# Conditional compilation of code that uses a CPU backend.
+# Conditional compilation of pscf_rpc.
  
 # Defining PSCF_CPP enables compilation of code that uses a serial C++
-# backend that uses conventional CPU hardware, which is used to construct
-# the pscf_rpc executable.
+# backend and that is only used by the pscf_rpc executable. If PSCF_CPP
+# is not defined, the pscf_rpc executable is not built. 
 PSCF_CPP=1
  
-# Note: The setopts script may be used to uncomment or comment out 
-# this definition, by entering "./setopts -c1" to enable (uncomment) 
-# or "./setopts -c0" to disable (comment out) compilation of the 
-# relevant C++ files.
+# Note: The setopts script may be used to uncomment or comment out this
+# definition, by entering "./setopts -c1" to enable (uncomment) or
+# "./setopts -c0" to disable (comment out) construction of pscf_rpc.
 #======================================================================
-# Conditional compilation of CUDA code.
+# Conditional compilation of CUDA code and pscf_rpg.
  
-# Defining PSCF_CUDA enables compilation of code that uses a CUDA backend
-# that uses a GPU. If PSCF_CUDA is not defined, no CUDA code is compiled,
-# and the pscf_rpg executable is not built. 
+# Defining PSCF_CUDA enables compilation of CUDA code and construction
+# of the pscf_rpg executable.
 #PSCF_CUDA=1
  
 # Note: The setopts script may be used to uncomment or comment out this
 # definition, by entering "./setopts -u1" to enable (uncomment) or 
-# "./setopts -u0" to disable (comment out) compilation of CUDA files.
+# "./setopts -u0" to disable (comment out) compilation of CUDA code
+# and construction of pscf_rpg.
 #======================================================================

@@ -34,19 +34,19 @@ mangled form of the directory name is also used as a prefix in the
 names of several other related makefile variables, as discussed below.
 
 <b>Example </b>: The source list file src/pscf/chem/sources.mk in the
-directory src/pscf/chem defines a variable 
+directory src/pscf/chem/ defines a variable 
 named
 \verbatim
 pscf_chem_CPP
 \endverbatim
-Here, the directory path pscf/chem, defined relative to the src 
+Here, the directory path pscf/chem/, defined relative to the src/
 directory, has been converted into the name string pscf_chem_ . 
 
 The value of the variable [directory]_CPP is a list of paths to all 
 compilable C++ sources files with filename extension \*.cpp that are 
 located in the directory tree rooted at the relevant directory. Each 
 path in such a list must be given as a relative path, defined 
-relative to the root of the src directory tree.
+relative to the root of the src/ directory tree.
 
 The source list file in each directory that contains any \*.cu CUDA C++ 
 files also defines an analogous variable whose value is a list of all 
@@ -59,9 +59,9 @@ in which "[directory]" denotes a mangled form fo the directory name of
 the same form as that used to construct the [directory]_CPP variable.
 The value of this variable is a list of paths to \*.cu CUDA C++ files
 in the relevant directory tree, in which all paths are defined relative 
-to the src directory.
+to the src/ directory.
 
-If a directory within the src directory tree contains both standard 
+If a directory within the src/ directory tree contains both standard 
 \*.cpp C++ files and \*.cu CUDA C++ files, then the source file list 
 in that directory will define two different makefile variables, with 
 suffixes _CPP and _CU, that contain lists of these two different types 
@@ -94,9 +94,9 @@ In the value of an object file list variables, paths to objects files
 are all given as absolute paths to files that are located in the 
 relevant build directory (i.e., either src/ or bld/). Note that 
 this is different from the convention used for source file lists, 
-for which the relevant files are always located in the src directory
+for which the relevant files are always located in the src/ directory
 tree, and for in which the path to each file is given as a relative 
-path, defined relative to the root of the src directory tree. 
+path, defined relative to the root of the src/ directory tree. 
 
 If a directory contains both standard \*.cpp C++ files and \*.cu CUDA 
 C++ files, and the build system is configured to compile CUDA code, then 
@@ -177,7 +177,7 @@ used to construct the corresponding *_OBJS object file list.
 
 In the remainder of this page, we discuss examples of several different
 types of sources.mk source list files. We consider examples that are in 
-directories located at three different levels of the src directory tree:
+directories located at three different levels of the src/ directory tree:
 
    - Directories that do not contain any enclosed subdirectories, 
      and that are not namespace-level directories.
@@ -185,7 +185,7 @@ directories located at three different levels of the src directory tree:
    - Directories that contain enclosed subdirectories, but that are not 
      namespace-level directories.
 
-   - Namepace-level subdirectories of the src directory
+   - Namepace-level subdirectories of the src/ directory
 
 \subsection developer_build_list_example1_sub Directories with no enclosed subdirectories
 
@@ -193,13 +193,13 @@ The lowest level type of source list files occur in directories that
 contain source files, but do not contain any enclosed subdirectories, and 
 that are not namespace-level directories. In what follows, we display and 
 discuss two examples of such source list files. The first example shows
-the source list file in a subdirectory of the src/pscf directory that 
+the source list file in a subdirectory of the src/pscf/ directory that 
 contains only standard \*.cpp C++ source files.  The second example
-shows the sources.mk for a subdirectory of the src/rp directory that 
+shows the sources.mk for a subdirectory of the src/rp/ directory that 
 contains both \*.cpp and \*.cu files. 
 
 <b> Example 1 </b>: As a first example, we show the contents of the 
-sources.mk file in the directory src/pscf/chem. This is a directory with 
+sources.mk file in the directory src/pscf/chem/ . This is a directory with 
 no enclosed subdirectories that contains \*.cpp C++ files, but no \*.cu 
 CUDA C++ files :
 \verbatim
@@ -230,7 +230,7 @@ next line. Lines 2 - 12 of this example thus assign a value to pscf_chem
 that is simply a list of relative file paths separated by spaces. 
 
 The value assigned to pscf_chem_CPP in this example is a list of all of 
-the compilable \*.cpp files in the relevant directory, src/pscf/chem.  
+the compilable \*.cpp files in the relevant directory, src/pscf/chem/.  
 Note that all paths in this source file list are given as relative paths, 
 defined relative to the src/ directory.
 
@@ -263,55 +263,35 @@ in the source file list.
 
 <b> Example 2 </b>: As a second example, we consider the contents 
 of the sources.mk file in directory src/rp/fts/brownian/, which is
-a lower level subdirectory of the src/rp namespace-level directory.
+a lower level subdirectory of the src/rp/ namespace-level directory.
 
-The src/rp directory is somewhat special in that it contains both 
-standard C++ \*.cpp files that are used to construct the pscf_rpc 
-program and closely analogous \*.cu CUDA C++ files that are used 
-to construct the pscf_rpg program.  Throughout this directory tree, 
-\*.cpp and \*.cu source files exist as pairs of files with the 
-same base name but different suffixes. For example, the directory
-src/rp/fts/brownian contains a pair of files named LMBdStep.cpp 
-and LMBdStep.cu, with the same base LMBdStep but different file
-name suffixes. Each of the two files in each such pair contains
-code that explicitly instantiates different specializations of 
-a common class template, in which shared base name is the name of 
-the class template. These different specializations of each such 
-class template are designed to use different hardware.
+The src/rp/ and its subdirectories each contains both standard C++ \*.cpp 
+files that are used to construct the pscf_rpc program and closely analogous
+\*.cu CUDA C++ files that are used to construct the pscf_rpg program.  
+Throughout this directory tree, \*.cpp and \*.cu source files usually
+appear as pairs of files with the same base name but different file name 
+suffixes.  For example, the directory src/rp/fts/brownian/ contains a pair 
+of files named LMBdStep.cpp and LMBdStep.cu, with the same base LMBdStep 
+but different suffixes. Each of the two files in each such pair contains 
+code that explicitly instantiates different specializations of a common 
+class template, in which the shared base name is the name of the class 
+template, while these two different specializations use different 
+hardware.  The conventions used by PSCF to support the use of either 
+C++ or CUDA computational "backends" are discussed in much greater detail 
+\ref developer_backend_page "elsewhere".  We focus here on how these
+conventions affects the structure of the source list files in the src/rp 
+directory.
 
-For concreteness, consider the the two files named LMBdStep.cpp 
-and LMBdStep.cu in directory src/rp/fts/brownian. These two files 
-instantiate different specializations of a class template named 
-LMBdStep. The implementation of this class template, which is 
-define in a file named LMBdStep.tpp, defines an algorithm for 
-the Leimkuhler-Matthews Brownian dynamics step algorithm used in 
-PS-FTS simulations. The file LMBDStep.cpp, which is compiled by 
-a standard C++ compiler, explicitly instantiates several 
-specialization of the LMBDStep class template that use standard
-CPU hardware, and that used as part of the pscf_rpc executable.
-Specifically, LMBdStep.cpp instantiates three specializations
-of this template with different values for a template argument
-D=1, 2 and 3 that represents the dimension of space, but the 
-same value for a template argument T=Pscf::CPT that is used to 
-indicate the use of a C++ backend that uses standard hardware.
-The file BdStep.cu instead instantiates 3 specializations of 
-the LMBDStep template that are designed to be used as part of 
-the pscf_rpg program, and that is designed to use a GPU.
-
-Conditional compilation of the \*.cpp and \*.cu files in the src/rp 
+Conditional compilation of the \*.cpp and \*.cu files in the src/rp/ 
 directory tree is controlled by the makefile variables PSCF_CPP and 
 PSCF_CUDA that are introduced in the relevant config.mk configuration
 file. These two variables also control construction of the pscf_rpc 
 and and pscf_rpg programs, respectively.  The \*.cu files in the 
-src/rp directory tree are all compiled if and only if PSCF_CUDA is 
+src/rp/ directory tree are all compiled if and only if PSCF_CUDA is 
 defined, thus enabling construction of the pscf_rpg program. The 
-\*.cpp files in this directory tree are all compiled if and only if 
-PSCF_CPP is defined, thus enabling construction of the pscf_rpc 
+\*.cpp files in this directory tree are instead compiled if and only 
+if PSCF_CPP is defined, thus enabling construction of the pscf_rpc 
 program.  
-
-The conventions used by PSCF to support the use of either C++
-or CUDA computational "backends" are discussed in much greater 
-detail \ref developer_backend_page "elsewhere". 
 
 The content of the file src/rp/fts/brownian/sources.mk is shown
 below as an example:
@@ -349,23 +329,23 @@ endif
 \endverbatim
 The first two lines of this file initialize the object file list
 rp_fts_brownian_OBJS and dependency file lists rp_fts_brownian_DEPS
-variables to empty strings. The remainder of the file contains two 
-blocks that are each executed only if a make variable or PSCF_CPP 
-or PSCF_CUDA is defined. Each of these blocks conditionally 
-processes names of a single type of source file.
+variables to empty strings. The remainder of the file contains two blocks 
+that are each executed only if a make variable or PSCF_CPP or PSCF_CUDA 
+is defined.
 
-The block that is executed only if PSCF_CPP is defined creates a 
-source list rp_fts_brownian_CPP that contains relative paths to all 
-of the \*.cpp C++ files in this directory. This is followed by two 
-commands that add the absolute paths to corresponding object and 
-dependency files to the object and dependency file lists.
+The block that is executed only if PSCF_CPP is defined creates a source 
+list rp_fts_brownian_CPP that contains relative paths to all of the 
+\*.cpp C++ files in this directory. This is followed within this block
+by two commands that add the absolute paths to the corresponding object 
+and dependency files to the object and dependency file lists 
+rp_fts_brownian_OBJS and rp_fts_brownian_DEPS, respectively
 
-The block that is executed only if PSCF_CUDA is defined instead 
-creates a source list rp_fts_brownian_CUDA that contains relative paths 
-to all of the \*.cu CUDA files in this directory. The definition of
-this variable is followed within this block by two commands that add 
-paths to the corresponding object and dependency files to the object 
-and dependency file lists.
+The block that is executed only if PSCF_CUDA is defined instead creates 
+a source list rp_fts_brownian_CUDA that contains relative paths to all 
+of the \*.cu CUDA files in this directory. The definition of this variable 
+is followed within this block by two commands that add paths to the 
+corresponding object and dependency files to the object and dependency 
+file lists.
 
 \subsection developer_build_list_example2_sub Directories with subdirectories (not namespace-level)
 
@@ -382,7 +362,7 @@ included files.
 
 <b> Example </b>:
 Here is the content of the file src/rp/fts//sources.mk in a directory
-src/rp/fts that contains several subirectories, but that is not a
+src/rp/ft/s that contains several subirectories, but that is not a
 namespace-level directory:
 
 \verbatim
@@ -422,7 +402,7 @@ rp_fts_DEPS= \
 \endverbatim
 The first section of this file is a set of include directives that
 include the contents of the sources.mk files from all subdirectories 
-of src/rp/fts. The make "include" directive is analogous to the C/C++ 
+of src/rp/fts/ . The make "include" directive is analogous to the C/C++ 
 \#include preprocessor command, and simply instructs the make command
 to paste the contents of another file into the current file, verbatim.
 
@@ -432,17 +412,17 @@ concatenating the values of the corresponding _OBJS and _DEPS variables
 defined for all of the enclosed subdirectories.  This yields a value for 
 rp_fts_OBJS that is a list of absolute paths to all object files that 
 will be created by compiling all of the source files in all 
-subdirectories of src/rp/fts.  The corresponding value for rp_fts_DEPS 
+subdirectories of src/rp/fts/ .  The corresponding value for rp_fts_DEPS 
 is a list of all of the associated dependency files.
 
 \subsection developer_build_list_example3_sub Namespace-level directories
 
 The sources.mk file in each the namespace-level subdirectory of 
-src contains an additional rule to construct a static library, in 
+src/ contains an additional rule to construct a static library, in 
 addition to code that constructs source and object file lists.
 
 <b> Example </b> : Here is the content of the file src/rp/sources.mk
-located in the src/rp namespace-level directory
+located in the src/rp/ namespace-level directory
 
 \verbatim
 #-----------------------------------------------------------------------
@@ -497,7 +477,7 @@ exists only in namespace-level directories.
 
 The path to the static library file is given by the value of the variable
  \$(rp_LIB). This is assigned a value \$(BLD_DIR)/rp/librp.a that gives
-the absolute path to a file named librp.a in the rp subdirectory of the
+the absolute path to a file named librp.a in the rp/ subdirectory of the
 relevant build directory.
 
 The rule to construct the library constructs the target file \$(rp_LIB) by 
@@ -507,7 +487,7 @@ name of the archiver program that is used for this purpose.  The value of
 \$(AR) is defined in the config.mk file in the build directory. By default,
 \$(AR) is set to "ar", which is the name of the standard unix archiver.  
 
-The sources.mk file in every other namespace-level directory of src
+The sources.mk file in every other namespace-level directory of src/
 defines an analogous rule for constructing a library file. 
 
 <BR>

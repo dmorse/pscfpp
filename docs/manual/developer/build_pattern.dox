@@ -5,16 +5,27 @@
 <BR>
 
 Each namespace-level subdirectory of the src/ directory has a makefile
-fragment named "patterns.mk". This file defines several pattern rules
-used to create targets in the corresponding directory of the bld
-directory.
+fragment named "patterns.mk". This file defines pattern rules that are
+used to compile source files located within that namespace level 
+directory. In directories that contain both C++ files with file name
+suffix .cpp and CUDA C++ files with suffix .cu, slightly different 
+pattern rules are defined for processing these different types of 
+source file. 
 
+The patterns.mk file in each namespace level directory of src/ is 
+included by all makefiles in that directory and in the corresponding
+subdirectory of the bld/ directory.  All of these makefiles also include 
+the config.mk configuration file located in the enclosing build directory 
+(i.e., either src/ or bld/) and the sources.mk files located in the same 
+namespace-level directory and any others upon which it depends. For 
+example, the file bld/rp/makefile includes the file bld/config.mk and 
+the sources.mk files located in the src/rp/, src/pscf/ and src/pscf/
+directories. Some makefile variables that used in the patterns.mk 
+files are assigned values in these other makefile fragments.
 
 \section developer_build_pattern_example_sec Example
 
-As an example, here is the body of the file src/rpc/patterns.mk that
-controls compilation of files located in the src/rpc namespace-level
-directory
+As an example, the body of the file src/rp/patterns.mk is shown below:
 \verbatim
 #-----------------------------------------------------------------------
 # Variables used in pattern rules
@@ -25,7 +36,7 @@ PSCF_LIBS=$(rp_LIB) $(pscf_LIB) $(util_LIB)
 # List of all libraries needed in src/rp (including external libraries)
 LIBS=$(PSCF_LIBS)
 
-# Add header include and ibrary paths to Gnu scientific library (GSL)
+# Add header include and library paths to Gnu scientific library (GSL)
 INCLUDES+=$(GSL_INC)
 LIBS+=$(GSL_LIB)
 
@@ -56,38 +67,35 @@ TEST_CUDA_DIR=$(SRC_DIR)/rp/tests/cuda
 # Note: Creates a *.d dependency file as a side effect 
 $(BLD_DIR)/%.o:$(SRC_DIR)/%.cpp
 	@SDIR=$$(dirname "$@"); if [ ! -d "$$SDIR" ]; then mkdir -p "$$SDIR"; fi
-	$(CXX) $(CPPFLAGS) $(INCLUDES) $(CXXFLAGS) -c -o $@ $<
+	$(CXX) $(INCLUDES) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
 	$(MAKEDEP) $(MAKEDEP_CMD) $(MAKEDEP_ARGS) $<
 
 # Pattern rule to compile *.cu CUDA source files in src/rp
-# Note: Creates a *.d dependency file as a side effect 
 $(BLD_DIR)/%.ou:$(SRC_DIR)/%.cu
 	@SDIR=$$(dirname "$@"); if [ ! -d "$$SDIR" ]; then mkdir -p "$$SDIR"; fi
-	$(NVXX) $(CPPFLAGS) $(INCLUDES) $(NVXXFLAGS) -c -o $@ $<
+	$(NVXX) $(INCLUDES) $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
 	$(MAKEDEP_CUDA) $(MAKEDEP_CUDA_CMD) $(MAKEDEP_ARGS) $<
 
 
 \endverbatim
-
-This file is divded into two main sections. The first section defines
-several variables that are used in pattern rules, and the second defines
-several pattern rules.
+This example file is divded into two main sections. The first section 
+defines several variables that are used in pattern rules, while the 
+second defines the actual pattern rules. These sections are discussed
+separately below.
 
 \section developer_build_pattern_var_sec Makefile variable definitions
 
-The first part of this file defines several variables that are used in
-pattern rules and in makefiles that include this patterns.mk file. Among 
-these variables are:
+The first part of a patterns.mk file defines or extends several variables 
+that are used to define the pattern rules. Among these variables are:
 
    - PSCF_LIB : List of paths to relevant static libraries that are
-     created by the PSCF build system
+     created by the PSCF build system.
 
-   - LIBS : A list of search paths or names for all relevant binary 
-     library files, including any relevant external libraries in 
-     addition to those that are created by PSCF
+   - LIBS : A list of paths or search paths for all relevant library 
+     files, including any relevant external libraries.
 
    - INCLUDES : A list of paths to non-standard directories that should
-     be searched for header files for external libraries
+     be searched for header files.
 
    - MAKEDEP_ARGS : A list of options that is passed to a python script
      that is used to construct dependency files.
@@ -97,126 +105,139 @@ Several of these variables are discussed in more detail below.
 <b> PSCF_LIB </b>: The variable PSCF_LIB is constructed by concatenating
 values of variables such as \$(util_LIB), \$(pscf_LIB), etc. that
 contain absolute paths to static library files that are created by the
-PSCF build system. Each of these variables is defined in a sources.mk
-file is located in the same namepace-level directory as the source files
-that are compiled to create the relevant library. The value of PSCF_LIBS 
-that is defined in the patterns.mk file in each namespace-level directory 
-only includes libraries associated with that namespace-level directory 
-and other such directories that it depends upon. In this example, the 
-value of PSCF_LIB thus contains paths to libraries associated with the 
-util, pscf, and rp namespace-level directories, but not with the r1 
-program-level directory.
+PSCF build system. Each variable that represents the name of library
+that is created by the PSCF build system is defined in the sources.mk 
+file that is located in the associated namespace-level directory.
 
-<b> LIBS </b>: The variable LIBS is created by initializing its value
-to PSCF_LIB, and then adding makefile variables that contain compiler
-options to add names of external libraries that should also be linked
-to create executable files. The choice of which external libraries
-need to be included depends whether the PSCF_CUDA macro is defined,
-thus enabling compilation of CUDA code and building of pscf_rpg, and
-whether PSCF_CPP is defined, thus enabling the building of the 
-pscf_rpc serial C++ program
+The value of PSCF_LIBS that is defined in the patterns.mk file in 
+each namespace-level directory only includes libraries located in the
+same namespace-level directory and in other namespace-level directories 
+that it depends upon. In this example, the value of PSCF_LIB thus 
+contains paths to libraries associated with the util/, pscf/, and 
+rp/ namespace-level directories, but not the library associated with 
+the r1/ directory. 
 
-In an environment in which PSCF_CPP is defined but PSCF_CUDA is not,
-the final value of LIBS would be given by the concatenation
+<b> LIBS </b>: The variable LIBS contains a list of all libraries that
+should be linked to construct an executable, and other options that
+should be passed to a linker. It is created by assigning an initial
+value equal to $(PSCF_LIB), and then adding values of makefile 
+variables that contain compiler options to add names of an other
+required external libraries.  The choice of which external libraries 
+need to be linked may depend on whether the PSCF_CUDA and PSCF_CPP 
+variables are defined: The FFTW library is linked only if PSCF_CPP 
+is defined, and the cufft library is linked only if PSCF_CUDA is 
+defined.
+
+In an environment in which PSCF_CPP is defined but PSCF_CUDA is not, 
+the final value of LIBS would be given by a concatenation
 \verbatim
 LIBS = $(PSCF_LIBS) $(GSL_LIB) $(FFTW_LIB)
 \endverbatim
 Here $(GSL_LIB) and $(FFTW_LIB) are compiler options that link to the 
-GSL and FFTW libraries, respectively. Values of these variables are set 
-in the config.mk file, and are usually constructed using the -l compiler 
-option to link to specific libraries, and the -L option to add additional 
-directories in which to search for library files.  For example, the 
-variable FFTW_LIB is normally assigned a value
+GSL and FFTW libraries, respectively. Values of these variables are 
+assigned in the config.mk file. Their values are usually constructed 
+using the -l compiler option to instruct the compiler link to a specific 
+library. When needed, this may be supplemented by use of the -L option 
+to add an additional directory to the search path used to search for 
+library files. For example, the variable FFTW_LIB is assigned a value
 \verbatim
 FFTW_LIB=-lfftw3
 \endverbatim
-by default on a standard linux system.
+by default on a standard linux system. This value is appropriate if
+the library file for FFTW version 3 has a base name libfftw3, and
+if it is installed in a standard location that the compiler always
+searches for library files, such as /usr/local/lib.
 
-<b> INCLUDES </b>: The variable INCLUDES may contain compiler options
-that add paths to non-standard directories that should be searched for
-header files that are included into PSCF source code files via C
-preprocessor \#include directives.  The PSCF makefile system is always
-configured to search the PSCF src/ directory for header files that are
-part of the PSCF package, by including the string "-I $(SRC_DIR)" in 
-the value of the CPPFLAGS variables that is set in the config.mk file. 
-The INCLUDES variable thus only needs to contains options that direct
-the compiler to search additional directories for header files for
-external libraries that are located in non-standard locations. The 
-INCLUDES variable is initialized to an empty string in the config.mk 
-file, and is then completed within each patterns.mk file by appending
-options to add search paths for directories containing header files 
-for particular libraries.  In the above example, the final value of 
-INCLUDES is given by a concatenation
+<b> INCLUDES </b>: The variable INCLUDES contains compiler options
+that add non-standard directories to the list of directories that 
+the compiler should search for header files that are included into 
+PSCF source code files via C preprocessor \#include directives. 
+Names of such directories are given as arguments of the compiler 
+"-I" option.  The value of INCLUDES is initialized in each config.mk 
+file by a line that defines
+\code
+INCLUDES=-I $(SRC_DIR)
+\endcode
+This instructs the compiler to search the PSCF src/ directory for
+header files. The value of INCLUDES may be extended in a patterns.mk 
+file to add options that add any additional directories that should 
+be searched for header files required by external libraries.  For
+example, when PSCF_CPP is defined but PSCF_CUDA is not, the final 
+value of INCLUDES in the above example would be given by a 
+concatenation
 \verbatim
-INCLUDES = $(GSL_INC) $(FFTW_INC)
+INCLUDES =-I $(SRC_DIR) $(GSL_INC) $(FFTW_INC)
 \endverbatim
-The value of each variable such as GSL_INC and FFTW_INC may contain
-an option to add a non-standard directory that contains any required
-header files for an associated library (e.g., the Gnu scientific 
-library or the FFTW library) to the list of directories that will 
-be searched by the preprocessor. Alternatively, such a variables be 
-set to an empty string if all header files for the associated library
-are installed in a standard location such as /usr/include or 
-/usr/local/include that the compiler searches by default. 
+in which $(GSL_INC) and $(FFW_INC) are strings that are defined in
+the config.mk file which may be used to add header search paths 
+containing headers for the GSL and FFTW libraries. 
 
-Values for variables such as GSL_INC and FFTW_INC are assigned in the 
-config.mk file in each build directory.  For example, on an Apple 
-laptop on which version 2.8 of the Gnu Scientific Library (GSL) 
-library was installed by homebrew, the command
+Values of variables such as $(GSL_INC) and $(FFTW_INC) may be empty 
+strings on systems in which the relevant header files are placed in 
+a standard location such as /usr/include or /usr/local/include that 
+are included in the compiler header search path by default. 
+Alternatively, they may be assigned values that use the -I option 
+to add nonstardard directories to the header search path.  For 
+example, on an Apple laptop on which version 2.8 of the 
+Gnu Scientific Library (GSL) library is installed by the homebrew
+package manager in a directory /opt/homebrew/Cellar/gsl/2.8/, the 
+definition
 \verbatim
 GSL_INC=-I /opt/homebrew/Cellar/gsl/2.8/include
 \endverbatim
-might be used  to tell the compiler where to find header files for 
-a particular version of GSL.
+might be used  to tell the compiler where to find header files for
+that version of GSL in the include/ subdirectory of the installation
+directory.
 
-Use of GSL is simplified by the fact this package installs a utility
-named gsl-config that reports where different types of file were
-installed. This utility is used by the PSCF configure script to
+Note: Use of GSL is simplified by the fact the GSL package installs 
+a utility named gsl-config that reports where different types of file 
+were installed. This utility is used by the PSCF configure script to
 automatically generate the required paths. Paths related to the GSL
 package are thus usually set correctly in the config.mk files that
-are installed by the configure script.
+are created by the configure script.
 
 \section developer_build_pattern_cpp_sec Pattern Rule: Compiling C++ source files
 
-Each patterns.mk file defines pattern rules for creating object
-files by compiling *.cpp and/or *.cu source files.  Analogous 
-rules in different patterns.mk files have very similar structure.
 
-A pattern rule for compiling standard C++ source files always looks
-something like this:
+The pattern rule for compiling standard C++ source files is shown below.
+The rule used in other namespace level directories is similar.
 \verbatim
 $(BLD_DIR)/%.o: $(SRC_DIR)/%.cpp
     @SDIR=$$(dirname "$@"); if [ ! -d "$$SDIR" ]; then mkdir -p "$$SDIR"; fi
     $(CXX) $(CPPFLAGS) $(INCLUDES) $(CXXFLAGS) -c -o $@ $<
     $(MAKEDEP) $(MAKEDEP_CMD) $(MAKEDEP_ARGS) $<
 \endverbatim
-Pattern rules for compiling CUDA files are closely analogous, and will
-be discussed separately below.
 
 In this pattern rule, the symbol \% is a wildcard that represents a
 string that appears in the path for the target file that may also appear
 in one or more pre-requisites.  The rule shown above thus describes how to
 create a target object file in the build directory with a path of the form
 \$(BLD_DIR)\%.o by compiling a corresponding source file in the source
-directory with a path of the form \$(SRC_DIR)/\%.cpp, in which the symbol
+directory with a path of the form \$(SRC_DIR)/\%.cpp, where the symbol
 \% represents a string that appears in both paths. The shared part of
 these paths may include one or more directory separator symbols and the
-name or names of subdirectories of the src directory, as well as the base
-file name.  The PSCF bld directory is required to have the same internal
-directory structure as the src directory in order to allow this pattern
-rule to work correctly for out-of-source builds,
+name or names of subdirectories of the src/ directory, in addition to the 
+base file name.  The PSCF bld/ directory has the same internal directory 
+structure as the src/ directory in order to allow this pattern rule to 
+work correctly for out-of-source builds,
 
 The recipe of the rule shown above contains three lines with different
-purposes.  The first defines a sequence of shell command that checks if
-the directory in which the target should be installed exists, and attempts
-to create it if that directory does not yet exist. This part of the recipe
-is a convenience, and is not an essential part of the rule.  The second
-line of the recipe is the heart of the matter: This line is a shell command
-that invokes the compiler command, given by the makefile variable value
-\$(CXX), in order to compile the source file and create the object file
-target. The third line of the recipe calls a script, whose name is given
-by the variable value \$(MAKEDEP), that creates a corresponding
-dependency file with file name suffix .d.
+purposes. 
+
+   - The first line of the recipe defines a sequence of shell command 
+     that checks if the directory in which the target should be installed 
+     exists, and attempts to create it if that directory does not yet 
+     exist. This part of the recipe is a convenience, and is not an 
+     essential part of the rule.  
+
+   - The second line of the recipe is the heart of the matter: This line 
+     invokes the compiler command, given by the makefile variable value
+     \$(CXX), in order to compile the source file and create the object 
+     file target. 
+
+   - The third line of the recipe calls a script, whose name is given 
+     by the variable value \$(MAKEDEP), which creates a corresponding
+     dependency file with file name suffix .d.
 
 The two essential actions taken by this pattern rule are thus to compile
 the \*.cpp source file to create an \*.o object file, and to create a 
@@ -245,36 +266,29 @@ for compiling the source file:
 
 Values for the variables BLD_DIR, SRC_DIR, CXX, CPPFLAGS, and CXXFLAGS
 are all defined in the relevant config.mk configuration file. The value of
-the INCLUDES variable is initialized to an empty string in the config.mk
-file and then added to as needed within each patterns.mk file, as discussed
-above.
+the INCLUDES variable is initialized the config.mk file and then extended
+as needed within each patterns.mk file, as discussed above.
 
 Default values for some of these variables on a linux system, as assigned
 by the file make/compiler/linux-default are:
 \verbatim
   CXX = g++
-  CPPFLAGS = -I $(SRC_DIR) -D UTIL_CXX11
+  CPPFLAGS = -D UTIL_CXX11
   CXXFLAGS = -Wall --std=c++11 -O3
 \endverbatim
-The value of INCLUDES may be empty, or may contain options to add
-non-standard directories to the search path for included files, as
-discussed above.
+The "-D" compiler option is used to add options that define C/C++ 
+preprocessor macros to the value of CPPFLAGS, which defines options 
+that are used by the preprocessor. The definition of CXXFLAGS sets 
+options involving warning, C++ language standard and optimization 
+level that are used by the compiler after preprocessing.
 
-The option -I \$(SRC_DIR) in the value of \$(CPP_FLAGS) instructs the
-preprocessor to always search the PSCF src directory for header files.
-The design of the PSCF source code assumes that this option will
-always be present. This option allows the PSCF source code to use a
-path that is defined relative to the src directory to include a header
-file that is located anywhere in the PSCF src directory tree.
-
-The "-D" compiler option is used to define C/C++ preprocessor macros
-when calling the compiler.  The option "-D UTIL_CXX11" option is
-necessary because the src/util directory contains a few files that
-optionally compile code that uses features of C++11 language standard
-only if the preprocessor macro UTIL_CXX11 is defined. Most of the PSCF
-source code is designed to use the C++11 language standard, but a few
-older files in the util directory were designed to use C++99 by default
-and to use new features of C++11 only if this macro is defined.
+The option "-D UTIL_CXX11" option is included by default because the 
+src/util/ directory contains a few files that optionally compile code 
+that uses features of C++11 language standard only if the preprocessor 
+macro UTIL_CXX11 is defined. Most of the PSCF source code is designed 
+to use the C++11 language standard, but a few older files in the 
+src/util/ directory were designed to use C++99 by default and to use 
+new features of C++11 only if this macro is defined.
 
 If the makefile variable UTIL_DEBUG is defined, then an additional
 compiler option string "-D UTIL_DEBUG" will be appended to the end
@@ -320,9 +334,10 @@ file.
 
 \section developer_build_pattern_cuda_sec Pattern Rule: Compiling CUDA source files
 
-The patterns.mk files in the src/pscf and src/rp namespace level directories 
-also each contain a pattern rule for compiling CUDA C++ source files, with 
-file name suffix \*.cu. In both cases, this rule looks like this:
+The patterns.mk files in the src/pscf/ and src/rp/ namespace level 
+directories also each contain a pattern rule for compiling CUDA C++ source 
+files, with file name suffix \*.cu. In both cases, this rule looks like 
+this:
 \verbatim
 $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
     @SDIR=$$(dirname "$@"); if [ ! -d "$$SDIR" ]; then mkdir -p "$$SDIR"; fi

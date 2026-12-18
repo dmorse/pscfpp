@@ -5,11 +5,11 @@
 <BR>
 
 In order to add new features to PSCF, developers often need to add new
-compilable source files to the src directory. This page briefly explains
+compilable source files to the src/ directory. This page briefly explains
 how to add edit files used by the build system to tell the build system
 to compile any such new source files.
 
-Almost every subdirectory of the src directory tree contain a file named
+Almost every subdirectory of the src/ directory tree contain a file named
 "sources.mk". This file is a makefile fragment that is included into
 multiple makefiles. The purpose of each such file is to maintain a list
 of all of the *.cpp and *.cu files in that directory that should be
@@ -21,7 +21,7 @@ added to this list in the sources.mk file within the directory that
 contains the new source file.
 
 <b> Example 1 </b>:
-For example, consider the sources.mk file in the directory src/r1/iterator.
+For example, consider the sources.mk file in the directory src/r1/iterator/ .
 This directory contains source code files for several classes that
 implement different SCFT iteration algorithms that can used by the pscf_1d
 program, and a few related classses.  The relevant part of the sources file
@@ -39,16 +39,16 @@ In this statement, the string r1_iterator_ is the name of a makefile
 variable whose value is a space separated list of names of compilable
 source files in the relevant directory r1/iterator. The name of the
 corresponding variable defined in the sources.mk in each subdirectory
-of the src directory is given by mangled form of the path to that
-subdirectory from the src directory, in which the slash characters that
+of the src/ directory is given by mangled form of the path to that
+subdirectory from the src/ directory, in which the slash characters that
 separate directory names in the actual directory path are replaced by
 understores, and an extra underscore is appended at the end. In this
 example, the path r1/iterator of the relevant directory relative to
-the src directory is translated into a variable name r1_iterator_. The
+the src/ directory is translated into a variable name r1_iterator_. The
 value of this variable must be a space-separated list containing paths
 to all of the source files in this directory that should be compiled
 by the build system. The path for each file in this list must be given
-as its path relative to the src directory. This list given in this
+as its path relative to the src/ directory. This list given in this
 example is formatted with one file per line, but the backslash at the
 end of each line is a symbol used by the make command to indicate
 continuation of a line.  The resulting string is thus equivalent to
@@ -58,7 +58,7 @@ separated by spaces.
 Suppose that one had created a new SCFT iteration algorithm for use by
 this program that was implemented as a new class named NewIterator.
 Suppose that this class is defined by several files that are located
-in the rpc/iterator directory, including a new compilable source file
+in the rpc/iterator/ directory, including a new compilable source file
 named NewIterator.cpp To add a the new source file to the build system,
 one would simply add a backslash to the end of the last line of the
 existing definition of rpc_iterator_, and then add the path to the
@@ -73,7 +73,7 @@ r1_iterator_=\
   r1/iterator/AmIterator.cpp \
   r1/iterator/NewIterator.cpp
 \endcode
-The path to each new file must be given as a path relative to the src
+The path to each new file must be given as a path relative to the src/
 directory, as for existing files.
 
 The content of sources.mk files, including elements that are
@@ -82,11 +82,11 @@ not shown here, is discussed in more detail on a
 
 <b> Example 2 </b>:
 
-The src/rp directory contains code for two closely analogous executable
+The src/rp/ directory contains code for two closely analogous executable
 files, pscf_rpc and pscf_rpg, that can perform identical calculations,
 but simply use different hardware: The pscf_rpc executable uses standard 
 CPU hardware, whereas pscf_rpg uses a GPU and uses some classes and 
-functions that are programmed in CUDA. The src/rp directory and its 
+functions that are programmed in CUDA. The src/rp/ directory and its 
 subdirectories contain a set of class templates that are designed so that 
 different specializations of each class template are used different 
 hardware . Within this directory, each class template is associated with 
@@ -97,10 +97,10 @@ compiled by a C++ compiler, while whereas the associated \*.cpp is used
 within the pscf_rpg executable, and is compiled by the NVIDIA CUDA C++
 compiler. 
 
-To accomodate this, the sources.mk file in each subdirectory in the src/rp
+To accomodate this, the sources.mk file in each subdirectory in the src/rp/
 directory defines two makefile variables to store the names of the \*.cpp
 and \*.cu files in that directory.  As a second example, we consider the 
-sources.mk file in the directory src/rp/scft/iterator. The essential parts
+sources.mk file in the directory src/rp/scft/iterator/ . The essential parts
 of this file are shown below, using vertical dots to indicate parts of the
 file that have been omittted.
 \code
@@ -127,14 +127,14 @@ file that have been omittted.
 As shown above, this sources.mk file defines two makefile variables, named 
 rp_scft_iterator_CPP and rp_scf_iterator_CU, that contain names of \*.cpp 
 and \*.cu files, respectively. 
-Within sources.mk files in the src/rp directory, these two lists generally
+Within sources.mk files in the src/rp/ directory, these two lists generally
 contain file names that are identical except for the use of different 
 filename suffixes for file names in these two lists, as in the above example.
 
-To add a new class within the src/rp directory one must generally define 
+To add a new class within the src/rp/ directory one must generally define 
 a class template that has two associated compilable files, with suffixes 
 \*.cpp and \*.cu, and add each of them to the appropriate list. 
-Programming conventions used in src/rp directory to enable the maintenance 
+Programming conventions used in src/rp/ directory to enable the maintenance 
 of code that uses different types of hardware are discussed in detail in a 
 separate set of pages.
 

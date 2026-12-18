@@ -34,10 +34,3 @@ $(BLD_DIR)/%.o: $(SRC_DIR)/%.cpp
 	$(CXX) $(INCLUDES) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
 	$(MAKEDEP) $(MAKEDEP_CMD) $(MAKEDEP_ARGS) $<
 
-# Pattern rule to link Test programs in src/r1/tests
-$(BLD_DIR)/%Test: $(BLD_DIR)/%Test.o $(PSCF_LIBS)
-	$(CXX) $(LDFLAGS) -o $@ $< $(LIBS)
-
-# Note: In the linking rule for tests, we include the list $(PSCF_LIBS) 
-# of PSCF-specific libraries as dependencies but link to list $(LIBS) of
-# libraries that includes relevant external libraries

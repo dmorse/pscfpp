@@ -11,7 +11,7 @@ distinct file name suffixes.
 \section developer_filetypes_source_sec Source code files
 
 All source code files associated with a given C++ class or set of functions 
-are placed in the same subdirectory of the src directory tree and given 
+are placed in the same subdirectory of the src/ directory tree and given 
 the same base name, with different file name suffixes for different file
 types. The name of a file that contains code for a single C++ class or 
 class template always has a base name that is the same as the class or 
@@ -45,12 +45,12 @@ PSCF uses the following file name suffixes for C++ and CUDA C++ files:
 </table>
 These different types of file are discussed in more detail below.
 
-*Header Files*:
+<b>Header Files</b>:
 Header files, with suffix .h, may be included into other C++ files
 using a C/C++ preprocessor \#include directive, and are never directly
 compiled by the build system. 
 
-*Source Files*: 
+<b>Source Files</b>: 
 Files with file name suffix \*.cpp and \*.cu are compiled and linked by
 the build system, and may never be included into other files. Compilable 
 source files that contain and include only standard C++ code are given 
@@ -66,22 +66,23 @@ particular specializations of that template. By convention, files with
 file name suffix \*.cpp may only contain or include standard C++ code, 
 while files with file name suffix \*.cu may contain CUDA C++ code. 
 
-*Template implementation files:*
+<b> Template implementation files:</b>
 Files with suffix .tpp are known as template implementation files. Such
-files normally contain either a set of definitions of non-inlined member 
+files normally contain a set of function template definitions. A template
+implementation file may contain definitions of either non-inlined member 
 functions of a class template or definitions of a set of free (non-member) 
-function templates. Each such template implementation file is usuall 
-included either by an associated header file or an associated source 
-file, depending on whether the template is designed to be compiled by 
-\ref developer_template_explicit_page "implicit or explicit" 
+function templates. Each such template implementation file is usually 
+included either by an associated header file or by an associated source 
+file, depending on whether the relevant templates are designed to be 
+compiled by \ref developer_template_explicit_page "implicit or explicit" 
 instantiation.  Usage patterns and conventions for class templates in 
 PSCF are discussed in detail \ref developer_template_page "elsewhere".
 
 \section developer_filetypes_build_sec Build system files
 
-The PSCF build system relies on the unix "make" command, and uses
-several types of file that are located in the src and bld directories.
-The following table list two types of file that are part of this
+The PSCF build system relies on the unix "make" command, and uses several 
+types of file that are located in the src/ and bld/ directories.  The 
+following table list two basic types of file that are part of this 
 build system:
 <table>
    <tr>
@@ -98,35 +99,35 @@ build system:
    </tr>
 </table>
 Immediately after the PSCF repository is cloned, almost every
-subdirectory of the src directory will contain both file named makefile 
-and a makefile fragment named sources.mk. The sources.mk file in each
+subdirectory of the src/ directory will contain a file named "makefile" 
+and a makefile fragment named "sources.mk". The sources.mk file in each
 such directory defines a list of all \*.cpp and/or \*.cu source files 
 in that directory and its subdirectories.  Each namespace-level 
-directory of src also contains an additional makefile fragments named 
-patterns.mk that defines makefile pattern rules used to compile source 
-files in that directory.
+subdirectory of the src/ directory will also contain a makefile 
+fragment named "patterns.mk", which defines makefile pattern rules 
+used to compile source files in that subdirectory.
 
-After the configure script has been run, the src and bld directory will
-each contain an additional makefile fragment named config.mk, and the
-bld directory and each namespace-level subdirectory of the bld directory
-will contain a makefile.
+The configure script then installs an additional makefile fragment 
+named "config.mk" within the src/ and bld/ directories, and installs a 
+makefile in each namespace level subdirectory of the bld/ directory 
+and in the tests/ subdirectory of each such namespace-level directory.
 
-The PSCF build system is discussed in detail in a separate
-\ref developer_build_page "manual page".
+The PSCF build system is discussed in more detail in a separate 
+\ref developer_build_page "manual section".
 
 \section developer_filetypes_doc_sec Documentation files
 
 The PSCF web manual is constructed using the doxgen documentation utility.
 This utility extracts API documentation from specially formatted comments
-in source code files, and also incorporates manual pages that are 
+within source code files, and also incorporates manual pages that are 
 written as separate files.
 
 Files that contain the contents of a web manual page have file names 
 that end with file name suffix .dox.  The main manual pages are \*.dox
-files that are located in the docs/manual directory. Other \*.dox files 
-that contain documention for particular classes or class templates are 
-instead placed in the src/ directory alongside the relevant source code 
-files.
+files that are located in the docs/manual directory. Some other \*.dox 
+files that contain documention for particular classes or class templates 
+are instead located in the src/ directory alongside the relevant source 
+code files.
 
 The following two file name suffixes are used for files that are used by 
 doxygen to construct the web manual:
@@ -147,30 +148,30 @@ doxygen to construct the web manual:
 Each file with file name suffix .mod defines one of the doxygen "Topic" 
 modules that is used to create a hierarchical list of class and function
 API documentation pages that is accessible via the "Topics" tab at the 
-top of every manual page. (The file named suffix .mod reflects the fact
-that these were referred to as "modules" in earlier versions of doxygen).
+top of every manual page. The file named suffix .mod reflects the fact
+that these were referred to as "modules" in earlier versions of doxygen.
 
-Most \*.dox files that are located in the src/ directory contain 
-contents of manual pages that provide additional information for users
-about a particular class or class template.  The name of a file that
-contains the content of such a manual page usually has a base name that 
-is the same the name of the class or class template which it documents,
-followed by a suffix .dox.  Such pages usually describe the syntax of 
-the parameter file block associated with a class, and may also provide 
-information about algorithm or mathematical conventions that a user 
-would need to write the parameter file block and choose appropriate 
-values for parameters. The resulting user-oriented web manual pages do 
-not contain the API documentation that is extracted from comments in the 
-source code, which doxygen uses to create a separate API documentation 
-page for each class or class template.  The API documentation page and
-any associated user documentation page for each class or class template 
-usually provide html links to one another. 
+Most \*.dox files that are located in the src/ directory contain manual 
+pages that provide additional information for users about a particular 
+class or class template.  The name of a file that contains the content 
+of such a manual page usually has a base name that is the same the name 
+of the class or class template which it documents, followed by a suffix 
+.dox.  Such pages usually describe the syntax of the parameter file 
+block associated with a particular class, and may also provide information 
+about algorithm or mathematical conventions that a user would need to 
+write the class correctly and choose appropriate values for parameters. 
+The resulting user-oriented web manual pages do not contain the API 
+documentation that is extracted from comments in the source code, which 
+doxygen instead uses to create a separate API documentation page for 
+each class or class template.  The automatically generated API 
+documentation page and any associated user manual page for each class 
+or class template generally provide html links to one another. 
 
 \section developer_filetypes_int_sec Files created during compilation:
 
-The process of compiling PSCF to create one or more executable files also 
+The process of compiling PSCF to create one or more executable files 
 creates several different types of so-called intermediate files. These 
-intermediate files may either be placed in the bld/ directory tree, during 
+intermediate files may either be created in the bld/ directory tree, during 
 "out-of-source" compilation, or in the src/ directory, during "in-source" 
 compilation. Several different types of intermediate files are assigned 
 different file name suffixes:
@@ -204,8 +205,8 @@ The dependency files are makefile fragments that are used by the build
 system. Each dependency file store information neeeded by the build 
 system to figure out when an associated object file has become outdated, 
 and thus needs to be rebuilt, as a result of changes in any of the 
-source files prerequisites on which it "depends". The PSCF build 
-process is described in more detail in subsequent manual pages.
+source files prerequisites on which it "depends". The PSCF build process 
+is described in more detail in the next set of manual pages.
 
 <BR>
 \ref developer_directory_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

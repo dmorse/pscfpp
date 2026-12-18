@@ -390,14 +390,14 @@ Example:
 
 \section developer_standards_header_sec Header file includes
 
-  - Files that are define in the PSCF src directory tree may be included
-    by giving the path relative to the src directory within angle brackets.
+  - Files that are define in the PSCF src/ directory tree may be included
+    by giving the path relative to the src/ directory within angle brackets.
     For example, to include the header file src/util/param/ParamComposite.h,
     one could us an include directive
     \code
     #include <util/param/ParamComposite.h>
     \endcode
-    This is possible because the PSCF build system adds the PSCF src 
+    This is possible because the PSCF build system adds the PSCF src/ 
     directory to the list of directories that the preprocessor should 
     search for included files.
 

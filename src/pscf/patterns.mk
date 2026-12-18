@@ -14,15 +14,15 @@ PSCF_LIBS=$(pscf_LIB) $(util_LIB)
 # All libraries needed by executables in src/pscf (includes external)
 LIBS=$(PSCF_LIBS)
 
-# Add header include and library paths to Gnu Scientific Library (GSL)
+# Add header and library paths to Gnu Scientific Library (GSL)
 INCLUDES+=$(GSL_INC)
 LIBS+=$(GSL_LIB) 
 
-# Add header include, library paths to FFTW Fast Fourier transform library
+# Add header and library paths for FFTW 
 INCLUDES+=$(FFTW_INC)
 LIBS+=$(FFTW_LIB) 
 
-# Conditionally add CUDA header include and library paths
+# Conditionally add CUDA header and library paths
 ifdef PSCF_CUDA
   INCLUDES+=$(CUDA_INC)
   LIBS+=$(CUDA_LIB)
@@ -38,16 +38,15 @@ MAKEDEP_ARGS+= -B$(BLD_DIR)
 # Pattern rules
 
 # Pattern rule to compile *.cpp C++ source files in src/pscf
-# Note: Creates a *.d dependency file as a side effect of compilation
 $(BLD_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@SDIR=$$(dirname "$@"); if [ ! -d "$$SDIR" ]; then mkdir -p "$$SDIR"; fi
 	$(CXX) $(INCLUDES) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
 	$(MAKEDEP) $(MAKEDEP_CMD) $(MAKEDEP_ARGS) $<
 
-# Pattern rule to compile *.cu CUDA source files in src/pscf
-# Note: Creates a *.du dependency file as a side effect of compilation
+# Pattern rule to compile *.cu CUDA C++ source files in src/pscf
 $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
 	@SDIR=$$(dirname "$@"); if [ ! -d "$$SDIR" ]; then mkdir -p "$$SDIR"; fi
 	$(NVXX) $(INCLUDES) $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
 	$(MAKEDEP_CUDA) $(MAKEDEP_CUDA_CMD) $(MAKEDEP_ARGS) $<
 
+# Note: Both rules create a dependency file as a side effect of compilation

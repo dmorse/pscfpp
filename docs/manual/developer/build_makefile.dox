@@ -4,9 +4,9 @@
 \ref developer_standards_page      (Next)
 <BR>
 
-Almost every subdirectory of the src directory tree contains a makefile
+Almost every subdirectory of the src/ directory tree contains a makefile
 (except the src/tests directory). There are also makefiles in the root 
-and namespace-level directories of the bld directory tree, though not
+and namespace-level directories of the bld/ directory tree, though not
 lower level subdirectories. Each of these makefiles contains a rule for 
 a default target named "all" that constructs all of the targets for which 
 that makefile has responsibility.
@@ -16,27 +16,27 @@ in the contents of makefiles located at different levels of the PSCF
 directory tree. Different types of makefiles are found in the following 
 locations:
 
-   - **Low level subdirectories of src** : These are makefiles that are
+   - **Low level subdirectories of src/** : These are makefiles that are
      located within subdirectories of one of the namespace-level directory
-     trees within the src directory. The "all" target of each such makefile
+     trees within the src/ directory. The "all" target of each such makefile
      creates a set of object target files by compiling all of the source
      files that are located in the tree rooted at the directory containing
      the makefile (i.e., in that directory and any enclosed subdirectories).
 
-   - **Namespace-level (not program-level) subdirectories of src or bld**:
-     The "all" target of makefiles in the util and pscf namespace-level 
-     directories in both the src or bld directory each creates a static 
+   - **Namespace-level (not program-level) subdirectories of src/ or bld/**:
+     The "all" target of makefiles in the util/ and pscf/ namespace-level 
+     directories in both the src/ or bld/ directory each creates a static 
      library file, in addition to compiling all of the source files in 
      that directory tree.
 
-   - **Program-level subdirectories of src or bld (not program level)**:
-     The "all" target of makefiles in the r1 and rp directories of both
-     src or bld directory each creates one or more executable files, in
+   - **Program-level subdirectories of src/ or bld/ (not program level)**:
+     The "all" target of makefiles in the r1/ and rp/ directories of both
+     src/ or bld/ directory each creates one or more executable files, in
      addition to building a library and compiling source files located
      in that directory.
 
-   - **src and bld directories** : The "all" target of a makefile located
-     in the root of either the src or bld directory tree compiles the
+   - **src/ and bld/ directories** : The "all" target of a makefile located
+     in the root of either the src/ or bld/ directory tree compiles the
      entire PSCF package by recursively invoking make in all namespace 
      level directories of the relevant build directory.
 
@@ -46,13 +46,13 @@ locations:
      entire package.
 
 Each of these types of makefile is discussed below, starting with makefiles 
-in the lowest level of the src directory tree, and working our way up.
+in the lowest level of the src/ directory tree, and working our way up.
 
 \section developer_build_makefile_srcsub_sec Makefiles in lower level subdirectories of src
 
 The simplest PSCF makefiles are those that that are located in
 subdirectories of one of the namespace-level directories within the
-src directory tree. Analogous lower-level directories of the bld 
+src/ directory tree. Analogous lower-level directories of the bld/ 
 directory tree do not contain makefiles. As an example, the contents 
 of the makefile in the directory src/rp/fields is shown below:
 
@@ -89,18 +89,18 @@ The first section of this file contains three "include" directives that
 include makefile fragments that are needed in the rest of the file.
 
 The directive "../../config.mk" includes the src/config.mk configuration
-file in the src directory.  The path for this file is given here using
+file in the src/ directory.  The path for this file is given here using
 a relative path in which the symbol ".." refers to a parent directory.
 The path "../.." thus refers to the parent of the parent of the current
 working directory. In this example, the make command would use this
 makefile only if were invoked from the directory \$(ROOT_DIR)/src/rp/field
 that contains this makefile.  The path "../.." is thus the relative
-path to the PSCF src directory from the current directory in which
+path to the PSCF src/ directory from the current directory in which
 make was invoked.
 
 A relative path must be used to include the relevant config.mk file
 in every PSCF makefile because the makefile variable SRC_DIR and 
-BLD_DIR that provides absolute paths to the src directory and the 
+BLD_DIR that provides absolute paths to the src/ directory and the 
 build directory are defined in config.mk file. These variables thus 
 cannot be used to define paths until after this file is included. 
 Note that later include directives for the required sources.mk and 
@@ -115,7 +115,7 @@ src/rp/field/sources.mk, which is then included by src/rp/sources.mk
 
 The directive "#include $(SRC_DIR)/rp/patterns.mk" includes the
 src/rp/patterns.mk file that contains the relevant pattern rule for
-compiling *.cpp and *.cu files with the src/rp directory tree.
+compiling *.cpp and *.cu files with the src/rp/ directory tree.
 
 <b> The "all" target: </b>:
 
@@ -167,7 +167,7 @@ object file is or is not out-of-date.
 
 As already discussed, the src/ and bld/ directories have analogous
 internal structures, and either can be used as the "build" directory
-for, respectively, out-of-source or in-source builds.  The src and bld
+for, respectively, out-of-source or in-source builds.  The src/ and bld/
 directories each contain 5 subdirectories named named util/, pscf/, 
 r1/, and rp/ that we refer to as namespace-level directories.  Each 
 namespace-level subdirectories in the bld/ directory contains a
@@ -188,17 +188,17 @@ directories.
 
 The main difference between the makefiles in the util/ and pscf/ 
 namepace-level directories and those found in lower level subdirectories 
-of the src directory is that the makefile in each namespace-level directory 
+of the src/ directory is that the makefile in each namespace-level directory 
 builds a static library that contains the contents of all of the object
 files in the same directory. The rule to create the static library file 
 is defined in the sources.mk file in each of these namespace-level 
 directories.
 
-<b> Example </b>: As an example, the body of the makefile in the 
-src/pscf directory is shown below. The makefile variable value \$(pscf_LIB) 
-is defined in the included file \$(SRC_DIR)/pscf/sources.mk file, and 
-gives the path \$(BLD_DIR)/pscf/libpscf.a to the static library file 
-target in the pscf namespace-level directory of the build directory.
+<b> Example </b>: As an example, the body of the makefile in the src/pscf/ 
+directory is shown below. The makefile variable value \$(pscf_LIB) is 
+defined in the included file \$(SRC_DIR)/pscf/sources.mk file, and gives 
+the path \$(BLD_DIR)/pscf/libpscf.a to the static library file target in 
+the pscf/ namespace-level directory of the build directory.
 
 \verbatim
 #-----------------------------------------------------------------------
@@ -231,7 +231,7 @@ clean:
 \endverbatim
 
 The main difference between the structure of this file and that of the
-makefiles in lower-level subdirectories of src is that, in this example,
+makefiles in lower-level subdirectories of src/ is that, in this example,
 the rule for the "all" target contains the path $(pscf_LIB) to a static
 library file target as its only pre-requisite. The rule to build the
 library $(pscf_LIB), which is defined in the file src/pscf/sources.mk,
@@ -242,8 +242,8 @@ creation or recreation of any out-of-date object files in the list
 
 \section developer_build_makefile_program_sec Makefiles in program-level directories
 
-We now consider makefiles located in the r1 and rp program-level
-subdirectories of the src and bld directories. These makefiles each define
+We now consider makefiles located in the r1/ and rp/ program-level
+subdirectories of the src/ and bld/ directories. These makefiles each define
 two additional types of rules that do not exist in makefiles located in 
 the other namespace-level directories. The first additional type of rule 
 gives instructions to compile a main program file to create an associated
@@ -256,7 +256,7 @@ source list (sources.mk) and dependency files (*.d) files from other
 namespace-level directories.
 
 <b> Example </b>: As an example, here is the body of the makefile in the
-src/r1 program-level directory, which creates the pscf_1d executable:
+src/r1/ program-level directory, which creates the pscf_1d executable:
 
 \verbatim
 #------------------------------------------------------------------------
@@ -312,7 +312,7 @@ $(PSCF_1D_EXE): $(PSCF_1D).o $(PSCF_LIBS)
 \endverbatim
 
 Note the following elements of this file that are not present in the
-makefiles in the util and pscf namespace-level directories:
+makefiles in the util/ and pscf/ namespace-level directories:
 
   - Definition of a variable PSCF_1D = \$(BLD_DIR)/r1/pscf_1d that 
     gives the common part of the paths for the object and dependency 
@@ -330,8 +330,8 @@ makefiles in the util and pscf namespace-level directories:
     a prerequisite.
 
   - Include directives to source.mk files and dependency files that are
-    located in the util and pscf namespace-level directories, as well as 
-    those located in the r1 directory that contains this makefile.
+    located in the util/ and pscf/ namespace-level directories, as well 
+    as those located in the r1/ directory that contains this makefile.
 
   - An include directive to include the dependency file \$(PSCF_1D).d
     associated with the main program source file.
@@ -346,8 +346,8 @@ namespace-level directory is defined in the sources.mk file in that
 directory, which is included by this makefile.
 
 Inclusion of source list and dependency files from other namespace-level
-directories is **not** necessary in the makefiles located in the util
-and pscf directories (i.e., namespace-level directories that are
+directories is **not** necessary in the makefiles located in the util/
+and pscf/ directories (i.e., namespace-level directories that are
 not program-level directories) because these makefiles do not define a 
 rule that links static libraries from different namespace-level 
 directories to create an executable.
@@ -360,13 +360,13 @@ target.
 
 The main program object file is not included in the list of files that
 are archived to create an associated static library. For example, in the
-rp namespace-level directory, the file \$(PSCF_1D).o is not included in
+rp/ namespace-level directory, the file \$(PSCF_1D).o is not included in
 the list \$(rp_OBJS) of object files that are collected into the library
 file \$(BLD_DIR)/rp/librp.a . 
 
-\section developer_build_makefile_upper_sec Makefiles in src and bld directories
+\section developer_build_makefile_upper_sec Makefiles in src/ and bld/ directories
 
-The makefiles in src and bld directories, which are identical, each contain
+The makefiles in src/ and bld/ directories are identical, and each contain
 an "all" target that operates by recursively invoking make from within
 namespace-level directories. Below, we show the essential parts of these
 makefiles that are necessary to see how the "all" target is implemented:
@@ -376,15 +376,8 @@ include config.mk
 # ======================================================================
 # Main build targets
 
-# Build all CPU and GPU programs
+# Build all programs
 all:
-	$(MAKE) all-cpu
-ifdef PSCF_CUDA
-	cd rpg; $(MAKE) all
-endif
-
-# Build all programs that uses exclusively CPU hardware
-all-cpu:
 	cd util; $(MAKE) all
 	cd pscf; $(MAKE) all
 	cd r1; $(MAKE) all
@@ -398,41 +391,21 @@ all-cpu:
 \endverbatim
 
 Here \$(MAKE) is the value of a standard variable that represents the
-name of the unix make command. The two target shown here both contain
-recipes that instruct the system to repeatedly descend into a namespace
-level directories. The "all-cpu" target is designed to build only the
-two programs that use standard CPU hardware, pscf_1d and pscf_rpc. The
-"all" target is designed to also create the pscf_rpg executable if
-compilation of CUDA code has been enabled by defining the PSCF_CUDA
-makefile variable.
-
-The phony "all-cpu" target simply invokes make all within 5 of the
-6 namespace-level subdirectories, including the two program-level
-subdirectories r1 and rp that build the CPU programs pscf_1d and
-pscf_rpc, but excluding subdirectory rpg that contains CUDA C++ code
-for pscf_rpg.
-
-The "all" target first invokes cpu-all and then conditionally invokes
-"make all" from within the rpg subdirectory if and only if the makefile
-variable PSCF_CUDA is defined. The variable PSCF_CUDA is undefined by
-default, and is defined if and only if the user has explicitly enabled
-compilation of CUDA code. The "all" target thus compiles code in the rpg
-directory and creates the pscf_rpg executable only if CUDA compilation
-has been enabled.  Compilation of CUDA code can be enabled either by
-using the setopts script, using the -u option with argument 1, or by
-manually uncommenting the definition of the variable PSCF_CUDA in the
-relevant config.mk configuration file.
+name of the unix make command. The recipe of the "all" instructs the
+make utility to repeatedly descend into a namespace level directories
+and call "make all" from within each of them. The effect is to compile
+all of the code for which conditional compilation is enabled by the
+build system. 
 
 The "all" target is the first target in the identical makefiles located
-in the src and bld directory, and is the default target. Invoking "make"
+in the src/ and bld/ directory, and is the default target. Invoking "make"
 with no target from either of these directories is thus equivalent to 
 invoking "make all" from the same location.
 
 The remainder of this makefile defines a number of other targets that
 enable the user to compile only part of the package, to run unit tests,
 and to clean up after compilation. The purposes of these other targets
-are explained by comments in the makefile, and are also generally
-rather self-explanatory.
+are explained by comments in this makefile.
 
 \section developer_build_makefile_root_sec Makefile in the PSCF root directory
 
@@ -440,18 +413,18 @@ The rule for the "all" target in the makefile located in the PSCF root
 directory is given by:
 \verbatim
 all:
-	cd bld ; $(MAKE)
+	cd bld; $(MAKE)
 \endverbatim
 Invoking this rule from the root directory is thus equivalent to invoking
-"make all" from within the bld directory. The effect in either case is to
+"make all" from within the bld/ directory. The effect in either case is to
 perform an out-of-source build of the entire package.
 
 A variety of other targets are defined in the makefile in the PSCF root 
 directory, but not discussed here. Purposes of these other targets are
 explained by comments in this makefile. The recipes for most targets
 in this makefile are simply wrappers that recursively invoke make from
-within the bld, bld and src or docs directory, like the recipe for the
-"all" target. Rather than repeating brief descriptions that are given
+within the bld/, bld/ and src/, or docs/ directories, like the recipe for 
+the "all" target. Rather than repeating brief descriptions that are given
 in the makefile, we recommend that users take a look at this makefile.
 
 <BR>

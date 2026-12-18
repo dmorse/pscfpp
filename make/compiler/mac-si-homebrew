@@ -2,53 +2,53 @@
 #
 # Compiler configuration file section:
 #
-# The block of variable definitions that follows this explanation is 
-# initialized by the configure script by copying the contents of a 
-# compiler configuration file found in the make/compiler director into
-# the main config.mk files in the src/ and bld/ directories. The file
-# "make/compiler/default" is used by default.  Users may add files 
-# to the make/compiler directory to store customized settings. If 
-# the configure script is invoked with a filename argument (e.g., as
-# "./configure local"), the file in the make/compiler directory with
-# the specified name (e.g., make/compiler/local) is used as the compiler
-# configuration file and copied into the main config.mk files.
+# The block of variable definitions that follows this explanation is
+# initialized by the configure script by copying the contents of a compiler
+# configuration file found in the make/compiler directory into the 
+# config.mk files in the src/ and bld/ directories. 
 #
-# Variables defined in this block define the names of commands used to
-# to invoke compilers and linkers, some of the standard command line 
-# options passed to the compiler, and search paths for header files and 
-# libraries files for required external libraries.  See the section of 
-# this file entitled "Makefile Patterns and Recipes" below for a 
-# discussion of how these variables are used.
+# An initial version of the config.mk file that you are reading was created 
+# using the configuration file "make/compiler/mac-si-homebrew". Definitions
+# given here are designed to work on Mac OS X running on Mac silicon 
+# (e.g., an m1 or m2 ARM chip), using the homebrew package manager to 
+# install the GSL and FFTW libraries. 
 #
-# The definitions given below are designed for use on a Mac OS X running
-# on Mac silicon (e.g., the m1 or m2 ARM chip), using the homebrew package
-# manager to install the GSL and FFTW libraries. They assume that:
-#
-#   - The Gnu C++ compiler command g++ can be used by default 
-#
-#   - Header files and libraries for FFTW are in subdirectories of the
-#     /opt/homebrew directory
-#
-#   - The gsl-config command can be used by the configure script to
-#     find the correct header and library paths for the Gnu Scientific
-#     Library (GSL)
-#
-# Note: The default linux compiler configuration file can be used for
-# older Macs that use the homebrew package manager but have Intel CPUs,
-# because of  a difference in how homebrew is configured machines that 
-# use Intel and Apple CPUs: Homebrew installs in /usr/local for Intel 
-# CPUs and in /opt/homebrew for Apple silicon.
+# The default linux compiler configuration file make/compiler/linux-default
+# can instead be used for older Macs that use the homebrew package manager 
+# but have Intel CPUs.  Homebrew installs headers and libraries in 
+# /opt/homebrew for Apple silicon, but in /usr/local for Intel CPUs.
 #-----------------------------------------------------------------------
-# C++ compiler and options (*.cpp files)
+# C++ compiler (for *.cpp files)
+#
+# A pattern rule for compiling C++ files is defined in the patterns.mk 
+# file in each namespace-level subdirectory. Key parts of this rule are
+# always of the form:
+# 
+# $(BLD_DIR)/%.o:$(SRC_DIR)/%.cpp
+#      $(CXX) $(INCLUDES) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
+#
+# This pattern compiles a *.cpp file in a subdirectory of the source
+# directory $(SRC_DIR) and creates a *.o object file in a corresponding
+# location in a subdirectory of the build directory, $(BLD_DIR). The 
+# variables used in this recipe are:
+#
+# CXX         - C++ compiler executable command name 
+# INCLUDES    - options to add directories to search for header files
+# CPPFLAGS    - other options used by the C/C++ preprocessor
+# CXXFLAGS    - options used during compilation
+#
+# Variables $(CXX), $(INCLUDES) $(CPPFLAGS) and $(CXXFLAGS) are assigned
+# initial values below. The value of $(INCLUDES) may also be extended in 
+# the patterns.mk file in each namespace-level subdirectory of src/.
 
-# C++ Compiler Command name 
+# C++ Compiler command name 
 # On OS X, the g++ command calls the Apple installed clang++ compiler
 CXX=g++
 
-# Add header search path for packages installed by homebrew
-INCLUDES += -I /opt/homebrew/include
+# Options that add directories to path searched for included header files
+INCLUDES = -I $(SRC_DIR) -I /opt/homebrew/include
 
-# Flags for C/C++ preprocessor that define preprocessor variables
+# Other options used by the C/C++ preprocessor 
 CPPFLAGS= -D UTIL_CXX11
 
 # Compiler option to specify ANSI C++ 2011 standard (required)
@@ -61,6 +61,13 @@ CXXFLAGS_DEBUG= -Wall $(CXX_STD)
 #CXXFLAGS_FAST= -Wall $(CXX_STD) -O3 -ffast-math 
 CXXFLAGS_FAST= -Wall $(CXX_STD) -O3 
 
+# C++ compiler options (applied after preprocessing)
+ifdef UTIL_DEBUG
+   CXXFLAGS=$(CXXFLAGS_DEBUG)
+else
+   CXXFLAGS=$(CXXFLAGS_FAST)
+endif
+
 # NOTE: Two options are provided above for compiling "fast", which differ
 # by the inclusion of the -ffast-math flag. This flag permits the compiler
 # to take several shortcuts that accelerate floating-point arithmetic, at
@@ -69,15 +76,15 @@ CXXFLAGS_FAST= -Wall $(CXX_STD) -O3
 # Inf, and the program will therefore have undefined behavior if such a 
 # number does appear. 
 #
-# In our experience, -ffast-math reduces the runtime of a pscfpp
-# calculation by 1-4%, and the lower numerical accuracy does not
+# In our experience, -ffast-math reduces the runtime of pscf_rpc SCFT
+# calculations by 1-4%, and the lower numerical accuracy does not
 # meaningfully affect the results. The only notable side-effect from using
 # -ffast-math occurs when a calculation diverges (i.e., when the solver
 # becomes unstable and the error blows up to infinity). In such cases, the
 # program may encounter an error value of NaN or Inf, but will not properly
 # handle that value. We have found that this often leads the program to
 # mistakenly assert that the calculation converged, when in reality it
-# diverged. 
+# has diverged. 
 #
 # Users who wish to use -ffast-math can comment/uncomment the above lines
 # accordingly, so that CXXFLAGS_FAST is defined to include -ffast-math.
@@ -89,19 +96,33 @@ TESTFLAGS= -Wall $(CXX_STD)
 MAKEDEP_CMD="-C$(CXX) -MM -MF"
 
 #-----------------------------------------------------------------------
-# CUDA compiler and options (*.cu files)
+# CUDA compiler (for *.cu files)
+#
+# A pattern rule for compiling CUDA C++ source files is defined in the 
+# patterns.mk file in each namespace-level subdirectory that contains
+# such files. Key parts of this rule are always of the form:
+# 
+# $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
+#      $(NVXX) $(INCLUDES $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
+#
+# This rule compiles a *.cu file in a subdirectory of $(SRC_DIR) and
+# creates a *.ou object file in a corresponding location with the build
+# directory. This recipe contains the two new makefile variables that 
+# are analogous to CXX and CXXFLAGS:
+#
+# NVXX        - CUDA compiler executable name (nvcc)
+# NVXXFLAGS   - compiler options used during compilation of CUDA code
+#
+# The variables INCLUDES and CPPFLAGS have the same meanings and values
+# as in the rule for compiling *.cpp files. 
 
 # Note: These options are not usable on MAC OS X, because no Mac computer
-# uses an cuda-capable NVIDIA GPU.
+# uses an CUDA-capable NVIDIA GPU.
 
 # CUDA compiler command
 NVXX=nvcc
 
 # NVCC architecture identifier, argument of -arch compiler option.
-# Use sm_xx, where xx denotes a numerical code for a CUDA compute 
-# capability, without the dot between major and minor version. For
-# example, use sm_80 for compute capability 8.0 (e.g., for an A100
-# NVIDIA GPU).
 NVARCH=sm_80
 
 # Options passed to CUDA compiler
@@ -109,6 +130,25 @@ NVXXFLAGS= $(CXX_STD) -O3 -arch=$(NVARCH)
 
 #-----------------------------------------------------------------------
 # Archiver
+#
+# The PSCF build system creates a static library in each namespace-level
+# subdirectory of $(BLD_DIR) directory. The makefile rule used for to
+# construct each library is defined in the namespace-level sources.mk 
+# file, and is always of the form
+#
+# $(rp_LIB): $(rp_OBJS)
+# 	$(AR) $(ARFLAGS) $(dir_LIB) $(dir_OBJS)
+#
+# Makefile variables used in this rule are:
+#
+#     - $(AR) is the name of the archiver command 
+#     - $(ARFLAGS) is a list of options passed to the archiver
+#     - $(dir_LIB) is an absolute path for the library file target.
+#     - $(dir_OBJS) is a list of absolute paths for *.o object files 
+#
+# In each namespace, the placeholder "dir" is replaced by a subdirectory 
+# name, giving variable names such as rp_LIB and rp_OBJS in directory 
+# src/rp, for example.  
 
 # Archiver command (archive object files to create static libraries)
 AR=ar
@@ -124,10 +164,12 @@ LDFLAGS=-L/opt/homebrew/lib
 
 #-----------------------------------------------------------------------
 # Paths to header and library files for required external libraries
-
-# The following variables are used to construct the INCLUDES and LIBS 
-# variables that are defined in the patterns.mk file in each namespace-level
-# subdirectory of src.
+#
+# The following variables are used in the pattern.mk file in each
+# namespace-level directory to add option to the INCLUDES variable
+# needed to add any nonstandard directories containing header files 
+# for external libraries, and to add relevant external libraries to
+# a list used by the linker. 
 
 # Gnu Scientific Library
 # Note: Paths may be automatically generated using gsl-config

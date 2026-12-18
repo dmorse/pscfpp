@@ -361,7 +361,7 @@ SRC_DIR = $(ROOT_DIR)/src
 \endcode
 In this example, the variable value \$(ROOT_DIR) is expanded into the 
 actual path to the PSCF root directory and then concatenated with the 
-string "/src" to obtain the path to the PSCF src directory.
+string "/src" to obtain the path to the PSCF src/ directory.
 
 \section developer_build_make_include_sec Makefile include directive
 
@@ -370,7 +370,7 @@ makefile fragments. For example, the directive
 \code
 include $(SRC_DIR)/pscf/sources.mk
 \endcode
-causes the sources.mk file in the PSCF src/pscf directory to be copied
+causes the sources.mk file in the PSCF src/pscf/ directory to be copied
 verbatim into the current makefile.
 
 \section developer_build_make_comments_sec Comment lines
@@ -389,12 +389,12 @@ in the associated makefile, which is known as the default rule.
 
 In the PSCF build system, the "all" command is the default target for
 makefiles located in the PSCF root directory, and in the roots of the
-bld and src directory trees. Invoking "make" from any of these three
+bld/ and src/ directory trees. Invoking "make" from any of these three
 directories is thus equivalent to invoking "make all".
 
 The "all" target is not the default target, however, in lower-level
-directories, i.e., in namespace-level subdirectories of src or bld,
-and lower-level subdirectories of src.
+directories, i.e., in namespace-level subdirectories of src/ or bld/,
+and lower-level subdirectories of src/.
 
 
 <BR>
