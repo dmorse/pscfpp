@@ -46,9 +46,12 @@
 CXX=g++
 
 # Options that add directories to path searched for included header files
+# The first string tells the compiler to search the PSCF src/ directory.
+# The second add a location in which homebrew installs header files.
 INCLUDES = -I $(SRC_DIR) -I /opt/homebrew/include
 
 # Other options used by the C/C++ preprocessor 
+# Enable use of C++ 2011 code in some files in src/util (required)
 CPPFLAGS= -D UTIL_CXX11
 
 # Compiler option to specify ANSI C++ 2011 standard (required)
@@ -58,14 +61,14 @@ CXX_STD = --std=c++11
 CXXFLAGS_DEBUG= -Wall $(CXX_STD) 
 
 # C++ compiler options used when debugging is disabled (fast)
-#CXXFLAGS_FAST= -Wall $(CXX_STD) -O3 -ffast-math 
-CXXFLAGS_FAST= -Wall $(CXX_STD) -O3 
+#CXXFLAGS_FAST= -Wall -O3 -ffast-math 
+CXXFLAGS_FAST= -Wall -O3 
 
-# C++ compiler options (applied after preprocessing)
+# C++ compiler options 
 ifdef UTIL_DEBUG
-   CXXFLAGS=$(CXXFLAGS_DEBUG)
+   CXXFLAGS= $(CXX_STD) $(CXXFLAGS_DEBUG)
 else
-   CXXFLAGS=$(CXXFLAGS_FAST)
+   CXXFLAGS= $(CXX_STD) $(CXXFLAGS_FAST)
 endif
 
 # NOTE: Two options are provided above for compiling "fast", which differ
@@ -84,14 +87,8 @@ endif
 # program may encounter an error value of NaN or Inf, but will not properly
 # handle that value. We have found that this often leads the program to
 # mistakenly assert that the calculation converged, when in reality it
-# has diverged. 
-#
-# Users who wish to use -ffast-math can comment/uncomment the above lines
-# accordingly, so that CXXFLAGS_FAST is defined to include -ffast-math.
-
-# Compiler flags used for unit test program files
-TESTFLAGS= -Wall $(CXX_STD)
-
+# has diverged. We thus do not enable -ffast-math by default.
+ 
 # Compiler command used to generate dependencies
 MAKEDEP_CMD="-C$(CXX) -MM -MF"
 

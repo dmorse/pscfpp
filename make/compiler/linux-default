@@ -2,14 +2,14 @@
 #
 # Compiler configuration file section:
 #
-# The block of variable definitions that follows this explanation is
-# initialized by the configure script by copying the contents of a compiler
-# configuration file found in the make/compiler directory into the config.mk
-# files in the src/ and bld/ directories. 
+# The following section of this file was initialy created by the configure 
+# script by copying the contents of a compiler configuration file found in 
+# the make/compiler directory.  
 #
 # An initial version of the config.mk file that you are reading was 
-# created using the configuration file "make/compiler/default". Definitions
-# given in this file are designed to work on most linux systems.
+# created by copying the configuration file "make/compiler/default". 
+# Variable definitions given in this file are designed to work on most 
+# linux systems.
 #
 # These definitions also work for Mac OSX on older Mac conputers that use
 # an Intel CPU and that used the homebrew package manager to install the
@@ -44,10 +44,12 @@
 # C++ compiler command name
 CXX=g++
 
-# Options to add directories to the path searched for included header files
+# Options to add directories to the path searched for included header files.
+# This tells the compiler to search the PSCF src/ directory.
 INCLUDES= -I $(SRC_DIR)
 
 # Other options for the C/C++ preprocessor (initial value)
+# Enable conditional compilation of C++ 2011 code in src/util/ (required)
 CPPFLAGS= -D UTIL_CXX11
 
 # Compiler option to specify ANSI C++ 2011 standard (required)
@@ -83,23 +85,17 @@ endif
 # program may encounter an error value of NaN or Inf, but will not properly
 # handle that value. We have found that this can lead the program to
 # mistakenly assert that the calculation converged, when in reality it
-# has diverged.
-#
-# Users who wish to use -ffast-math can comment/uncomment the above lines
-# accordingly, so that CXXFLAGS_FAST is defined to include -ffast-math.
+# has diverged. We thus do not enable -ffast-math by default. 
 
-# Compiler flags used for unit test program files
-TESTFLAGS= -Wall $(CXX_STD)
-
-# Compiler command used to generate dependencies (in double quotes)
+# Compiler command to generate dependencies for C++ files (in double quotes)
 MAKEDEP_CMD="-C$(CXX) -MM -MF"
 
 #-----------------------------------------------------------------------
 # CUDA compiler and options (for *.cu files)
 #
 # A pattern rule for compiling CUDA C++ source files is defined in the 
-# patterns.mk file in each namespace-level subdirectory that contains
-# such files. Key parts of this rule are always of the form:
+# patterns.mk file in each namespace-level subdirectory that contains any
+# CUDA files. Key parts of this rule are always of the form:
 # 
 # $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
 #      $(NVXX) $(INCLUDES $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
@@ -134,7 +130,7 @@ NVARCH=sm_80
 # Options passed to the CUDA C++ compiler
 NVXXFLAGS= $(CXX_STD) -O3 -arch=$(NVARCH)
 
-# Compiler command used to generate dependencies for CUDA
+# Compiler command to generate dependencies for CUDA files (double quoted)
 MAKEDEP_CUDA_CMD="-C$(NVXX) -M"
 
 #-----------------------------------------------------------------------
@@ -168,7 +164,7 @@ ARFLAGS=rcs
 #-----------------------------------------------------------------------
 # Linker / Loader
 
-# Flags passed to compiler for linking and loading
+# Flags passed to compiler during linking to create an executable
 LDFLAGS=
 
 #-----------------------------------------------------------------------

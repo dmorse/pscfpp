@@ -1,5 +1,12 @@
 # ======================================================================
-# Define C/C++ preprocessor variables associated with optional features 
+# Define C/C++ preprocessor macros associated with optional features 
+#
+# When any of the three makefile variables UTIL_DEBUG, PSCF_CPP, or 
+# PSCF_CUDA is defined, a compiler flag is added to define a C/C++
+# preprocessor macro that has the same name as the makefile variable. 
+# The existence of each such preprocessor macro can be tested by the
+# preprocessor to conditionally include or exclude sections of code 
+# that should only be compiled only if the associated feature is enabled. 
 
 # Conditional compilation of extra validity checks
 ifdef UTIL_DEBUG
