@@ -31,29 +31,159 @@ discussed in more detail below:
      absolute paths to the PSCF root directory and several of its
      subdirectories.
 
-   - \ref developer_build_config_features_sec :
-     The variables UITL_DEBUG, PSCF_CUDA, and PSCF_CPP control whether 
-     or not particular optional features are enabled when PSCF is 
+   - \ref developer_build_config_rules_sec :
+     A variety of variables such as CXX, INCLUDES, CPPFLAGS, CXXFLAGS,
+     NVXX, NVXXFLAGS, AR, ARFLAGS, and LDFLAGS are used in pattern rules
+     for compilation of source files and in rules for creation of
+     libraries and executable files.
+
+   - \ref developer_build_config_optional_sec :
+     The variables UITL_DEBUG, PSCF_CUDA, and PSCF_CPP control whether
+     or not particular optional features are enabled when PSCF is
      compiled.
 
-   - \ref developer_build_config_rules_sec :
-     A variety of variables such as CXX, CPP_FLAGS, CXX_FLAGS,
-     LD_FLAGS are used in the pattern rules for compilation of individual
-     source files and in rules for creation of libraries and executable
-     files.
+   - \ref developer_build_config_external_sec : Several variables with
+     names that end with _LIB and _INC provide paths to library files
+     and header files for external libraries.
 
 The config.mk files contain extensive comments that explain the meaning
 and usage of most of the variables that are defined in those files.
-Users who are interested in understanding details of how the build system
-works should thus skim the notes given in either of these config.mk files,
-in addition to reading the relevant parts of this web manual.
+These explanations have been omitted from the example shown below, and
+are instead provided here in comments below the example.
+
+\section developer_build_config_examples_sec Example
+
+Show below is a simplified version of a config.mk file for a hypothetical
+user named "smith" on a typical linux system. The value assigned to the
+ROOT_DIR variable in this example assumes that this user has a home
+directory "/home/smith" and that PSCF was installed in a subdirectory
+named pscfpp/ of the users home directory. This is an example of a
+config.mk file as installed in the bld/ directory, which would be used
+for out-of-source compilation. This example has been shortened by removing
+much of the documentation that is provided in an actual config.mk in the
+form the form of comments, and by omitting a few more obscure variable
+definitions.
+
+\code
+#-----------------------------------------------------------------------
+# Variables that define absolute directory paths
+#
+
+# Absolute path to the PSCF root directory
+ROOT_DIR=/home/smith/pscfpp
+
+# Path to the build directory (location for intermediate files).
+BLD_DIR=$(ROOT_DIR)/bld
+
+# Path to the source directory (contains C++ source code files)
+SRC_DIR=$(ROOT_DIR)/src
+
+# Installation directory for executable files
+BIN_DIR=$(ROOT_DIR)/bin
+
+#-----------------------------------------------------------------------
+# Conditional compilation
+
+# Defining UTIL_DEBUG enables extra run-time validity tests.
+#UTIL_DEBUG=1
+
+# Conditional compilation of pscf_rpc.
+PSCF_CPP=1
+
+# Conditional compilation of CUDA code and pscf_rpg.
+#PSCF_CUDA=1
+
+#-----------------------------------------------------------------------
+# C++ compiler (for *.cpp files)
+
+# C++ Compiler command name
+CXX=g++
+
+# Options that add directories to path searched for included header files
+INCLUDES = -I $(SRC_DIR)
+
+# Other options used by the C/C++ preprocessor
+CPPFLAGS= -D UTIL_CXX11
+
+# Compiler option to specify ANSI C++ 2011 standard (required)
+CXX_STD = --std=c++11
+
+# C++ compiler options (suppress optimization in debugging mode)
+ifdef UTIL_DEBUG
+   CXXFLAGS= $(CXX_STD) -Wall
+else
+   CXXFLAGS= $(CXX_STD) -Wall -O3
+endif
+
+#-----------------------------------------------------------------------
+# CUDA compiler (for *.cu files)
+
+# CUDA compiler command
+NVXX=nvcc
+
+# NVCC architecture identifier, argument of -arch compiler option.
+NVARCH=sm_80
+
+# Options passed to CUDA compiler
+NVXXFLAGS= $(CXX_STD) -O3 -arch=$(NVARCH)
+
+#-----------------------------------------------------------------------
+# Archiver
+
+# Archiver command (archive object files to create static libraries)
+AR=ar
+
+# Command line arguments passed to archiver
+ARFLAGS=rcs
+
+#-----------------------------------------------------------------------
+# Linker / Loader
+
+# Options passed to compiler for linking
+LDFLAGS=
+
+#-----------------------------------------------------------------------
+# Paths to header and library files for required external libraries
+
+# GNU Scientific Library (GSL)
+GSL_LIB= -lgsl -lgslcblas
+GSL_INC=
+
+# FFTW Fast Fourier transform library
+FFTW_LIB=-lfftw3
+FFTW_INC=
+
+# CUDA libraries
+CUDA_LIB=-lcufft -lcudart -lcurand
+CUDA_INC=
+
+#-----------------------------------------------------------------------
+# Define C/C++ preprocessor macros associated with optional features
+
+# Conditional compilation of extra validity checks
+ifdef UTIL_DEBUG
+   CPPFLAGS+= -D UTIL_DEBUG
+endif
+
+# Conditional compilation of pscf_rpc
+ifdef PSCF_CPP
+   CPPFLAGS+= -D PSCF_CPP
+endif
+
+# Conditional compilation of CUDA code and pscf_rpg
+ifdef PSCF_CUDA
+   CPPFLAGS+= -D PSCF_CUDA
+endif
+
+#-----------------------------------------------------------------------
+\endcode
 
 \section developer_build_config_dirvars_sec Directory path variables
 
 Among the makefile variables defined in the config.mk file in each build
 directory are several variables whose values give paths to the PSCF root
 directory and several of its subdirectories. The names and meanings of
-the most important such path variables are listed below:
+these variables are listed below:
 <table>
 <tr>
   <th> Name </th>
@@ -77,128 +207,56 @@ the most important such path variables are listed below:
 </tr>
 </table>
 The values assigned to all of these variables are absolute paths.
-On any unix-like system, the first character of an absolute path
-is a backslash ("/") character that represents the root of the
-computer filesystem.  The value of the ROOT_DIR variable is set by
-the configure script to be the absolute path to the root directory
-as of the time that the configure script was run.  Values of other
-variables are using knowldedge of ROOT_DIR, as discussed below.
+On any unix-like system, the first character of an absolute path is a
+backslash ("/") character that represents the root of the computer
+filesystem.  The value of the ROOT_DIR variable is set by the configure
+script to be the absolute path to the root directory as of the time that
+the configure script was run.  Values of other variables are defined
+relative to the ROOT_DIR, as shown in the above example.
 
 The config.mk files that are created by the configure script in the src/
 and bld/ directories are identical except for the value of the variable
 BLD_DIR, which gives the path to the build directory in which intermediate
 files will be placed. In each of these configuration files, BLD_DIR is
 assigned a value is which the absolute path to directory that contains the
-configuration file, i.e., the absolute path of the bld/ directory in the
-file bld/config.mk file or the absolute path of the src/ directory within
-the file src/config.mk. In other parts of the build system, the value
-\$(BLD_DIR) is used as a prefix to construct absolute paths for all
-intermediate file targets. The use of different values for BLD_DIR in
-these two files thus allows the system to perform in-source builds when
-make is invoked from within the src/ directory and out-of-source builds
+configuration file. It is thus assigned the absolute path of the bld/
+directory in the file bld/config.mk file or the absolute path of the src/
+directory within the file src/config.mk.  The example shown above is a
+typical of a config.mk installed in the bld/ directory, in which
+BIN_DIR=$(ROOT_DIR)/bin.  The corresponding config.mk installed in the
+src/ directory would instead contain the line
+\code
+BIN_DIR=$(ROOT_DIR)/src
+\endcode
+In other parts of the build system, the value \$(BLD_DIR) is used as a
+prefix to construct absolute paths for object and dependency files that
+are constructed by the build system.  The use of different values for
+BLD_DIR in these two config.mk files thus allows the system to place
+intermediate files in the correct locations for either out-of-source or
+in source compilation, performing in-source compilation when make is
+invoked from within the src/ directory and out-of-source compilation
 when make is invoked from within the bld/ directory.
 
-As an example, suppose that a user with user name smith has a home
-directory /users/smith, and suppose that this user has installed the
-PSCF root directory as a subdirectory of their home directory, as
-/users/smith/pscfpp/ . In this case, the relevant part of the config.mk
-in the bld/ directory file would look like this after the configure
-script has been run:
-\code
-ROOT_DIR=/users/smith/pscfpp
-SRC_DIR=$(ROOT_DIR)/src
-BLD_DIR=$(ROOT_DIR)/bld
-BIN_DIR=$(ROOT_DIR)/bin
-\endcode
-The symbol \$(ROOT_DIR) represents the value of the makefile variable
-ROOT_DIR, which is given here by /usrs/smith/pscfpp.  The config.mk
-file in the bld/ directory is only included by makefiles in the bld/
-directory, and is only used during an out-of-source build. This file
-file thus declares \$(ROOT_DIR)/bld/ to be the build directory in which
-all intermediate files should be placed.
-
-The corresponding variable definitions in the config.mk file in the
-src/ directory in this example would be almost identical to those
-shown above, *except* for the value assigned to the variable BLD_DIR:
-In the file src/config.mk, BLD_DIR would be assigned a value
-\code
-BLD_DIR=$(ROOT_DIR)/src
-\endcode
-rather than \$(ROOT_DIR)/bld.  The config.mk file in the src/ directory
-is used only for in-source compilation, and so it declares that the
-src/ directory should be used as the build directory.
-
 The main executable files named pscf_1d, pscf_rpc, and pscf_rpg are
-created within the BIN_DIR.  Users can, if desired, change the location
-in which these files are created by using a text editor to change the
-value assigned to BIN_DIR within either or both of the config.mk files.
-The executable files produced by PSCF are self-contained and moveable,
-however, and so these files may also simply be moved to a new location
-after they are created.
+created in the BIN_DIR.  Users can, if desired, change the location in
+which these files are created by using a text editor to change the value
+assigned to BIN_DIR within either or both of the config.mk files.  The
+executable files produced by PSCF are self-contained and moveable, and
+so these files may also simply be moved to a new location after they
+are created.
 
 The value of the variable ROOT_DIR is set by the configure script. To
-do so, the script uses shell commands to identify the absolute path of
-the directory that contains the configure script, which is located in
-the root directory of the PSCF repository.  If the PSCF root directory
-is moved or renamed after the configure script has been run, users will
-need to rerun the configure script to reset the value of this variable,
-and then rebuild the package. Recompilation is necessary if the PSCF
-root directory is moved because some executables contain hard-coded
-paths to data files that are located in within the PSCF directory tree.
-Specifically, the pscf_rpc and pscf_rpg executables access files in the
-data subdirectory of the PSCF root directory, and the absolute path to
-this data directory is set by the configure script by modifying a C++
-header file named src/pscf/paths.h that is included by other C++ files.
+do so, this script uses shell commands to identify the absolute path of
+the directory that contains the configure script, which is placed in
+the root directory of the PSCF repository.  The configure script uses
+the same mechanism to set values for some path names that are given in
+in the C++ file src/pscf/paths.h. This header file contains an absolute
+path to a directory that contains data files which are accessed by the
+pscf_rpc and pscf_rpg executables.
 
-\section developer_build_config_features_sec Variables that enable optional features
-
-The variables UTIL_DEBUG, PSCF_CUDA, and PSCF_CPP are each used to control 
-whether a specific feature is enabled or disabled when PSCF is compiled.
-Specifically:
-
-  - Defining UTIL_DEBUG enables a set of optional run-time checks
-    that are useful for finding or analyzing errors, at a slight cost
-    in execution speed.
-
-  - Defining PSCF_CUDA enables compilation of code that uses an NVIDIA
-    GPU, and creation of the pscf_rpg executable.
-
-  - Defining PSCF_CPP enables creation of the pscf_rpc executable, and
-    of source files in src/rp/ directory that are only used to construct
-    this executable. 
-
-The config.mk code contains three statements that can each be used to
-define one of these variables, in order to enable the associated feature,
-or that can be commented out in order disable the associated feature.
-The lines that define UTIL_DEBUG and PSCF_CUDA are commented out by 
-default, by placing a point (\#) symbol at the beginning of each line, 
-so both of these features are disabled by default. The line that defines
-PSCF_CPP is instead enabled by default.  For example, in the default 
-state of either of the config.mk files created by the configure script,
-the line that defines UTIL_DEBUG looks like
-\verbatim
-#UTIL_DEBUG = 1
-\endverbatim
-Either of the two features that is disabled by default may be enabled 
-by removing the \# bash symbol at the beginning of the relevant line, 
-to enable definition of the corresponding makefile variable. 
-Conversely, building of the pscf_rpc executable may be disabled by 
-adding a bash symbol to comment out the line that defines PSCF_CPP.
-
-All three of these variables are assigned default values of 1, but the 
-value is irrelevant - the behavior of the makefile system only depends 
-on whether these variables are defined or not, and does not depend on 
-the value assigned to any of them.
-
-The debugging, CUDA, and CPP features of PSCF may also be enabled or 
-disabled by using the -d, -u and -c options of the setopts script, 
-respectively. The setopts script simply uses a stream editor to uncomment 
-or comment out the relevant line or lines of the appropriate config.mk 
-file. The setopts script that is located in the src/ directory modifies 
-the file src/config.mk, and thus only affects settings used for in-source 
-compilation, while the corresponding script that is located in the bld/
-directory modifies the file bld/config.mk, and thus only affects 
-out-of-source compilation.
+If the PSCF root directory is moved or renamed after the configure script
+has been run, users must rerun the configure script to reset the value
+of these paths and then recompile the package.
 
 \section developer_build_config_rules_sec Variables used in makefile rules
 
@@ -212,6 +270,269 @@ types of makefile rules that are defined in
 \ref developer_build_pattern_page "pattern rule files",
 \ref developer_build_source_page "source list files", or
 \ref developer_build_makefile_page "makefiles".
+
+\subsection developer_build_config_rules_cuda_sub Compiling C++ files
+
+A pattern rule for compiling C++ files is defined in the patterns.mk
+file in each namespace-level subdirectory. Key parts of this rule are
+always of the form:
+\code
+ $(BLD_DIR)/%.o:$(SRC_DIR)/%.cpp
+      $(CXX) $(INCLUDES) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
+
+\endcode
+This pattern compiles a *.cpp file in a subdirectory of the source
+directory $(SRC_DIR) and creates a *.o object file in a corresponding
+location in a subdirectory of the build directory, $(BLD_DIR).
+The symbols $@ and $< are special makefile symbols that in this
+context represent the object file target which is the target of the
+rule and the source file given here as the only prerequisite.
+
+The variables used in this recipe are:
+
+ - CXX         : C++ compiler executable command name
+ - INCLUDES    : options to add directories to search for header files
+ - CPPFLAGS    : other options used by the C/C++ preprocessor
+ - CXXFLAGS    : options used during compilation
+
+Because the INCLUDES, CPPFLAGS and CXXFLAGS all define command line
+options that are passed to the compiler, the names and syntax for
+particular options depend on the choice of compiler. The options
+used in the above example are designed for use with GNU C++ compiler,
+which is invoked with the command g++.  In all cases of interest
+here, the same options also all work with the clang C++ compiler
+that is installed on Mac OS X, which uses the same command line
+interface as the GNU compiler.  Differences between configuration
+files for linux and Mac OS X are primarily the result of differences
+in where files are instaled, rather than differences in syntax for
+compiler options.
+
+In the example, the variable CXX is assigned a value "g++". On
+a linux system, this invokes the GNU compiler. On a Mac, the command
+is g++ is actually a link to the clang C++ compiler, so the same
+variable definition would instead cause the clang compiler to be
+used in this case.
+
+The INCLUDES variable contains a set of options that add directories
+to the search path used by the preprocess to look for header files
+that are included by preprocessor \#include directives. The value of
+this variable must always contains a string "-I $(SRC_DIR)" that
+directs the preprocessor to search the PSCF src/ directory tree for
+header files.  The corresponding definition of INCLUDES used in
+the file make/compiler/mac-si-homebrew adds a additional string
+"-I /opt/homebrew/includes" that instructs the compiler to look
+in a directory that is used for header files by the homebrew
+package manager. The value of INCLUDES is given an initial value
+in the config.mk file, but may also be extended the patterns.mk
+file each namespace level directory to add any nonstandard
+directories that contain header files for specific external
+libraries.
+
+The CPPFLAGS variables includes other options used by the C/C++
+preprocessor. These may include options that use the "-D" option
+to define preprocessor macros, as discussed
+\ref
+
+The CXXFLAGS variable contains options that determine the version
+of the C++ standard that should be required, and options that control
+optimization and warnings.
+
+\subsection developer_build_config_rules_cpp_sub Compiling CUDA files
+
+A pattern rule for compiling CUDA C++ source files is defined in the
+patterns.mk file in each namespace-level subdirectory that contains
+such files. Key parts of this rule are always of the form:
+
+\code
+ $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
+      $(NVXX) $(INCLUDES $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
+\endcode
+This rule compiles a *.cu file in a subdirectory of $(SRC_DIR) and
+creates a *.ou object file in a corresponding location within the build
+directory. This recipe contains the two new makefile variables that
+are analogous to CXX and CXXFLAGS:
+
+  - NVXX        : CUDA compiler executable name (nvcc)
+  - NVXXFLAGS   : compiler options used during compilation of CUDA code
+
+\subsection developer_build_config_rules_lib_sub Creating Libraries
+
+The PSCF build system creates a static library in each namespace-level
+subdirectory of $(BLD_DIR) directory. The makefile rule used to construct
+each library is defined in the namespace-level sources.mk file, and is
+always of the general
+\code
+$(directory_LIB): $(directory_OBJS)
+ 	$(AR) $(ARFLAGS) $(directory_LIB) $(directory_OBJS)
+\endcode
+where "directory_" is a placeholder used to denote the name of the
+relevant namespace-level directory. For example, the rule in src/pscf/
+directory is actually
+\code
+$(pscf_LIB): $(pscf_OBJS)
+ 	$(AR) $(ARFLAGS) $(pscf_LIB) $(pscf_OBJS)
+\endcode
+Makefile variables used in the generic form of this rule are:
+
+  - AR is the name of the archiver command
+  - ARFLAGS is a list of options passed to the archiver
+  - directory_LIB is an absolute path for the library file target.
+  - directory_OBJS is a list of absolute paths for *.o object files
+
+Values of AR and ARFLAGS are defined in the config.mk file, and
+are used in every namespace level directory. Values of directory_LIB
+and directory_OBJS are instead defined by the sources.mk file in the
+each namespace-level directory.
+
+\section developer_build_config_optional_sec Variables that enable optional features
+
+The variables UTIL_DEBUG, PSCF_CUDA, and PSCF_CPP are each used to control
+whether a specific feature is enabled or disabled when PSCF is compiled.
+Specifically:
+
+  - Defining UTIL_DEBUG enables a set of additional run-time checks
+    that are sometimes useful during debugging.
+
+  - Defining PSCF_CPP enables creation of the pscf_rpc executable,
+    and compilation of files that are only used by this executable.
+
+  - Defining PSCF_CUDA enables compilation of CUDA code and creation
+    of the pscf_rpg executable.
+
+The config.mk code contains three statements that can each be used to
+define one of these variables, in order to enable the associated feature,
+or that can be commented out in order disable the associated feature.
+The lines that define UTIL_DEBUG and PSCF_CUDA are commented out by
+default, by placing a point (\#) symbol at the beginning of each line,
+so both of these features are disabled by default. The line that defines
+PSCF_CPP is instead enabled by default.
+For example, in the default state of either of the config.mk files
+created by the configure script, the line that defines UTIL_DEBUG looks like
+\verbatim
+#UTIL_DEBUG = 1
+\endverbatim
+Either of the two features that is disabled by default may be enabled
+by removing the \# bash symbol at the beginning of the relevant line,
+to enable definition of the corresponding makefile variable.
+Conversely, building of the pscf_rpc executable may be disabled by
+adding a bash symbol to comment out the line that defines PSCF_CPP.
+
+All three of these variables are assigned default values of 1, but the
+value is irrelevant - the behavior of the makefile system only depends
+on whether these variables are defined or not, and does not depend on
+the value assigned to any of them.
+
+The debugging, CUDA, and CPP features of PSCF may also be enabled or
+disabled by using the \ref install_setopts_page "setopts" script, by using
+the -d, -u and -c options, respectively.  The setopts script enables and
+disables options by simply using a stream editor to uncomment or comment
+out the relevant line or lines of the appropriate config.mk file. The
+setopts script that is located in the src/ directory modifies the file
+src/config.mk, and thus only affects settings used for in-source
+compilation, while the corresponding script that is located in the bld/
+directory modifies the file bld/config.mk, and thus only affects
+out-of-source compilation. More complete information is given in a
+separate manual page about use of \ref install_setopts_page "setopts"
+script.
+
+\section developer_build_config_preproc_sec Defining C preprocessor macros
+
+The last section of the above example contains three ifdef .. endif
+blocks that each conditionally adds an option to CPPFLAGS if one of
+the makefile variables that controls an optional feature is defined.
+Each of these three blocks conditionally uses the compiler -D flag
+to tell the compiler to define a C preprocessor macro variable.
+The -D option, when followed by a single word argument, is an
+instruction for the preprocessor to define a C preprocessor macro whose
+name is given by the option argument. In each of these three blocks,
+this option is used to conditionally define a preprocessor variable
+whose name is the same as the name of the associated makefile variable.
+
+As an example, consider the block
+\code
+ifdef PSCF_DEBUG
+CPPFLAGS+= -D PSCF_DEBUG
+endif
+\endcode
+This is appends an option to CPPFLAGS if and only if the makefile
+variable PSCF_DEBUG is defined. If this makefile variable is defined,
+thus enabling "debug" mode, the option "-D PSCF_DEBUG" instructs the
+preprocessor to also define a C preprocessor macro with same name as
+the associated makefile variable. The effect is equivalent to that of
+putting a C preprocessor directive
+\code
+#define PSCF_DEBUG
+\endcode
+at the beginning of every translation unit (i.e., every preprocessed
+source file) that is constructed by the preprocessor.
+
+Each optional feature that is enabled is thus associated with both
+a makefile variable and a preprocessor macro with the same name.
+This pattern allows code associated with an optional feature to
+be conditionally included or excluded at two different levels:
+
+  - Entire source files can be conditionally included in lists of
+    files that need to be compiled only if the makefile variable
+    associated with an optional feature is defined.
+
+  - Small segments of source code can be conditionally included
+    or excluded by the C preprocessor, depending on whether a
+    preprocessor macro variable associated with an optional
+    feature is defined.
+
+For example, conditional compilation of entire source files is
+used to compile \*.cu CUDA source files if and only if the
+makefile variable PSCF_CUDA is defined. Some \*.cpp C++ files
+that are only used by the pscf_rpc executable are also compiled
+only if PSCF_CPP is defined.  Conditional compilation of small
+segments of code by the C preprocessor is instead used to include
+some optional sanity checks if and only if the preprocessor
+variable PSCF_DEBUG is defined.
+
+\section developer_build_config_external_sec Paths for external libraries
+
+Makefile variables with names that start with the prefixes GSL_, FFTW_
+and CUDA_ contain options that may be used to enable the use of external
+libraries.  Makefile variables of this sort that end with the suffix
+_LIB define compiler options that instruct the compiler to link to specific
+external libraries.  Names that end in _INC may instead define options
+that may be added to the INCLUDES variable to add additional directories
+that contain header files for external libraries to the search path used
+by the compiler to find included files.  The _INC variable associated
+with a library may be assigned an empty string value if the header file
+for that library is expected to be installed in a standard location that
+the compiler could find without extending the search path used for this
+purpose.
+
+For example, FFTW_LIB defines an option that links to the FFTW fast
+Fourie transform library, while FFTW_INC can be used to define an
+option that adds the directory that contains the FFTW header file to
+the search path used to find included files. In the above example,
+FFTW_LIB is assigned a value "-lfftw", which is an option that directs
+the compiler to link to a library with a name of the form "libfftw3"
+followed by a standard extension for a library file (e.g., .so).
+In the example shown above, which contains default settings for a
+linux system, FFTW_INC is assigned an empty string value because the
+package manager and modules systems used on most linux distributions
+install the required header file, named "fftw3.h", in a location such
+that is part of the default search path used by the compiler, such as
+/usr/local/includes.
+
+Variables associated with external libraries are used within makefile
+and patterns.mk files in each namespace-level directories to enable
+use of a specific sets of libraries. Decisions about which which
+libraries to enable are made within each namespace-level directory
+because code in different namesapce-level directories may require
+access to different sets of libraries. For example, the code in the
+src/r1 directory only requires access to the GSL library, but not to
+either the FFTW library or any of the CUDA libraries.
+
+Required _LIB variables are used in makefiles within namespace-level
+directories to define rules that link object and libraries to create
+executable files. Associated _INC variables are appended to the
+value of the INCLUDES variable within the patterns.mk file in each
+namespace level directory as needed in order to allow the compiler
+to find header files associated with any required libraries.
 
 <BR>
 \ref developer_build_files_page   (Prev) &nbsp; &nbsp; &nbsp; &nbsp;

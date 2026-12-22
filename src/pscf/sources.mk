@@ -35,11 +35,11 @@ pscf_DEPS= \
   $(pscf_crystal_DEPS)
 
 #-----------------------------------------------------------------------
-# Path and rule for libpscf.a library 
+# Name and rule for the libpscf.a library 
 
 pscf_LIB=$(BLD_DIR)/pscf/libpscf.a
 
 $(pscf_LIB): $(pscf_OBJS)
-	$(AR) rcs $(pscf_LIB) $(pscf_OBJS) 
+	$(AR) $(ARFLAGS) $(pscf_LIB) $(pscf_OBJS) 
 
 #-----------------------------------------------------------------------

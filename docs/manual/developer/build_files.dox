@@ -16,37 +16,37 @@ After the configure script is run, but before any source files are
 compiled, the following types of makefiles and makefile fragments
 exist in different levels of the src/ directory tree:
 
-  - The root of the src/ directory contains a makefile and a file
-    named config.mk
+  - The root of the src/ directory contains a makefile, a makefile
+    fragment named config.mk, and a bash script named setopts
 
   - Each namespace-level subdirectory of the src/ directory tree contains
-    a makefile and files named sources.mk and patterns.mk
+    a makefile and makefile fragments named sources.mk and patterns.mk
 
   - Every subdirectory of the src/ directory tree that contains compilable
     source files contains a makefile and a file named sources.mk
 
-In addition, the PSCF root directory will contain a makefile.
+In addition, the PSCF root directory contains a makefile.
 
 After the configure script is run, the following types of build system
 files will also exist in the bld/ directory tree:
 
-  - The root of the bld/ directory tree will contains a makefile and a
-    file named config.mk
+  - The root of the bld/ directory tree will contain a makefile, makefile
+    fragment named config.mk, and a bash script named setopts
 
   - Each namespace-level subdirectory of the bld/ directory will
-    contains a makefile
+    contain a makefile
 
 The configure script installs the config.mk files in both the src/ and
 bld/ directory, and installs all of the makefiles in the bld/ directory.
-The configure script also installs a bash script named "setopts" in the
-bld/ directory, by copying the corresponding script in the src/ directory.
+The configure script also installs the "setopts" script in the bld/ 
+directory, by copying the corresponding script in the src/ directory.
 
 Compilation leads to creation of additional intermediate object,
 dependency and library files in either the src/ directory (for in-source
-compilation) or the bld/ directory (for out-of-source) compilation, as
-discussed \ref developer_build_process_page "previously". Each
-dependency file is a short makefile fragments that can be included
-into makefiles.
+compilation) or the bld/ directory (for out-of-source) compilation, 
+as discussed \ref developer_build_process_page "previously". Each
+dependency file is a short makefile fragments that can contains a
+makefile rule for one file, and that can included into makefiles.
 
 \section developer_build_files_types_sec Makefile fragment file types
 
@@ -74,11 +74,13 @@ then in greater detail in subsequent pages about different types of file:
 
    - \ref developer_build_source_page :
      The makefile fragment named sources.mk in each directory in the src/
-     directory tree defines a pair of makefile variables whose values
-     are, respectively, a list of all of the compilable source files
-     in that directory and all of its subdirectories, and a list of all
-     of the corresponding object file targets. Each source list file in
-     a namespace-level directories also defines a rule to construct a
+     directory tree defines a pair of makefile variables whose values are,
+     respectively, a list of all of the object files and a list of all of 
+     the corresponding dependency files that are created by compiling all
+     of the compilable source files in that directory and all of its 
+     subdirectories. These two lists are constructed from a corresponding
+     list of compilable source files.  Each sources.mk source list file 
+     in a namespace-level directories also defines a rule to construct a
      static library.
 
    - \ref developer_build_pattern_page :

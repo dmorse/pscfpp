@@ -16,7 +16,7 @@ rp_OBJS= \
      $(rp_system_OBJS) \
      $(rp_environment_OBJS) \
      $(rp_scft_OBJS) \
-     $(rp_fts_OBJS) 
+     $(rp_fts_OBJS)
 
 rp_DEPS= \
      $(rp_field_DEPS) \
@@ -27,12 +27,11 @@ rp_DEPS= \
      $(rp_fts_DEPS)
 
 #-----------------------------------------------------------------------
-# Path and makefile target for the rp/librp.a library file
+# Name and rule for the rp/librp.a library
 
-rp_LIBNAME=rp
-rp_LIB=$(BLD_DIR)/rp/lib$(rp_LIBNAME).a
+rp_LIB=$(BLD_DIR)/rp/librp.a
 
 $(rp_LIB): $(rp_OBJS)
-	$(AR) rcs $(rp_LIB) $(rp_OBJS)
+	$(AR) $(ARFLAGS) $(rp_LIB) $(rp_OBJS)
 
 #-----------------------------------------------------------------------

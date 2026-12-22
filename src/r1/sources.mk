@@ -23,11 +23,11 @@ r1_DEPS=\
   $(r1_system_DEPS) 
 
 #-----------------------------------------------------------------------
-# Path and rule for the r1/libr1.a library 
+# Name and rule for the r1/libr1.a library 
 
 r1_LIB=$(BLD_DIR)/r1/libr1.a
 
 $(r1_LIB): $(r1_OBJS)
-	$(AR) rcs $(r1_LIB) $(r1_OBJS)
+	$(AR) $(ARFLAGS) $(r1_LIB) $(r1_OBJS)
 
 #-----------------------------------------------------------------------

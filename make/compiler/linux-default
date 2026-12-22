@@ -1,22 +1,12 @@
-# >>>>>>>> Begin inclusion of file make/compiler/default
+# >>>>>>>> Begin inclusion of file make/compiler/linux-default
 #
 # Compiler configuration file section:
 #
-# The following section of this file was initialy created by the configure 
-# script by copying the contents of a compiler configuration file found in 
-# the make/compiler directory.  
+# An initial version of the following section of this file was created by 
+# the configure script by copying the contents of the compiler configuration
+# file "make/compiler/linux-default" verbatim. Default variable definitions 
+# given in this file are designed to work on most linux systems.
 #
-# An initial version of the config.mk file that you are reading was 
-# created by copying the configuration file "make/compiler/default". 
-# Variable definitions given in this file are designed to work on most 
-# linux systems.
-#
-# These definitions also work for Mac OSX on older Mac conputers that use
-# an Intel CPU and that used the homebrew package manager to install the
-# GSL and FFTW libraries. The header and library file locations used by 
-# homebrew on older Macs with Intel CPUs are consistent with those used 
-# by linux package managers, while the file locations used by Homebrew on 
-# Macs with Apple silicon ARM CPUs are not.
 #-----------------------------------------------------------------------
 # C++ compiler and options (for *.cpp files)
 #
@@ -55,39 +45,15 @@ CPPFLAGS= -D UTIL_CXX11
 # Compiler option to specify ANSI C++ 2011 standard (required)
 CXX_STD = --std=c++11
 
-# C++ compiler options used when debugging is enabled (slower)
-CXXFLAGS_DEBUG= -Wall 
-
-# C++ compiler options used when debugging is disabled (fast)
-#CXXFLAGS_FAST= -Wall -O3 -ffast-math
-CXXFLAGS_FAST= -Wall -O3
-
-# Options used by the C++ compiler, after preprocessing
+# Options used by the C++ compiler (suppress optimization in debugging mode)
 ifdef UTIL_DEBUG
-   CXXFLAGS=$(CXX_STD) $(CXXFLAGS_DEBUG)
+   CXXFLAGS=$(CXX_STD) -Wall
 else
-   CXXFLAGS=$(CXX_STD) $(CXXFLAGS_FAST)
+   CXXFLAGS=$(CXX_STD) -Wall -O3
 endif
 
-# NOTE: Two options are provided above for compiling "fast", which differ
-# by the inclusion of the -ffast-math flag. This flag permits the compiler
-# to take several shortcuts that accelerate floating-point arithmetic, at
-# the expense of some numerical precision. Most notably, -ffast-math
-# assumes that floating-point numbers will never have a value of NaN or
-# Inf, and the program will therefore have undefined behavior if such a
-# number does appear.
-#
-# In our experience, -ffast-math reduces the runtime of pscf_rpc SCFT
-# calculations by 1-4%, and the lower numerical accuracy does not
-# meaningfully affect the results. The only notable side-effect from using
-# -ffast-math occurs when a calculation diverges (i.e., when an SCFT solver
-# becomes unstable and the error blows up to infinity). In such cases, the
-# program may encounter an error value of NaN or Inf, but will not properly
-# handle that value. We have found that this can lead the program to
-# mistakenly assert that the calculation converged, when in reality it
-# has diverged. We thus do not enable -ffast-math by default. 
-
-# Compiler command to generate dependencies for C++ files (in double quotes)
+# Compiler command to generate dependencies for C++ files (double quoted)
+# See the discussion of dependency file generation below.
 MAKEDEP_CMD="-C$(CXX) -MM -MF"
 
 #-----------------------------------------------------------------------
@@ -98,7 +64,7 @@ MAKEDEP_CMD="-C$(CXX) -MM -MF"
 # CUDA files. Key parts of this rule are always of the form:
 # 
 # $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
-#      $(NVXX) $(INCLUDES $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
+#      $(NVXX) $(INCLUDES) $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
 #
 # This rule compiles a *.cu file in a subdirectory of $(SRC_DIR) and
 # creates a *.ou object file in a corresponding location with the build
@@ -170,24 +136,29 @@ LDFLAGS=
 #-----------------------------------------------------------------------
 # Paths and options associated with external libraries
 #
-# The following variables are used in the pattern.mk file in each
-# namespace-level directory to add option to the INCLUDES variable
-# needed to add any nonstandard directories containing header files 
-# for external libraries, and to add relevant external libraries to
-# a list used by the linker. 
+# The following variables may be used in the pattern.mk file in each
+# namespace-level directory to add options to link to specific external
+# libraries when building executables, and to add directories to the path 
+# used to search for associated header files. Variable names ending in 
+# _LIB define options to link to one or more libraries, while names ending 
+# in _INC define options that may be added to the INCLUDES variable to 
+# add additional directories to the search path used for header files. 
+# The _INC variable associated with a library may be assigned an empty 
+# string if the associated header is in a location that is already in the 
+# search path.
 
-# Gnu Scientific Library
+# GNU Scientific Library (GSL)
 # Note: Paths are automatically generated by the configure script, by
 # calling the gsl-config script that is distributed with the GSL package.
-GSL_INC=GSL_INC_AUTO
 GSL_LIB=GSL_LIB_AUTO
+GSL_INC=GSL_INC_AUTO
 
 # FFTW Fast Fourier transform library
-FFTW_INC=
 FFTW_LIB=-lfftw3
+FFTW_INC=
 
 # CUDA libraries
-CUDA_INC=
 CUDA_LIB=-lcufft -lcudart -lcurand
+CUDA_INC=
 
-# <<<<<<< End inclusion of file make/compiler/default
+# <<<<<<< End inclusion of file make/compiler/linux-default

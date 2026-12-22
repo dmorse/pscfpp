@@ -35,5 +35,13 @@ MAKEDEP_CUDA=$(BIN_DIR)/makeDepCuda
 # configure script.  These scripts are used during compilation to analyze
 # dependencies among source and header files, and create dependency files.
 # Both scripts import a python module named pscfpp.make that is located 
-# in the $(ROOT_DIR)/lib/python/pscfpp directory. 
+# in the $(ROOT_DIR)/lib/python/pscfpp directory.
+
+# Both of these makeDep* scripts actually call the compiler with an
+# appropriate option to analyze dependencies of a source file and produce
+# a draft dependency file. The compiler command that is called for this
+# purpose is give by the value of the MAKEDEP_CMD variable defined above.
+# The dependency file produced by the compiler is then manipulated by 
+# makeDep* script to convert all relative paths to targets and 
+# pre-requisites into absolute paths, among other changes.
  

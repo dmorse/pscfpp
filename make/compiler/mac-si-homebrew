@@ -2,46 +2,44 @@
 #
 # Compiler configuration file section:
 #
-# The block of variable definitions that follows this explanation is
-# initialized by the configure script by copying the contents of a compiler
-# configuration file found in the make/compiler directory into the 
-# config.mk files in the src/ and bld/ directories. 
-#
-# An initial version of the config.mk file that you are reading was created 
-# using the configuration file "make/compiler/mac-si-homebrew". Definitions
-# given here are designed to work on Mac OS X running on Mac silicon 
-# (e.g., an m1 or m2 ARM chip), using the homebrew package manager to 
-# install the GSL and FFTW libraries. 
+# An initial version of the following section of this file was created by
+# the configure script by copying the contents of the compiler configuration
+# file "make/compiler/mac-si-homebrew" verbatime. Default variable
+# definitions given here are designed to work on Mac OS X running on Mac
+# silicon (e.g., an m1, m2 etc. ARM chip), using the homebrew package
+# manager to install the GSL and FFTW libraries.
 #
 # The default linux compiler configuration file make/compiler/linux-default
-# can instead be used for older Macs that use the homebrew package manager 
-# but have Intel CPUs.  Homebrew installs headers and libraries in 
-# /opt/homebrew for Apple silicon, but in /usr/local for Intel CPUs.
+# can instead be used for older Macs that use the homebrew package
+# manager but have Intel CPUs.  Homebrew installs headers and libraries
+# in /opt/homebrew for Apple silicon, but in /usr/local for Intel CPUs.
+# The conventions used for Intel Macs are consistent with those used by
+# most linux package managers.
 #-----------------------------------------------------------------------
 # C++ compiler (for *.cpp files)
 #
-# A pattern rule for compiling C++ files is defined in the patterns.mk 
+# A pattern rule for compiling C++ files is defined in the patterns.mk
 # file in each namespace-level subdirectory. Key parts of this rule are
 # always of the form:
-# 
+#
 # $(BLD_DIR)/%.o:$(SRC_DIR)/%.cpp
 #      $(CXX) $(INCLUDES) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
 #
 # This pattern compiles a *.cpp file in a subdirectory of the source
 # directory $(SRC_DIR) and creates a *.o object file in a corresponding
-# location in a subdirectory of the build directory, $(BLD_DIR). The 
+# location in a subdirectory of the build directory, $(BLD_DIR). The
 # variables used in this recipe are:
 #
-# CXX         - C++ compiler executable command name 
+# CXX         - C++ compiler executable command name
 # INCLUDES    - options to add directories to search for header files
 # CPPFLAGS    - other options used by the C/C++ preprocessor
 # CXXFLAGS    - options used during compilation
 #
 # Variables $(CXX), $(INCLUDES) $(CPPFLAGS) and $(CXXFLAGS) are assigned
-# initial values below. The value of $(INCLUDES) may also be extended in 
+# initial values below. The value of $(INCLUDES) may also be extended in
 # the patterns.mk file in each namespace-level subdirectory of src/.
 
-# C++ Compiler command name 
+# C++ Compiler command name
 # On OS X, the g++ command calls the Apple installed clang++ compiler
 CXX=g++
 
@@ -50,70 +48,46 @@ CXX=g++
 # The second add a location in which homebrew installs header files.
 INCLUDES = -I $(SRC_DIR) -I /opt/homebrew/include
 
-# Other options used by the C/C++ preprocessor 
+# Other options used by the C/C++ preprocessor
 # Enable use of C++ 2011 code in some files in src/util (required)
 CPPFLAGS= -D UTIL_CXX11
 
 # Compiler option to specify ANSI C++ 2011 standard (required)
 CXX_STD = --std=c++11
 
-# C++ compiler options used when debugging is enabled (slower)
-CXXFLAGS_DEBUG= -Wall $(CXX_STD) 
-
-# C++ compiler options used when debugging is disabled (fast)
-#CXXFLAGS_FAST= -Wall -O3 -ffast-math 
-CXXFLAGS_FAST= -Wall -O3 
-
-# C++ compiler options 
+# C++ compiler options (suppress optimization in debugging mode)
 ifdef UTIL_DEBUG
-   CXXFLAGS= $(CXX_STD) $(CXXFLAGS_DEBUG)
+   CXXFLAGS= $(CXX_STD) -Wall
 else
-   CXXFLAGS= $(CXX_STD) $(CXXFLAGS_FAST)
+   CXXFLAGS= $(CXX_STD) -Wall -O3
 endif
 
-# NOTE: Two options are provided above for compiling "fast", which differ
-# by the inclusion of the -ffast-math flag. This flag permits the compiler
-# to take several shortcuts that accelerate floating-point arithmetic, at
-# the expense of some numerical precision. Most notably, -ffast-math
-# assumes that floating-point numbers will never have a value of NaN or
-# Inf, and the program will therefore have undefined behavior if such a 
-# number does appear. 
-#
-# In our experience, -ffast-math reduces the runtime of pscf_rpc SCFT
-# calculations by 1-4%, and the lower numerical accuracy does not
-# meaningfully affect the results. The only notable side-effect from using
-# -ffast-math occurs when a calculation diverges (i.e., when the solver
-# becomes unstable and the error blows up to infinity). In such cases, the
-# program may encounter an error value of NaN or Inf, but will not properly
-# handle that value. We have found that this often leads the program to
-# mistakenly assert that the calculation converged, when in reality it
-# has diverged. We thus do not enable -ffast-math by default.
- 
-# Compiler command used to generate dependencies
+# Compiler command used to generate dependencies.
+# See discussion of dependency file generation below for usage.
 MAKEDEP_CMD="-C$(CXX) -MM -MF"
 
 #-----------------------------------------------------------------------
 # CUDA compiler (for *.cu files)
 #
-# A pattern rule for compiling CUDA C++ source files is defined in the 
+# A pattern rule for compiling CUDA C++ source files is defined in the
 # patterns.mk file in each namespace-level subdirectory that contains
 # such files. Key parts of this rule are always of the form:
-# 
+#
 # $(BLD_DIR)/%.ou: $(SRC_DIR)/%.cu
 #      $(NVXX) $(INCLUDES $(CPPFLAGS) $(NVXXFLAGS) -c -o $@ $<
 #
 # This rule compiles a *.cu file in a subdirectory of $(SRC_DIR) and
-# creates a *.ou object file in a corresponding location with the build
-# directory. This recipe contains the two new makefile variables that 
+# creates a *.ou object file in a corresponding location within the build
+# directory. This recipe contains the two new makefile variables that
 # are analogous to CXX and CXXFLAGS:
 #
 # NVXX        - CUDA compiler executable name (nvcc)
 # NVXXFLAGS   - compiler options used during compilation of CUDA code
 #
 # The variables INCLUDES and CPPFLAGS have the same meanings and values
-# as in the rule for compiling *.cpp files. 
+# as in the rule for compiling *.cpp files.
 
-# Note: These options are not usable on MAC OS X, because no Mac computer
+# Note: These options are not used on MAC OS X, because no Mac computer
 # uses an CUDA-capable NVIDIA GPU.
 
 # CUDA compiler command
@@ -129,23 +103,23 @@ NVXXFLAGS= $(CXX_STD) -O3 -arch=$(NVARCH)
 # Archiver
 #
 # The PSCF build system creates a static library in each namespace-level
-# subdirectory of $(BLD_DIR) directory. The makefile rule used for to
-# construct each library is defined in the namespace-level sources.mk 
-# file, and is always of the form
+# subdirectory of $(BLD_DIR) directory. The makefile rule used to construct
+# each library is defined in the namespace-level sources.mk file, and is
+# always of the form
 #
 # $(rp_LIB): $(rp_OBJS)
 # 	$(AR) $(ARFLAGS) $(dir_LIB) $(dir_OBJS)
 #
 # Makefile variables used in this rule are:
 #
-#     - $(AR) is the name of the archiver command 
+#     - $(AR) is the name of the archiver command
 #     - $(ARFLAGS) is a list of options passed to the archiver
 #     - $(dir_LIB) is an absolute path for the library file target.
-#     - $(dir_OBJS) is a list of absolute paths for *.o object files 
+#     - $(dir_OBJS) is a list of absolute paths for *.o object files
 #
-# In each namespace, the placeholder "dir" is replaced by a subdirectory 
-# name, giving variable names such as rp_LIB and rp_OBJS in directory 
-# src/rp, for example.  
+# In each namespace, the placeholder "dir" is replaced by a subdirectory
+# name, giving variable names such as rp_LIB and rp_OBJS in directory
+# src/rp, for example.
 
 # Archiver command (archive object files to create static libraries)
 AR=ar
@@ -154,31 +128,36 @@ AR=ar
 ARFLAGS=rcs
 
 #-----------------------------------------------------------------------
-# Linker / Loader 
+# Linker / Loader
 
-# Options passed to compiler for linking 
+# Options passed to compiler for linking
 LDFLAGS=-L/opt/homebrew/lib
 
 #-----------------------------------------------------------------------
 # Paths to header and library files for required external libraries
 #
-# The following variables are used in the pattern.mk file in each
-# namespace-level directory to add option to the INCLUDES variable
-# needed to add any nonstandard directories containing header files 
-# for external libraries, and to add relevant external libraries to
-# a list used by the linker. 
+# The following variables may be used in the pattern.mk file in each
+# namespace-level directory to add options to link to specific external
+# libraries when building executables, and to add directories to the path 
+# used to search for associated header files. Variable names ending in 
+# _LIB define options link to one or more libraries, while names ending 
+# in _INC define options that may be added to the INCLUDES variable to 
+# add additional directories to the search path used for header files. 
+# The _INC variable associated with a library may be assigned an empty 
+# string if the associated header is in a location that is already in 
+# the search path.
 
-# Gnu Scientific Library
+# GNU Scientific Library (GSL)
 # Note: Paths may be automatically generated using gsl-config
-GSL_INC=GSL_INC_AUTO
 GSL_LIB=GSL_LIB_AUTO
+GSL_INC=GSL_INC_AUTO
 
-# FFTW Fast Fourier transform library 
-FFTW_INC=
+# FFTW Fast Fourier transform library
 FFTW_LIB=-lfftw3
+FFTW_INC=
 
-# CUDA FFT library (not usable on any Mac)
-CUFFT_INC=
+# CUDA libraries (not usable on any Mac)
 CUFFT_LIB=
+CUFFT_INC=
 
 # <<<<<<<< End inclusion of file make/compiler/mac-si-homebrew

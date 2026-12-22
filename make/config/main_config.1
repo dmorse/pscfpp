@@ -10,28 +10,28 @@
 # tree. The copy in the bld/ directory controls out-of-source compilation,
 # in which intermediate files are created in the bld/ directory.
 #
-# This file contains definitions of several types of makefile variables:
+# This file contains definitions of the following makefile variables, 
+# among others:
 # 
-#  - Variables ROOT_DIR, SRC_DIR, BLD_DIR, BIN_DIR and DAT_DIR define
-#    absolute paths for the PSCF root directory and some of its 
-#    subdirectories
+#  - Variables ROOT_DIR, SRC_DIR, BLD_DIR, and BIN_DIR define absolute
+#    paths for the PSCF root directory and some of its subdirectories
 #
 #  - Variables UTIL_DEBUG, PSCF_CUDA, and PSCF_CPP control conditional
 #    compilation of associated optional features.
 #    
-#  - The variables CXX and NVXX specify the names of the C++ and CUDA C++
+#  - Variables CXX and NVXX specify the names of the C++ and CUDA C++
 #    compiler commands, respectively.
 #
-#  - The variables INCLUDES, CPPFLAGS, CXXFLAGS, and NVXXFLAGS define
-#    command line option strings that are passed to compilers.
+#  - Variables INCLUDES, CPPFLAGS, CXXFLAGS, and NVXXFLAGS define command
+#    line option strings that are passed to compilers.
 # 
 #=========================================================================
 # Variables that define absolute directory paths
 #
 # The values of ROOT_DIR and BLD_DIR are set by the configure script, 
 # and should generally not need to be edited by users. If the pscf root 
-# directory is moved, however, one should rerun the configure script to 
-# reset these path variables. 
+# directory is moved, however, the configure script should be run again
+# from the new location to reset these path variables. 
 
 # Absolute path to the PSCF root directory
 ROOT_DIR=PWD
@@ -45,9 +45,6 @@ SRC_DIR=$(ROOT_DIR)/src
 
 # Installation directory for executable files
 BIN_DIR=$(ROOT_DIR)/bin
-
-# Directory for shared permanent (read-only) data used by programs.
-DAT_DIR=$(ROOT_DIR)/data
 
 #======================================================================
 # Conditional compilation of debugging checks.
