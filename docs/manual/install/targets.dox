@@ -15,25 +15,25 @@ make target
 \endcode
 where "target" represents a target name such as "all" or "pscf_1d".
 
-The make utility may be invoked from the PSCF root directory (named 
+The make command may be invoked from the PSCF root directory (named 
 pscfpp/ by default), or from either the src/ or bld/ subdirectories of 
 this root directory. The same names are used for the main make targets 
 from all three locations. 
 
    - Invoking make from the bld/ directory performs an out-of-source 
-     compilation in which intermediate files are installed in the bld/ 
+     compilation in which intermediate files are created in the bld/ 
      directory tree. 
 
-   - Invoking make from the PSCF root directory with a valid target 
-     generally has the same effect as invoking make with the same 
-     target from the bld/ directory, and so also performs an 
-     out-of-source compilation.  
+   - Invoking make from the PSCF root directory generally has the 
+     same effect as invoking make with the same target from the bld/ 
+     directory, and so also performs an out-of-source compilation.  
 
-   - Invoking make from within the PSCF src/ directory, however, instead 
-     perform an in-source compilation that installs intermediate files 
-     in the src/ directory, alongside the source files.  
+   - Invoking make from within the PSCF src/ directory instead 
+     performs an in-source compilation that creates intermediate files 
+     in the src/ directory, placing object and dependency files alongside
+     the corresponding source files.  
 
-Makefile targets that create executable programs all install the 
+Makefile targets that create executable programs all create the 
 resulting executable files in the PSCF bin/ directory by default, for 
 either out-of-source or in-source compilation.
 
@@ -41,7 +41,7 @@ This page explains the most important makefile targets in more detail
 than given in the \ref install_overview_page "overview of instructions".
 The following instructions assume that you have already made the required
 changes to environment variables and run the configure script before
-using the make utility to compile any source code.
+using the make command to compile any source code.
 
 \section install_targets_main_sec Compilation
 
@@ -89,20 +89,25 @@ compiler command line options), simply invoke "make pscf_1d" again.  The
 build system detects if you have changed any relevant source or configuration 
 files, and will recompile any file that might be affected by such changes.
 
-<h2> pscf_rp: </h2>
-To compile only the programs for periodic structures, enter:
+<h2> rp: </h2>
+To create the pscf_rpc and/or pscf_rpg programs for periodic structures, 
+enter:
 \code
 make pscf_rp
 \endcode
-from the PSCF root, bld/ or src/ directory.  This command will cause the 
-build system to:
+from the PSCF root, bld/ or src/ directory. This command will build the
+pscf_rpc program if building of that program is currently enabled (which
+it is by default) and will build the pscf_rpg if compilation of CUDA is 
+enabled.  This command will cause the build system to:
 
-  - Compile all out-of-date \*.cpp files in the util/, pscf/, and rp/ 
-    subdirectories, create resulting object and dependency files, and 
-    create associated static library files in these these directories.
+  - Compile all out-of-date \*.cpp and \*.cu files in the util/, pscf/, 
+    and rp/ subdirectories, create resulting object and dependency files, 
+    and create associated static library files in these these directories.
+    CUDA files are compiled only if CUDA compilation has been enabled.
 
-  - Compile and link the main program pscf_rpc.cpp, and install an
-    executable program file named pscf_rpc in the PSCF bin directory.
+  - Compile and link the main programs pscf_rpc.cpp and/or pscf_rpg.cu, 
+    and corresponding executable program file named pscf_rpc and/or
+    pscf_rpg in the PSCF bin/ directory.
 
   - If CUDA has been enabled (e.g., by entering "./setopts -u1") on a
     computer with an appropriate NVIDIA GPU and CUDA development kit,
@@ -132,48 +137,48 @@ the bld/ or src/ directory, it only removes intermediate files from the
 build directory tree in which it is invoked.
 
 The "make clean" command can also be invoked from almost any subdirectory
-of the src/ directory tree or from namespace-level subdirectories of the
-bld/ directory in order to remove remove all intermediate files from that 
-directory and all of its subdirectories.
+of the src/ directory tree and from namespace-level subdirectories of the
+bld/ directory in order to remove remove all intermediate files from the
+directory in which "make clean" is invoked and all of its subdirectories.
 
 <h2> clean-bin: </h2>
 Invoking "make clean-bin" from the PSCF root directory removes all 
 executable files with names of the form pscf_\* from the directory in 
 which executables are installed.  By default, this installation directory 
-is the bin/ subdirectory of the PSCF root directory. This target does not 
-remove several other executable files that are installed in this directory 
-by the configure script. 
+is the bin/ subdirectory of the PSCF root directory. This makefile target 
+does not remove several other executable files that are installed in this 
+directory by the configure script. 
 
 <h2> clean-docs: </h2>
 Invoking "make clean-docs" from the PSCF root directory or the docs/
-subdirectory command removes all html and other files that have been 
-generated in the docs/html directory by the doxygen documentation 
-generation utility.
+subdirectory removes all html and other files that have been generated 
+in the docs/html directory by the doxygen documentation generation utility.
 
 <h2> veryclean: </h2>
-The "make clean" and "make clean-bin" commands discussed above remove
-files that are generated by compilation, but do not remove several
-makefile fragments and header files that are installed by the configure 
-script. To remove files that are installed by the configure script as
-as all of those removed by the "clean", "clean-bin" and "clean-docs" 
-targets, enter
+The "make clean" and "make clean-bin" commands discussed above remove files
+that are generated during compilation, but do not remove several makefile 
+fragments and header files that are installed by the configure script. To 
+remove files that are installed by the configure script in addition to all 
+of the files that would be removed by the "clean", "clean-bin", and 
+"clean-docs" targets, enter
 \code
 make veryclean
 \endcode
-from the PSCF root directory. This command returns the entire PSCF
-directory tree to a state very similar to the state it had immediately
-after the repository was created by cloning a remote repository.
+from the PSCF root directory. This command returns the PSCF directory 
+tree to a state very similar to the state it had immediately after the 
+repository was created by cloning a remote repository.
 
-After you run "make veryclean", you will need to rerun the configure 
-script before attempting to compile any code.
+After running "make veryclean", you will need to rerun the configure 
+script to reconstruct the build system before attempting to compile any 
+code.
 
-The "veryclean" target erases all of the files that are generated by
-the configure script, compilation, and the documentation generator.
-It does not, however erase any compiler configuration files that the 
-user may have created in the make/compiler directory. After invoking 
-"make veryclean", a user can thus invoke the configure script again 
-with the name of a user-generated compiler configuration file as an 
-argument in order to recreate a previous initial configuration.
+The "veryclean" target erases all of the files that are generated by the 
+configure script, compilation, and the documentation generator.  It does 
+not, however erase any custom compiler configuration files that the user 
+may have created in the make/compiler directory. After invoking 
+"make veryclean", a user can thus invoke the configure script again with 
+the name of a user-generated compiler configuration file as an argument 
+in order to recreate a previous initial configuration.
 
 \section install_targets_makeall_sec Invoking make from subdirectories of src
 
@@ -182,11 +187,12 @@ almost any subdirectory of the src/ directory. Invoking
 \code
 make all
 \endcode
-from most subdirectories of the src/ directory tree  will compile
-all C++ files in the tree rooted at that subdirectory (i.e., in that
-directory and any of its subdirectories), without compiling any code
-outside of that subdirectory tree. The most important exception to
-this is the src/test directory, which contains only header files.
+from most subdirectories of the src/ directory tree  will compile 
+all C++ files in the tree rooted at that subdirectory (i.e., in that 
+directory and any of its descendant subdirectories), without compiling 
+any code outside of that subdirectory tree. The main exception to this 
+is the src/test directory, only contains header files, and thus does
+not contain a makefile.
 
 Invoking "make all" from a subdirectory of a namespace-level directory
 (i.e., a subdirectory of the src/util/, src/pscf/, src/r1/, or src/rp/
@@ -200,7 +206,7 @@ at that directory, and also create a static library file containing
 all of the resulting object code.
 
 Invoking "make all" from the r1/ or rp/ "program-level" subdirectories
-of src/ will, in addition, create any executable that are built from 
+of src/ will, in addition, create any executables that are built from 
 the source code files located in that directory.  For example, entering 
 "make all" from src/r1/ directory will create the pscf_1d executable 
 file and place it in the bin/ directory.
@@ -209,8 +215,8 @@ file and place it in the bin/ directory.
 of the src/ directory allows a developer who uses an editor that is 
 invoked from the command line to easily recompile a few recently modified 
 files from the command line without leaving the directory in which they 
-are working. Typically, when a developer is adding a new feature or fixing 
-bug, they will be usually be actively editing only a few files within a 
+are working. When a developer is adding a new feature or fixing bug, 
+they will be often only need to work on a few related files within a 
 single subdirectory of the src/ directory.  The system for tracking 
 dependencies used by the PSCF build system is designed to assure that 
 invoking "make all" from a directory containing the files of immediate 
@@ -218,17 +224,18 @@ interest will only cause recompilation of source files that are
 out-of-date because they have been recently modified or because they 
 include header files that have been recently modified. 
 
-<em> Comment </em>: Invoking the make command with the name of a single 
-\*.o object file as an argument generally does *not* work as intended, 
-unless one uses the full absolute path to the desired object file.  This 
-is a result of the fact that the PSCF makefile system internally uses 
+<em> Comment </em>: Invoking the make command with the name of a 
+single \*.o or \.ou object file as an argument generally does *not* work as
+intended, unless one uses the full absolute path to the desired object file.
+This is a result of the fact that the PSCF makefile system internally uses 
 absolute paths for all files names that appear as targets or dependencies 
-of makefile rules.  The make program is not sophisticated enough to 
-recognize that a relative path to an object file given as an argument 
-of the make command is actually equivalent to a corresponding absolute 
-path that is used by the build system as the name of the desired target.  
-Consistent use of "make all" from within subdirectories of src/ avoids 
-this problem, and only re-compiles files that are actually out-of-date.
+of makefile rules.  The make command is generally not sophisticated enough 
+to recognize that a relative path for an object file that might be given as
+an argument of the make command is actually equivalent to a corresponding 
+absolute path that is used by the build system as the name of the desired 
+target.  Consistent use of "make all" from within subdirectories of src/ 
+avoids this problem, and will only re-compile files that are actually 
+out-of-date.
 
 \section install_targets_docs_sec Documentation
 
@@ -242,7 +249,7 @@ detail on the \ref install_doc_page "following page".
 
 <BR>
 \ref install_setopts_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref install_page   (Up) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref install_doc_page (Next)
+\ref install_page         (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
+\ref install_doc_page     (Next)
 
 */

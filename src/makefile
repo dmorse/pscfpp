@@ -1,6 +1,6 @@
 include config.mk
 
-.PHONY: all util pscf r1 rp pscf_rp test \
+.PHONY: all util pscf 1d rp test \
         clean clean-tests veryclean
 
 # ======================================================================
@@ -13,11 +13,11 @@ all:
 	cd r1; $(MAKE) all
 	cd rp; $(MAKE) all
 
-# Build code in Util names (general scientific utilities)
+# Build code in util directory (general scientific utilities)
 util: 
 	cd util; $(MAKE) all
 
-# Build pscf and its dependencies
+# Build code in pscf and util directories
 pscf: 
 	cd util; $(MAKE) all
 	cd pscf; $(MAKE) all
@@ -29,13 +29,10 @@ pscf_1d:
 	cd r1; $(MAKE) all
 
 # Build pscf_rpc and/or pscf_rpg (install in BIN_DIR)
-rp: 
+pscf_rp: 
 	cd util; $(MAKE) all
 	cd pscf; $(MAKE) all
 	cd rp; $(MAKE) all
-
-# Same as rp; this is the target name used by the root makefile
-pscf_rp: rp
 
 # ======================================================================
 # Test targets
@@ -43,21 +40,17 @@ pscf_rp: rp
 # Run all unit tests
 test:
 	@cd util/tests; $(MAKE) all; $(MAKE) run-quiet
-	@cd pscf/tests; $(MAKE) all; $(MAKE) run-quiet
-	@cd r1/tests; $(MAKE) all; $(MAKE) run-quiet
-ifdef PSCF_CPP
-	@cd rp/tests/cpp; $(MAKE) all; $(MAKE) run-quiet
-endif
-ifdef PSCF_CUDA
-	@cd rp/tests/cuda; $(MAKE) all; $(MAKE) run-quiet
-endif
 	@cat util/tests/count > count
+	@cd pscf/tests; $(MAKE) all; $(MAKE) run-quiet
 	@cat pscf/tests/count >> count
+	@cd r1/tests; $(MAKE) all; $(MAKE) run-quiet
 	@cat r1/tests/count >> count
 ifdef PSCF_CPP
+	@cd rp/tests/cpp; $(MAKE) all; $(MAKE) run-quiet
 	@cat rp/tests/cpp/count >> count
 endif
 ifdef PSCF_CUDA
+	@cd rp/tests/cuda; $(MAKE) all; $(MAKE) run-quiet
 	@cat rp/tests/cuda/count >> count
 endif
 	@echo " "

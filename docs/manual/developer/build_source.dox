@@ -1,7 +1,7 @@
 /*! \page developer_build_source_page Source List (sources.mk) Files
 
-\ref developer_build_config_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_build_dependency_page  (Next)
+\ref developer_build_config_page     (Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_build_dependency_page (Next)
 <BR>
 
 Almost every subdirectory of the  src/ directory tree contain a source
@@ -491,8 +491,8 @@ The sources.mk file in every other namespace-level directory of src/
 defines an analogous rule for constructing a library file. 
 
 <BR>
-\ref developer_build_config_page      (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
-\ref developer_build_page            (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_build_config_page (Prev) &nbsp; &nbsp; &nbsp; &nbsp;
+\ref developer_build_page        (Up)   &nbsp; &nbsp; &nbsp; &nbsp;
 \ref developer_build_dependency_page (Next)
 
 */

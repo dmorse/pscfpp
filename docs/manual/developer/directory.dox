@@ -20,14 +20,17 @@ to the resulting directory, which contains the entire repository, as
 the PSCF root directory.
 
 The PSCF root directory can be renamed or moved by the user after 
-it is created. If a user does so, however, they must then run the
+it is created. If a user does so, however, they must then run the 
 \ref install_configure_page "configure" script from the new location.
-This script assigns values to makefile variables that contains 
-absolute paths to the PSCF root directory and its subdirectories
-(as discussed \ref developer_build_config_page "here"), and so must
-be invoked from the intended final location of the root directory. 
-If the root directory is moved after the configure script has been 
-run, the user should simply rerun this script from the new location.
+This script assigns a value to a makefile variables that contains the 
+absolute paths to the PSCF root directory, which is used by the build
+system (as discussed \ref developer_build_config_page "here"). The
+configure script also assigns a value to a C/C++ preprocessor macro 
+that contains the path to the data/ directory within the PSCF directory 
+tree, which contains data files that may be accessed at run time. If 
+the root directory is moved after the configure script has been run, 
+the user should rerun this script from the new location and then 
+recompile.
 
 The names and purposes of all of the top-level subdirectories of 
 the PSCF root directory are listed below:
@@ -72,12 +75,14 @@ the PSCF root directory are listed below:
 </table>
 
 The remainder of this page focuses on the contents of the src/ and
-bld/ directories.
+bld/ directories. Here and hereafter, names of PSCF directories are
+often referred to by paths defined relative to the PSCF root 
+directory. 
 
-\section developer_directory_src_sec Source code directory (src/)
+\section developer_directory_src_sec Source code directory: src/
 
 The src/ directory contains all of the C++ and CUDA C++ source code files
-for PSCF.  The structure of subdirectories of src/ reflects the organization
+for PSCF. The structure of subdirectories of src/ reflects the organization
 of entities defined in the source code (i.e., classes and functions) into
 several C++ namespaces.
 
@@ -97,17 +102,17 @@ The Pscf namespace contains all source code that is specific to the PSCF
 package, all of which is maintained in the dmorse/pscfpp github repository.
 The Pscf namespace contains several enclosed sub-namespaces. The most
 important of these are the Pscf::R1 and Pscf::Rp enclosed namespaces,
-which contain code that is only used by the pscf_r1 and pscf_rp programs,
-respectively.
+each of which contains code that is used by only one program, as 
+discussed below.
 
-By convention, all C++ code within the Pscf namespace is allowed to use 
-the directive "using namespace Util" to access names that are defined 
-in the Util namespace without using the "Util::" namespace qualifier. 
-In fact, this directive appears in most of the C++ files in the PSCF 
-repository, and is allowed to appear in header as well as source files.
-By convention, names defined in the Util namespace may thus be used
-throughout the Pscf namespace without an explicit Util:: namespace
-qualifier.
+By convention, C++ files that define code within the Pscf namespace are 
+allowed to use the directive "using namespace Util" within the Pscf 
+namespace scope to allows names that are defined in the Util namespace to 
+be used without the Util:: namespace qualifier.  In fact, this directive 
+appears in most of the C++ files in the PSCF repository, and may appear 
+in header files  that are included by other files.  By convention, names 
+in the Util namespace may thus be referred to anywhere in the the Pscf 
+namespace without an explicit Util:: namespace qualifier.
 
 * **Namespace-level directories:**
 
@@ -146,15 +151,15 @@ These namespace-level subdirectories are listed below:
 The src/util/ directory contains code for classes and functions that are 
 defined in the Util namespace.  The src/pscf/ directory contains files 
 that contain code for classes and functions that are defined in the Pscf 
-namespace, and that are accessible throughout the package.  The src/r1/ 
-and src/rp/ directories instead each contain code for entities that are 
-defined in an associated sub-namespace of Pscf, and that are used in only 
-one associated program, as indicated in the table above.
+namespace, and that may be used in any PSCF program.  The src/r1/ and 
+src/rp/ directories instead each contain code for entities that are 
+defined in an associated sub-namespace of Pscf, and that are used in
+only one associated program, as indicated in the table above.
 
-The PSCF makefile system constructs a static library file in each of
-these four namespace-level directories.  Each such static library contains
-the object code created by compiling all of the compilable source files
-(with filename suffix .cpp or .cu) in the asssociated namespace-level
+The PSCF makefile system constructs a static library file in each of these 
+four namespace-level directories.  Each such static library contains the 
+object code created by compiling all of the compilable source files (those 
+with filename suffix .cpp or .cu) in the asssociated namespace-level
 directory.  Each static library is a file with a name of the form
 lib[directory].a, where [directory] represents the name of the relevant
 namespace-level directory. For example, a library named libpscf.a is
@@ -175,16 +180,16 @@ Subdirectory src/rp/ contains code that is defined within the Pscf::Rp
 namespace and that is used only within the pscf_rp program. Code in 
 src/rp/ is used to construct two executable files, named pscf_rpc and 
 pscf_rpg, which are variants of the same program that are specialized 
-to use different hardware (CPU vs. GPU).
+to use CPU and GPU hardware, respectively. 
 
 By convention, code defined within one program-level PSCF namespace and
-directory may not use names of classes or functions) that are defined in 
-a different program-level namespace, and may not include header files 
-that are located in a different program-level directory. This convention 
-allows the same name to be safely re-used for analogous classes in 
-different program-level namespaces without causing name clashes.  For 
+directory may not use names of entities (e.g., classes or functions) that 
+are defined in a different program-level namespace, and may not include 
+header files that are located in a different program-level directory. This
+convention allows the same name to be safely re-used for analogous classes 
+in different program-level namespaces without causing name clashes.  For 
 example, namespaces Pscf::Rp and Pscf::R1 thus each define a class or 
-class template named Polymer that represents a polymer species within
+class template named Polymer that represents a polymer species within 
 a mixture.
 
 Each of the two program-level directories contains one or more main
@@ -202,11 +207,11 @@ included by files located in either program-level directory.
 * **Dependencies among namespace-level directories:**
 
 PSCF imposes a set of rules for dependencies among the namespace-level
-directories. A namespace-level directory named A is said to **depend** 
-upon another such directory named B if source code files in directory A are
+directories. A namespace-level directory named A is said to depend upon 
+another such directory named B if source code files in directory A are 
 allowed to use named entities (i.e.,, classes, functions, etc.) that are 
-defined by files in directory B.  The following table lists the other 
-directories that each namespace-level directory depends upon in this 
+defined in files located in directory B. The following table lists the 
+other directories that each namespace-level directory depends upon in this 
 sense:
 <table>
 <tr>
@@ -230,58 +235,60 @@ sense:
   <td> pscf, util </td>
 </tr>
 </table>
-Note that every directory other than util/ depends on util/.
-The two program-level directories depend on both util/ and pscf/, but 
-not on each other.
+Note that every namespace-level directory other than util/ depends on 
+util/. The two program-level directories depend on both util/ and pscf/, 
+but not on each other.
 
 * **Namespace-level test directories:**
 
-Each of the four namespace-level directories contains a subdirectory
-named "tests" (plural). Each such directory contains source code for
-unit tests that test classes and functions defined within in the parent
-namespace-level directory.  These unit tests are not automatically
-compiled by the makefile targets that build executable programs.
+Each of the four namespace-level directories contains a subdirectory 
+named "tests" (plural). Each such subdirectory contains source code for 
+unit tests that test classes and functions defined within the parent 
+namespace-level directory. For example, the directory src/pscf/tests 
+contains unit tests associated with classes and functions defined in 
+other subdirectories of the src/pscf directory. These unit tests are 
+constructed using code for a unit test framework that is located in 
+the src/test directory, as discussed below.
 
 All of the tests associated with any single namespace-level directory
-can be compiled and run by changing directory to the subdirectory named
-"tests" within that namespace-level subdirectory of the relevant build
-directory (i.e., within the bld/ or src/ directory) and then entering
+can be compiled and run by changing directory to the tests/ subdirectory 
+of that namespace-level subdirectory within the relevant build directory 
+(i.e., within either bld/ or src/ directory) and then entering
 \code
 make run
 \endcode
-from within that "tests" subdirectory.
+from there. These unit tests are not automatically compiled or run by 
+any of the makefile targets that build the main programs.
 
 * **Unit test framework (src/test/) :**
 
-In addition to four namespace-level subdirectories discussed above,
-the src/ directory has an additional top-level subdirectory named
-test/ (singular). This directory contains source code files for a
-C++ unit test framework that is used to construct the unit tests
-defined in the namespace-level test directories.  This src/test 
-directory only contains header (\*.h) files, and so does not contain 
-any files that need to be compiled. This directory thus does not 
+In addition to four namespace-level subdirectories discussed above, the 
+src/ directory has one additional top-level subdirectory named test/ 
+(singular). This directory contains source code files for a C++ unit 
+test framework that is used to construct the unit tests defined in the 
+namespace-level test directories that are discussed above.  The src/test 
+directory only contains header (\*.h) files, and does not contain any 
+files that need to be separately compiled. This directory thus does not 
 contain a makefile or any related makefile fragments.
 
-This unit test framework is maintained on github in a separate
-repository (dmorse/test) and is imported into the src/test/ directory 
-of the PSCF repository as a git submodule.
+This unit test framework is maintained on github in a separate repository 
+(dmorse/test) and is imported into the src/test/ directory of the PSCF 
+repository as a git submodule.
 
-\section developer_directory_bld_sec Build directory (bld/)
+\section developer_directory_bld_sec Build directory: bld/
 
-The bld/ subdirectory of the PSCF root directory is the default
-location for object, dependency and library files that are generated
-by out-of-source compilation of source files located in the src/
-directory. The bld/ directory has a internal subdirectory structure
-that is almost identical to that of the src/ directory. The only 
-important difference in structure is that the src/ directory contains 
-a subdirectory named test/ (which contains header files for the unit
-test framework) for which there is no analog in the bld/ directory
-tree.
-
-During out-of-source compilation, when a source file that is located
-in a subdirectory of the src/ directory is compiled, the resulting
-object and dependency files are placed in the analogous subdirectory
-of the bld/ directory tree.
+The bld/ subdirectory of the PSCF root directory is the default location 
+for installing object, dependency and library files that are generated by 
+out-of-source compilation of source files located in the src/ directory. 
+During out-of-source compilation, when a source file that is located in a 
+subdirectory of the src/ directory is compiled, the resulting object and 
+dependency files are placed in an analogous subdirectory of the bld/ 
+directory tree. To allow this, the bld/ directory has an internal 
+directory structure that is almost identical to that of the src/ 
+directory. The most important difference in structure is that the bld/
+directory does not contain an analog of the src/test directory, which
+which contains header files for the unit test framework but no compilable
+source files.
 
 <BR>
 \ref developer_page           (Up / Prev)  &nbsp; &nbsp; &nbsp; &nbsp;
